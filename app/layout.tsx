@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Lora, Press_Start_2P } from "next/font/google";
+import { DM_Sans, Press_Start_2P } from "next/font/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 import Nav from "@/components/nav";
 import Footer from "@/components/footer";
 import "./globals.css";
 
-const geist = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
-});
-
-const lora = Lora({
-  variable: "--font-lora",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin", "latin-ext"],
-  style: ["normal", "italic"],
 });
 
 const pressStart = Press_Start_2P({
@@ -42,7 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${lora.variable} ${pressStart.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${pressStart.variable} h-full antialiased`}
     >
       <GoogleTagManager gtmId="GTM-T7PSRCZK" />
       <body className="min-h-full flex flex-col bg-background text-foreground">

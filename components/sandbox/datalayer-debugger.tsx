@@ -132,7 +132,7 @@ export default function DataLayerDebugger() {
                 return (
                   <li
                     key={log.id}
-                    className="animate-fade-up rounded-lg border border-border bg-[#f8f7fd] p-3"
+                    className="animate-fade-up rounded-lg border border-border bg-background p-3"
                   >
                     <div className="mb-2 flex items-center justify-between">
                       <span

@@ -100,7 +100,7 @@
   gap: 0.68rem;
   margin-bottom: clamp(1rem, 2vw, 1.7rem);
   color: var(--chapter-accent);
-  font: 500 clamp(0.62rem, 1vw, 0.73rem)/1.45 var(--font-geist), sans-serif;
+  font: 500 clamp(0.62rem, 1vw, 0.73rem)/1.45 var(--font-dm-sans), sans-serif;
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
@@ -114,12 +114,13 @@
 
 .title {
   margin: 0;
-  font: 500 clamp(3.2rem, 6.2vw, 6.9rem)/0.98 var(--font-lora), Georgia, serif;
+  color: var(--chapter-accent);
+  font: 650 clamp(3.2rem, 6.2vw, 6.9rem)/0.96 var(--font-dm-sans), system-ui, sans-serif;
   letter-spacing: -0.06em;
   text-wrap: balance;
 }
 .intro .title { font-size: clamp(3.8rem, 7.3vw, 8rem); }
-.title em { color: var(--chapter-accent); font-weight: inherit; }
+.title em { font: inherit; }
 
 .description {
   max-width: 27.5rem;
@@ -144,9 +145,9 @@
   text-decoration: none;
   transition: background-color 0.18s, border-color 0.18s, color 0.18s;
 }
-.action:hover { border-color: var(--chapter-accent); color: var(--chapter-accent); background: #f7f5ff; }
-.intro .action { border-color: var(--chapter-accent); background: var(--chapter-accent); color: white; }
-.intro .action:hover { background: #3c2b98; }
+.action:hover { border-color: var(--chapter-accent); color: var(--chapter-accent); background: var(--pink-soft); }
+.intro .action { border-color: var(--button-green); background: var(--button-green); color: white; }
+.intro .action:hover { border-color: var(--button-green-hover); background: var(--button-green-hover); }
 
 .items {
   max-width: 32rem;

@@ -4,14 +4,14 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 type Point = [number, number, number];
 
 const palette = {
-  paper: "#f5f5ff",
-  body: "#c9cdf1",
-  line: "#a9acd5",
-  ink: "#322e72",
-  purple: "#6752e9",
-  lilac: "#a397f3",
-  mint: "#53c5ab",
-  sand: "#f3ac60",
+  paper: "#e5edce",
+  body: "#abc39b",
+  line: "#9eaf83",
+  ink: "#32533b",
+  rose: "#b94d72",
+  blush: "#e7a4b5",
+  green: "#648d63",
+  sand: "#f0c7a0",
 };
 
 function surface(color: string) {
@@ -81,15 +81,15 @@ function donut(parent: THREE.Group, radius: number, at: Point, colors: string[])
 export function acquisitionArt() {
   const group = new THREE.Group();
   const ink = surface(palette.ink);
-  const purple = surface(palette.purple);
-  const lilac = surface(palette.lilac);
-  const mint = surface(palette.mint);
+  const rose = surface(palette.rose);
+  const blush = surface(palette.blush);
+  const green = surface(palette.green);
   const grid = surface(palette.line);
 
   const board = panel(group, 5.35, 3.64, [0, 0.29, 0]);
   rule(board, 1.30, -1.65, 1.38, ink);
   rule(board, 0.72, -1.94, 1.19, grid);
-  for (const [index, material] of [lilac, mint, purple].entries()) {
+  for (const [index, material] of [blush, green, rose].entries()) {
     dot(board, 0.068, [1.86 + index * 0.19, 1.38, 0.22], material);
   }
   for (let row = 0; row < 5; row++) {
@@ -99,37 +99,37 @@ export function acquisitionArt() {
   const heights = [0.46, 0.80, 0.69, 1.05, 0.96, 1.42, 1.71];
   heights.forEach((height, index) => {
     const x = -1.88 + index * 0.62;
-    box(board, [0.37, height, 0.26], [x, -1.17 + height / 2, 0.31], index % 3 === 0 ? lilac : purple);
+    box(board, [0.37, height, 0.26], [x, -1.17 + height / 2, 0.31], index % 3 === 0 ? blush : rose);
   });
   const points: Point[] = [-0.66, -0.33, -0.45, -0.03, -0.14, 0.43, 0.66].map((value, index) => [-1.88 + index * 0.62, value, 0.63]);
-  path(board, points, 0.048, mint);
-  points.forEach((point) => dot(board, 0.085, point, mint));
+  path(board, points, 0.048, green);
+  points.forEach((point) => dot(board, 0.085, point, green));
 
   const breakdown = panel(group, 1.65, 1.46, [2.03, -0.98, 0.79]);
   breakdown.rotation.z = -0.10;
-  donut(breakdown, 0.45, [0, 0.06, 0.23], [palette.purple, palette.mint, palette.lilac, palette.sand]);
+  donut(breakdown, 0.45, [0, 0.06, 0.23], [palette.rose, palette.green, palette.blush, palette.sand]);
   rule(breakdown, 0.61, 0, -0.51, grid);
 
   const growth = panel(group, 1.53, 1.10, [-1.93, -1.69, 0.64]);
   growth.rotation.z = 0.11;
-  path(growth, [[-0.40, -0.21, 0.26], [0.34, 0.25, 0.26]], 0.058, purple);
-  path(growth, [[0.03, 0.26, 0.26], [0.34, 0.25, 0.26], [0.28, -0.07, 0.26]], 0.058, purple);
+  path(growth, [[-0.40, -0.21, 0.26], [0.34, 0.25, 0.26]], 0.058, rose);
+  path(growth, [[0.03, 0.26, 0.26], [0.34, 0.25, 0.26], [0.28, -0.07, 0.26]], 0.058, rose);
   return group;
 }
 
 export function attributionArt() {
   const group = new THREE.Group();
   const ink = surface(palette.ink);
-  const purple = surface(palette.purple);
-  const lilac = surface(palette.lilac);
-  const mint = surface(palette.mint);
+  const rose = surface(palette.rose);
+  const blush = surface(palette.blush);
+  const green = surface(palette.green);
 
   // The column narrows as acquisition channels feed into the conversion stage.
   const stages = [
-    { top: 1.44, bottom: 1.17, y: 1.21, material: lilac },
-    { top: 1.09, bottom: 0.83, y: 0.46, material: purple },
-    { top: 0.75, bottom: 0.50, y: -0.29, material: mint },
-    { top: 0.43, bottom: 0.28, y: -1.04, material: purple },
+    { top: 1.44, bottom: 1.17, y: 1.21, material: blush },
+    { top: 1.09, bottom: 0.83, y: 0.46, material: rose },
+    { top: 0.75, bottom: 0.50, y: -0.29, material: green },
+    { top: 0.43, bottom: 0.28, y: -1.04, material: rose },
   ];
   for (const { top, bottom, y, material } of stages) {
     solid(group, new THREE.CylinderGeometry(top, bottom, 0.54, 64, 1, true), [0.80, y, 0], material);
@@ -137,7 +137,7 @@ export function attributionArt() {
     rim.rotation.x = Math.PI / 2;
   }
 
-  for (const [index, material] of [purple, mint, lilac].entries()) {
+  for (const [index, material] of [rose, green, blush].entries()) {
     const y = 1.26 - index * 0.94;
     const tile = panel(group, 1.14, 0.76, [-2.12, y, 0.32]);
     box(tile, [0.27, 0.27, 0.12], [-0.28, 0, 0.24], material, 0.06);
@@ -147,7 +147,7 @@ export function attributionArt() {
   }
 
   const result = panel(group, 1.23, 0.72, [0.80, -1.85, 0.18]);
-  path(result, [[-0.24, -0.03, 0.25], [-0.06, -0.18, 0.25], [0.24, 0.17, 0.25]], 0.048, mint);
+  path(result, [[-0.24, -0.03, 0.25], [-0.06, -0.18, 0.25], [0.24, 0.17, 0.25]], 0.048, green);
   return group;
 }
 
@@ -155,8 +155,8 @@ export function reportArt() {
   const group = new THREE.Group();
   const ink = surface(palette.ink);
   const grid = surface(palette.line);
-  const purple = surface(palette.purple);
-  const mint = surface(palette.mint);
+  const rose = surface(palette.rose);
+  const green = surface(palette.green);
 
   const behind = panel(group, 3.44, 4.16, [-0.47, 0.26, -0.43]);
   behind.rotation.z = 0.20;
@@ -164,8 +164,8 @@ export function reportArt() {
   report.rotation.z = -0.12;
   rule(report, 1.58, -0.56, 1.56, ink);
   rule(report, 0.92, -0.89, 1.34, grid);
-  donut(report, 0.65, [-0.61, 0.24, 0.24], [palette.purple, palette.mint, palette.lilac, palette.sand]);
-  for (const [index, material] of [purple, mint, grid].entries()) {
+  donut(report, 0.65, [-0.61, 0.24, 0.24], [palette.rose, palette.green, palette.blush, palette.sand]);
+  for (const [index, material] of [rose, green, grid].entries()) {
     const y = 0.59 - index * 0.28;
     dot(report, 0.054, [0.35, y, 0.25], material);
     rule(report, 0.62, 0.83, y, grid);
@@ -176,25 +176,25 @@ export function reportArt() {
   }
   const points: Point[] = [-1.38, -1.19, -1.34, -0.97, -1.16, -0.82, -0.70]
     .map((y, index) => [-1.22 + index * 0.40, y, 0.29]);
-  path(report, points, 0.043, purple);
+  path(report, points, 0.043, rose);
 
   const check = panel(group, 1.21, 0.80, [1.72, 0.35, 0.83]);
   check.rotation.z = -0.16;
-  path(check, [[-0.30, -0.01, 0.28], [-0.07, -0.20, 0.28], [0.31, 0.19, 0.28]], 0.048, mint);
+  path(check, [[-0.30, -0.01, 0.28], [-0.07, -0.20, 0.28], [0.31, 0.19, 0.28]], 0.048, green);
   return group;
 }
 
 export function eventsArt() {
   const group = new THREE.Group();
   const ink = surface(palette.ink);
-  const purple = surface(palette.purple);
-  const lilac = surface(palette.lilac);
-  const mint = surface(palette.mint);
+  const rose = surface(palette.rose);
+  const blush = surface(palette.blush);
+  const green = surface(palette.green);
   const grid = surface(palette.line);
 
   const console = panel(group, 4.35, 2.76, [0.35, 0.79, 0]);
   rule(console, 0.75, -1.49, 0.95, ink);
-  for (const [index, material] of [purple, lilac, mint].entries()) {
+  for (const [index, material] of [rose, blush, green].entries()) {
     const y = 0.36 - index * 0.49;
     dot(console, 0.084, [-1.52, y, 0.24], material);
     rule(console, 1.04, -0.73, y, material);
@@ -208,15 +208,15 @@ export function eventsArt() {
     [[-0.29, 0.00, 0.28], [-0.09, -0.17, 0.28], [0.29, 0.21, 0.28]],
   ] satisfies Point[][];
 
-  for (const [index, material] of [purple, lilac, mint].entries()) {
+  for (const [index, material] of [rose, blush, green].entries()) {
     const x = -1.88 + index * 1.68;
     const z = 0.61 + index * 0.12;
     const tile = panel(group, 1.24, 1.04, [x, -1.21, z]);
     path(tile, icons[index], 0.043, material);
-    if (index === 0) dot(tile, 0.064, [0.03, 0.03, 0.29], purple);
+    if (index === 0) dot(tile, 0.064, [0.03, 0.03, 0.29], rose);
     if (index === 1) {
-      dot(tile, 0.055, [-0.06, -0.21, 0.28], lilac);
-      dot(tile, 0.055, [0.22, -0.21, 0.28], lilac);
+      dot(tile, 0.055, [-0.06, -0.21, 0.28], blush);
+      dot(tile, 0.055, [0.22, -0.21, 0.28], blush);
     }
     path(group, [[x, -0.67, z], [x, -0.43, z], [x + 0.20, -0.21, 0.29]], 0.023, material);
   }

@@ -21,13 +21,13 @@ export function mountStory(canvas: HTMLCanvasElement, onReady: () => void, onUna
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 70);
   camera.position.z = 16;
-  const fill = new THREE.DirectionalLight("#dbe7ff", 1.1);
+  const fill = new THREE.DirectionalLight("#eff8e4", 1.1);
   fill.position.set(-5, 3, 4);
   const key = new THREE.DirectionalLight("#fff8f1", 2.3);
   key.position.set(5, 5, 6);
-  const edge = new THREE.DirectionalLight("#c9c1ff", 0.9);
+  const edge = new THREE.DirectionalLight("#ffd7e4", 0.9);
   edge.position.set(7, -3, -5);
-  scene.add(new THREE.HemisphereLight("#f5f4ff", "#888bbd", 1.24), fill, key, edge);
+  scene.add(new THREE.HemisphereLight("#fffff1", "#829472", 1.24), fill, key, edge);
 
   const artworks = [acquisitionArt(), attributionArt(), reportArt(), eventsArt()];
   artworks.forEach((art) => scene.add(art));

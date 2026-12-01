@@ -1,165 +1,241 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, ChartNoAxesCombined, Network, Newspaper, Terminal } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import CoverScene from "@/components/hero/cover-scene";
+import Placeholder from "@/components/editorial/placeholder";
 import { blogPosts } from "@/data/blog-posts";
-import { projects } from "@/data/projects";
-import styles from "./portfolio.module.css";
+import { getSplineSceneUrl } from "@/lib/spline-scene";
+import styles from "./home.module.css";
 
-const topics = [
-  { id: "measurement", title: "Measurement infrastructure", icon: Network, description: "Tracking, consent, and data pipelines" },
-  { id: "attribution", title: "Marketing attribution", icon: ChartNoAxesCombined, description: "What earns credit for a conversion" },
-  { id: "writing", title: "Analytics writing", icon: Newspaper, description: "Guides, research, and platform updates" },
-  { id: "lab", title: "Interactive lab", icon: Terminal, description: "Hands-on analytics and experiments" },
+const capabilities = [
+  {
+    mark: "01",
+    title: "GA4 & measurement",
+    href: "/blog/ga4-ecommerce-datalayer-schema",
+  },
+  {
+    mark: "02",
+    title: "Server-side tagging",
+    href: "/blog/server-side-gtm-first-party-data",
+  },
+  {
+    mark: "03",
+    title: "Consent",
+    href: "/blog/consent-mode-v2-signal-loss",
+  },
+  {
+    mark: "04",
+    title: "Attribution",
+    href: "/projects/attribution-tycoon",
+  },
+  {
+    mark: "05",
+    title: "Paid media & MMPs",
+    href: "/blog/silent-sdk-death-appsflyer-bigquery",
+  },
 ];
 
-const caseStudies = [
-  {
-    id: "measurement",
-    slug: "server-side-tracking-migration",
-    title: "Measurement infrastructure",
-    metrics: [
-      { value: "40M", label: "events per month migrated" },
-      { value: "~38%", label: "less client-side tag JavaScript" },
-    ],
-    related: ["consent-mode-v2-rollout", "pipeline-observability-dashboard"],
-    caseClass: styles.infrastructure,
-  },
-  {
-    id: "attribution",
-    slug: "ga4-bigquery-attribution-model",
-    title: "Marketing attribution",
-    metrics: [
-      { value: "90%", label: "reduction in query costs" },
-      { value: "~15%", label: "of paid budget reallocated" },
-    ],
-    related: ["attribution-tycoon"],
-    caseClass: styles.attribution,
-  },
+const skills = [
+  "GA4",
+  "Google Tag Manager",
+  "Server-side tagging",
+  "Consent Mode",
+  "BigQuery",
+  "SQL",
+  "Looker Studio",
+  "Google Ads",
+  "Meta Ads",
+  "Adjust",
+  "AppsFlyer",
+  "Cloud Run",
+];
+
+const contents = [
+  { href: "#about", label: "About" },
+  { href: "#practice", label: "What I do" },
+  { href: "#skills", label: "Skills" },
+  { href: "#experience", label: "Experience" },
+  { href: "#writing", label: "Writing" },
+  { href: "#connect", label: "Connect" },
 ];
 
 export default function Home() {
   const latestPosts = blogPosts.slice(0, 3);
 
   return (
-    <div className={styles.portfolio}>
-      <section className={styles.cover} aria-labelledby="portfolio-title">
-        <div className={`site-shell ${styles.coverLayout}`}>
-          <div className={styles.coverCopy}>
-            <p className={styles.kicker}>Data &amp; analytics engineer</p>
-            <h1 id="portfolio-title">Ecem<br />Bircan<span>.</span></h1>
-            <p className={styles.coverLead}>I build the measurement behind ecommerce.</p>
-            <p className={styles.coverDescription}>From server-side tracking and consent to the attribution models that explain where conversions come from.</p>
-            <a href="#contents" className={styles.button}>Explore the portfolio <ArrowDown size={18} aria-hidden="true" /></a>
+    <div className={styles.home}>
+      <section className={`${styles.cover} on-dark`} aria-labelledby="portfolio-title">
+        <CoverScene scene={getSplineSceneUrl()} />
+        <div className={`site-shell ${styles.coverCopy}`}>
+          <div className={styles.mast}>
+            <p>Issue no. 01</p>
+            <p>Winter 2026</p>
           </div>
-          <div className={styles.coverArt}>
-            <Image src="/images/portfolio/measurement-still-life.webp" alt="Layered acrylic sheets etched with data plots on a dark worktable" fill sizes="(max-width: 760px) 92vw, 47vw" preload />
+          <div className={styles.titleBlock}>
+            <h1 id="portfolio-title" lang="tr">
+              <span>Ecem</span>
+              <span>Bircan</span>
+            </h1>
+            <p className={styles.coverSub}>Uğurlu · Measurement portfolio</p>
+          </div>
+          <div className={styles.coverFoot}>
+            <p>
+              Product at{" "}
+              <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
+                Hardal
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+            <a href="#about" className={styles.coverJump}>
+              Start reading <ArrowDown size={16} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
 
-      <section id="about" className={styles.about} aria-labelledby="about-title">
-        <div className={`site-shell ${styles.aboutLayout}`}>
-          <h2 id="about-title">About me.</h2>
-          <div className={styles.aboutCopy}>
-            <p>I work at the intersection of data engineering and marketing. I build event schemas, implement consent-aware tracking, and use SQL to check whether reporting reflects what actually happened.</p>
-            <p>I also write about platform changes and build interactive projects to test how measurement behaves in practice.</p>
-            <div className={styles.tools}>
-              <p className={styles.kicker}>Tools I work with</p>
-              <ul aria-label="Tools I work with">
-                {["GA4", "Google Tag Manager", "BigQuery", "SQL", "Cloud Run", "Looker Studio"].map((tool) => <li key={tool}>{tool}</li>)}
-              </ul>
+      <section id="about" className={`${styles.paper} ${styles.about}`} aria-labelledby="about-title">
+        <div className="site-shell">
+          <p className={styles.kicker}>01</p>
+          <h2 id="about-title">about me</h2>
+          <div className={styles.rule} />
+          <div className={styles.aboutGrid}>
+            <p className={styles.lede}>
+              I work at the intersection of product and measurement. I build event
+              schemas, implement consent-aware tracking, and use SQL to check
+              whether reporting reflects what actually happened.
+            </p>
+            <div>
+              <p>
+                I’m in product at{" "}
+                <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
+                  Hardal
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                , on data-driven marketing analytics: GA4, Google Tag Manager,
+                server-side tagging, BigQuery, Meta and Google Ads, and mobile
+                measurement with partners such as Adjust and AppsFlyer. I also
+                write about platform changes and build interactive projects to
+                test how measurement behaves in practice.
+              </p>
+              <p className={styles.signoff}>
+                <strong>Ecem Bircan Uğurlu</strong>
+                Product, Hardal
+              </p>
             </div>
           </div>
+          <p className={styles.indexNo} aria-hidden="true">01</p>
         </div>
       </section>
 
-      <section id="contents" className={`site-shell ${styles.section} ${styles.contents}`} aria-labelledby="contents-title">
-        <div className={styles.sectionHead}>
-          <h2 id="contents-title">Portfolio contents</h2>
-          <p>Case studies and practical notes on collecting, interpreting, and testing marketing data.</p>
+      <section id="practice" className={styles.practice} aria-labelledby="practice-title">
+        <div className="site-shell">
+          <h2 id="practice-title">what i can do</h2>
+          <p className={styles.practiceLead}>
+            Five parts of the practice. Each card opens a note or a project
+            already on this site.
+          </p>
+          <div className={styles.cardGrid}>
+            {capabilities.map((item) => (
+              <Link key={item.href} href={item.href} className={styles.card}>
+                <span className={styles.face}>
+                  <span className={styles.mark} aria-hidden="true">{item.mark}</span>
+                  <span className={styles.cardTitle}>{item.title}</span>
+                  <span className={styles.cta}>View work</span>
+                </span>
+                <span className={styles.edgeRight} aria-hidden="true" />
+                <span className={styles.edgeBottom} aria-hidden="true" />
+                <span className={styles.edgeCorner} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+          <nav className={styles.toc} aria-label="Issue contents">
+            {contents.map((item, index) => (
+              <span key={item.href} className={styles.tocItem}>
+                {index > 0 ? <span className={styles.tocDot} aria-hidden="true">·</span> : null}
+                <a href={item.href}>{item.label}</a>
+              </span>
+            ))}
+          </nav>
         </div>
-        <nav aria-label="Portfolio contents">
-          <ul className={styles.topicGrid}>
-            {topics.map(({ id, title, description, icon: Icon }) => (
-              <li key={id}>
-                <a href={`#${id}`} className={styles.topic}>
-                  <span className={styles.topicIcons}><Icon size={26} strokeWidth={1.5} aria-hidden="true" /><ArrowDown size={18} aria-hidden="true" /></span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
+      </section>
+
+      <section id="skills" className={`${styles.band} on-dark`} aria-labelledby="skills-title">
+        <div className="site-shell">
+          <h2 id="skills-title" className={styles.script}>
+            skills <span className={styles.amp}>&amp;</span> certifications
+          </h2>
+          <ul className={styles.chipList} aria-label="Tools">
+            {skills.map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
+          </ul>
+          <Placeholder label="Placeholder — certifications">
+            Add courses, certificates, or credentials that should be listed here.
+          </Placeholder>
+        </div>
+      </section>
+
+      <section id="experience" className={`${styles.band} on-dark`} aria-labelledby="experience-title">
+        <div className="site-shell">
+          <h2 id="experience-title" className={styles.experienceHead}>Work experience</h2>
+          <article className={styles.role}>
+            <div>
+              <h3>Product</h3>
+              <p className={styles.company}>
+                <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
+                  Hardal
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
+              </p>
+            </div>
+            <div>
+              <p>
+                Product work on data-driven marketing analytics and measurement:
+                the tagging, consent, and reporting path behind the numbers.
+              </p>
+              <div className={styles.stack}>
+                <Placeholder label="Placeholder — dates">
+                  Add the start date, and anything else that should sit beside this role.
+                </Placeholder>
+                <Placeholder label="Placeholder — earlier roles">
+                  Add previous employers, titles, and dates.
+                </Placeholder>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="writing" className={`${styles.paper} ${styles.writing}`} aria-labelledby="writing-title">
+        <div className="site-shell">
+          <div className={styles.writingHead}>
+            <h2 id="writing-title">writing</h2>
+            <Link href="/blog">All articles <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </div>
+          <ul className={styles.articles}>
+            {latestPosts.map((post) => (
+              <li key={post.slug}>
+                <Link href={`/blog/${post.slug}`} lang={post.language} className={styles.article}>
+                  <span className={styles.articleMeta}>
+                    <span>{post.category}</span>
+                    <time dateTime={post.date}>
+                      {new Date(post.date).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </time>
+                  </span>
+                  <h3>{post.title}</h3>
+                  <p>{post.excerpt}</p>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </Link>
               </li>
             ))}
           </ul>
-        </nav>
-      </section>
-
-      <div className={styles.caseStudies}>
-        {caseStudies.map(({ id, slug, title, metrics, related, caseClass }) => {
-          const project = projects.find((item) => item.slug === slug);
-          if (!project) return null;
-
-          return (
-            <section id={id} key={id} className={`${styles.caseSection} ${caseClass}`} aria-labelledby={`${id}-title`}>
-              <div className={`site-shell ${styles.caseLayout}`}>
-                <div className={styles.caseCopy}>
-                  <p className={styles.kicker}>Case study · {project.year}</p>
-                  <h2 id={`${id}-title`}>{title}</h2>
-                  <h3>{project.title}</h3>
-                  <p>{project.summary}</p>
-                  <Link href={`/projects/${slug}`} className={styles.textLink}>Read the case study <ArrowUpRight size={17} aria-hidden="true" /></Link>
-                  <ul className={styles.related} aria-label="Related projects">
-                    {projects.filter((item) => related.includes(item.slug)).map((item) => (
-                      <li key={item.slug}><Link href={`/projects/${item.slug}`}>{item.title} <ArrowUpRight size={14} aria-hidden="true" /></Link></li>
-                    ))}
-                  </ul>
-                </div>
-                <div className={styles.caseVisual}>
-                  <p className={styles.kicker}>Project outcomes</p>
-                  <dl className={styles.metrics}>
-                    {metrics.map(({ value, label }) => (
-                      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-                    ))}
-                  </dl>
-                  <ul className={styles.caseTools} aria-label="Project tools">
-                    {project.stack.slice(0, 4).map((tool) => <li key={tool}>{tool}</li>)}
-                  </ul>
-                </div>
-              </div>
-            </section>
-          );
-        })}
-      </div>
-
-      <section id="writing" className={`site-shell ${styles.section} ${styles.writing}`} aria-labelledby="writing-title">
-        <div className={styles.sectionHead}>
-          <h2 id="writing-title">Analytics writing</h2>
-          <Link href="/blog" className={styles.textLink}>All articles <ArrowUpRight size={17} aria-hidden="true" /></Link>
-        </div>
-        <ul className={styles.articles}>
-          {latestPosts.map((post) => (
-            <li key={post.slug}>
-              <Link href={`/blog/${post.slug}`} lang={post.language} className={styles.article}>
-                <span className={styles.articleMeta}><span>{post.category}</span><span>{post.readTime} read</span></span>
-                <h3>{post.title}</h3>
-                <p>{post.excerpt}</p>
-                <ArrowUpRight size={21} aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="lab" className={styles.lab} aria-labelledby="lab-title">
-        <div className={`site-shell ${styles.caseLayout}`}>
-          <div className={styles.caseCopy}>
-            <h2 id="lab-title">Interactive lab</h2>
-            <h3>DataLayer Sandbox</h3>
-            <p>Add an item, check out, and read the events that an ecommerce site would send to GA4 in a live DataLayer debugger.</p>
-            <Link href="/sandbox" className={styles.button}>Open the sandbox <ArrowUpRight size={18} aria-hidden="true" /></Link>
-            <Link href="/projects" className={styles.labProjects}>Browse all projects <ArrowUpRight size={15} aria-hidden="true" /></Link>
-          </div>
-          <div className={styles.sandboxImage}>
-            <Image src="/images/portfolio/sandbox.webp" alt="DataLayer Sandbox store and its event debugger" width={1100} height={730} sizes="(max-width: 760px) 92vw, 53vw" />
+          <div className={styles.also}>
+            <span>Also on the desk</span>
+            <Link href="/sandbox">DataLayer Sandbox</Link>
+            <Link href="/projects">Projects</Link>
           </div>
         </div>
       </section>

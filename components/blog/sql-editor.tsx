@@ -47,13 +47,13 @@ const TOKEN = new RegExp(
 );
 
 const CLASS = {
-  1: "text-muted/60 italic",
-  2: "text-muted/60 italic",
-  3: "text-accent-3",
-  4: "text-accent-2",
+  1: "text-muted italic",
+  2: "text-muted italic",
+  3: "text-[#3e6b58]",
+  4: "text-ink-soft",
   5: "text-accent-4",
-  6: "text-accent font-semibold",
-  7: "text-accent-2",
+  6: "text-ink font-semibold",
+  7: "text-muted",
 } as const;
 
 function highlight(src: string) {

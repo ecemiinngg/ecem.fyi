@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Newsreader, Press_Start_2P } from "next/font/google";
+import { DM_Sans, Fraunces, Newsreader, Oswald, Press_Start_2P } from "next/font/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 import Nav from "@/components/nav";
 import Footer from "@/components/footer";
@@ -8,17 +8,35 @@ import "./globals.css";
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   subsets: ["latin", "latin-ext"],
+  display: "swap",
 });
 
 const newsreader = Newsreader({
   variable: "--font-editorial",
   subsets: ["latin", "latin-ext"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces-face",
+  subsets: ["latin", "latin-ext"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const oswald = Oswald({
+  variable: "--font-oswald",
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600"],
+  display: "swap",
 });
 
 const pressStart = Press_Start_2P({
   variable: "--font-press-start",
   subsets: ["latin"],
   weight: "400",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -41,10 +59,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${newsreader.variable} ${pressStart.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${newsreader.variable} ${fraunces.variable} ${oswald.variable} ${pressStart.variable} h-full antialiased`}
     >
       <GoogleTagManager gtmId="GTM-T7PSRCZK" />
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col bg-paper text-ink-soft">
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-T7PSRCZK"

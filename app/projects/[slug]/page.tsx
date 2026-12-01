@@ -36,7 +36,7 @@ export default async function ProjectDetailPage({
     <article className="site-detail route-page">
       <Link
         href="/projects"
-        className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
+        className="mb-5 inline-flex min-h-11 items-center gap-1.5 text-sm text-ink underline decoration-highlight underline-offset-4"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to projects
       </Link>
@@ -47,7 +47,7 @@ export default async function ProjectDetailPage({
           <span>·</span>
           <span>{project.role}</span>
         </div>
-        <h1 className="mb-6 font-display text-4xl leading-tight sm:text-5xl">
+        <h1 className="mb-6 text-4xl sm:text-5xl">
           {project.title}
         </h1>
         <p className="mb-8 text-lg leading-relaxed text-muted">
@@ -56,7 +56,7 @@ export default async function ProjectDetailPage({
 
         <div className="flex flex-wrap gap-2">
           {project.stack.map((tech) => (
-            <Badge key={tech} className="border-accent/30 text-accent">
+            <Badge key={tech}>
               {tech}
             </Badge>
           ))}
@@ -69,7 +69,7 @@ export default async function ProjectDetailPage({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm text-accent transition-colors hover:text-accent-3"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm text-ink underline underline-offset-4"
               >
                 Live demo <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
@@ -97,12 +97,12 @@ export default async function ProjectDetailPage({
 
         {hasPlayableEmbed(project.slug) && (
           <div className="mb-10">
-            <h2 className="font-display mb-4 text-2xl text-accent">Try it</h2>
+            <h2 className="mb-4 font-serif text-3xl italic text-ink">Try it</h2>
             <PlayableEmbed slug={project.slug} />
           </div>
         )}
 
-        <h2 className="font-display mb-4 text-2xl text-accent">Highlights</h2>
+        <h2 className="mb-4 font-serif text-3xl italic text-ink">Highlights</h2>
         <ul className="space-y-3">
           {project.highlights.map((h) => (
             <li key={h} className="flex items-start gap-3 text-muted">

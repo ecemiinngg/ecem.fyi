@@ -17,8 +17,8 @@ export default function RouteHeading({
     <header className={`route-heading route-heading-${kind}`}>
       <div className="route-heading-copy">
         {label && <p className="section-label mb-3">{label}</p>}
-        <h1 className="font-display leading-[0.98]">{title}</h1>
-        <p className="mt-4 max-w-[34rem] text-base leading-relaxed text-muted">{children}</p>
+        <h1>{title}</h1>
+        <p>{children}</p>
       </div>
     </header>
   );

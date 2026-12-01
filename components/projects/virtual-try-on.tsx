@@ -509,7 +509,7 @@ export default function VirtualTryOn() {
 
             {/* Privacy note */}
             <div style={{ textAlign: 'center', marginTop: 32, fontSize: 13, color: 'var(--text-dim)' }}>
-              🔒 Fotoğraflarınız bu oturum için geçicidir. "Yeniden Dene" veya sekmeyi kapattığınızda tüm veriler silinir.
+              🔒 Fotoğraflarınız bu oturum için geçicidir. “Yeniden Dene” veya sekmeyi kapattığınızda tüm veriler silinir.
             </div>
           </div>
         </div>

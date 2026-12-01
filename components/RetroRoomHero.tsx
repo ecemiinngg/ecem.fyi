@@ -125,6 +125,7 @@ const ROOM_SPRITES: RoomSpriteItem[] = [
   },
 ];
 
+/** Retired from the homepage. The cover is the editorial issue scene. */
 export default function RetroRoomHero() {
   const [selectedId, setSelectedId] = useState<HotspotId>('computer');
   const [hoveredId, setHoveredId] = useState<HotspotId | null>(null);

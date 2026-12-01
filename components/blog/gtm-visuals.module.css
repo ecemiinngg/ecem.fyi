@@ -1,4 +1,4 @@
-.panel { margin: 1.75rem 0; padding: clamp(1rem, 3vw, 1.5rem); border: 2px solid var(--border); background: var(--background-alt); box-shadow: 5px 5px 0 #03040b; }
+.panel { margin: 1.75rem 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--border); background: var(--background-alt); box-shadow: 8px 8px 0 #ffd2e7; }
 .figureLabel { margin-bottom: 1.25rem; color: var(--accent); font: 600 .65rem/1.8 var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; }
 .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .flow { min-width: 0; }

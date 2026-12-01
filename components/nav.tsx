@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { ArrowUpRight, ChartNoAxesCombined, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const links = [
   { href: "/", label: "Home" },
@@ -23,14 +23,14 @@ export default function Nav() {
     <header className="site-nav">
       <div className="site-shell flex min-h-[calc(var(--site-nav-height)-1px)] items-center justify-between gap-4">
         <Link href="/" onClick={() => setOpenPath(null)} className="site-brand" aria-label="ecem.fyi home">
-          <span className="site-brand-mark"><ChartNoAxesCombined size={19} strokeWidth={1.65} aria-hidden="true" /></span>
+          <span className="site-brand-mark" aria-hidden="true">E</span>
           <span className="site-wordmark">ecem<span>.fyi</span></span>
         </Link>
         <button
           ref={menuButton}
           type="button"
           onClick={() => setOpenPath(open ? null : pathname)}
-          className="retro-control min-h-10 min-w-10 md:hidden"
+          className="retro-control min-h-11 min-w-11 md:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="main-navigation"
@@ -56,7 +56,7 @@ export default function Nav() {
               onClick={() => setOpenPath(null)}
               className={href === "/sandbox" ? "site-nav-link site-nav-sandbox" : "site-nav-link"}
             >
-              {label}{href === "/sandbox" && <ArrowUpRight size={15} aria-hidden="true" />}
+              {label}{href === "/sandbox" && <ArrowUpRight size={14} aria-hidden="true" />}
             </Link>
           ))}
         </nav>

@@ -187,7 +187,7 @@ export default function SandboxExperience() {
               <p className="text-xs text-muted">
                 No real payment infrastructure — this is a tracking sandbox.
                 Clicking “Complete Purchase” fires a{" "}
-                <code className="rounded bg-white/10 px-1 py-0.5 text-accent-3">
+                <code className="inline-code px-1 py-0.5">
                   purchase
                 </code>{" "}
                 event with a randomly generated transaction ID.
@@ -214,11 +214,11 @@ export default function SandboxExperience() {
             <h2 className="font-display text-3xl">Purchase complete</h2>
             <p className="text-muted">
               Transaction{" "}
-              <code className="rounded bg-white/10 px-1.5 py-0.5 text-accent-3">
+              <code className="inline-code px-1.5 py-0.5">
                 {lastOrder.transactionId}
               </code>{" "}
               for ${lastOrder.total.toFixed(2)} — check the{" "}
-              <code className="rounded bg-white/10 px-1.5 py-0.5 text-accent-3">
+              <code className="inline-code px-1.5 py-0.5">
                 purchase
               </code>{" "}
               event in the DataLayer panel.

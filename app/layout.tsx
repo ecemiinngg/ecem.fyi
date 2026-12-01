@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Press_Start_2P } from "next/font/google";
+import { DM_Sans, Newsreader, Press_Start_2P } from "next/font/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 import Nav from "@/components/nav";
 import Footer from "@/components/footer";
@@ -7,6 +7,11 @@ import "./globals.css";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
+  subsets: ["latin", "latin-ext"],
+});
+
+const newsreader = Newsreader({
+  variable: "--font-editorial",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -36,7 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${pressStart.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${newsreader.variable} ${pressStart.variable} h-full antialiased`}
     >
       <GoogleTagManager gtmId="GTM-T7PSRCZK" />
       <body className="min-h-full flex flex-col bg-background text-foreground">

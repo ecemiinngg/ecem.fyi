@@ -1,8 +1,13 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import CoverScene from "@/components/hero/cover-scene";
-import Placeholder from "@/components/editorial/placeholder";
+import ExternalWritingList from "@/components/external-writing-list";
+import ToolChips from "@/components/tool-chips";
 import { blogPosts } from "@/data/blog-posts";
+import { caseStudies } from "@/data/case-studies";
+import { certifications } from "@/data/certifications";
+import { earlierRoles, education, experience } from "@/data/experience";
+import { homepageExternalPosts } from "@/data/external-posts";
 import styles from "./home.module.css";
 
 const capabilities = [
@@ -33,24 +38,10 @@ const capabilities = [
   },
 ];
 
-const skills = [
-  "GA4",
-  "Google Tag Manager",
-  "Server-side tagging",
-  "Consent Mode",
-  "BigQuery",
-  "SQL",
-  "Looker Studio",
-  "Google Ads",
-  "Meta Ads",
-  "Adjust",
-  "AppsFlyer",
-  "Cloud Run",
-];
-
 const contents = [
   { href: "#about", label: "About" },
   { href: "#practice", label: "What I do" },
+  { href: "#studies", label: "Case studies" },
   { href: "#skills", label: "Skills" },
   { href: "#experience", label: "Experience" },
   { href: "#writing", label: "Writing" },
@@ -78,7 +69,7 @@ export default function Home() {
           <CoverScene />
           <div className={styles.coverFoot}>
             <p>
-              Product at{" "}
+              Product Marketing & Analytics Expert at{" "}
               <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
                 Hardal
                 <span className="sr-only"> (opens in a new tab)</span>
@@ -117,7 +108,7 @@ export default function Home() {
               </p>
               <p className={styles.signoff}>
                 <strong>Ecem Uğurlu</strong>
-                Product, Hardal
+                Product Marketing & Analytics Expert, Hardal
               </p>
             </div>
           </div>
@@ -157,50 +148,102 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="studies" className={styles.studies} aria-labelledby="studies-title">
+        <div className="site-shell">
+          <p className={styles.kicker}>From the roles</p>
+          <h2 id="studies-title">case studies</h2>
+          <p className={styles.practiceLead}>
+            Three slices of the work, taken from the role descriptions.
+          </p>
+          <div className={styles.studyGrid}>
+            {caseStudies.map((study) => (
+              <article key={study.title} className={styles.study}>
+                <p className={styles.metaLine}>{study.org} · {study.dates}</p>
+                <h3>{study.title}</h3>
+                <p>{study.summary}</p>
+                {study.related ? (
+                  <Link href={study.related.href}>
+                    {study.related.label} <ArrowUpRight size={15} aria-hidden="true" />
+                  </Link>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="skills" className={`${styles.band} ${styles.bandPink}`} aria-labelledby="skills-title">
         <div className="site-shell">
           <h2 id="skills-title" className={styles.script}>
             skills <span className={styles.amp}>&amp;</span> certifications
           </h2>
-          <ul className={styles.chipList} aria-label="Tools">
-            {skills.map((skill) => (
-              <li key={skill}>{skill}</li>
+          <ToolChips className={styles.chipList} />
+          <h3 className={styles.subhead}>Certifications</h3>
+          <ul className={styles.certList}>
+            {certifications.map((item) => (
+              <li key={item.title}>
+                <strong lang={/[^\u0000-\u007F]/.test(item.title) ? "tr" : undefined}>{item.title}</strong>
+                <span className={styles.metaLine}>
+                  {item.issuer}{item.date ? ` · ${item.date}` : ""}
+                </span>
+                {item.verifyUrl ? (
+                  <a href={item.verifyUrl} target="_blank" rel="noopener noreferrer">
+                    Verify <ArrowUpRight size={14} aria-hidden="true" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : null}
+              </li>
             ))}
           </ul>
-          <Placeholder label="Placeholder — certifications">
-            Add courses, certificates, or credentials that should be listed here.
-          </Placeholder>
         </div>
       </section>
 
       <section id="experience" className={`${styles.band} ${styles.bandSage}`} aria-labelledby="experience-title">
         <div className="site-shell">
           <h2 id="experience-title" className={styles.experienceHead}>Work experience</h2>
-          <article className={styles.role}>
-            <div>
-              <h3>Product</h3>
-              <p className={styles.company}>
-                <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
-                  Hardal
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </p>
-            </div>
-            <div>
-              <p>
-                Product work on data-driven marketing analytics and measurement:
-                the tagging, consent, and reporting path behind the numbers.
-              </p>
-              <div className={styles.stack}>
-                <Placeholder label="Placeholder — dates">
-                  Add the start date, and anything else that should sit beside this role.
-                </Placeholder>
-                <Placeholder label="Placeholder — earlier roles">
-                  Add previous employers, titles, and dates.
-                </Placeholder>
-              </div>
-            </div>
-          </article>
+          <ol className={styles.timeline}>
+            {experience.map((job) => (
+              <li key={job.org} className={styles.roleCard}>
+                <p className={styles.company}>
+                  {job.href ? (
+                    <a href={job.href} target="_blank" rel="noopener noreferrer">
+                      {job.org}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : job.org}
+                  {job.location ? ` · ${job.location}` : ""}
+                </p>
+                <ul className={styles.roleLines}>
+                  {job.roles.map((role) => (
+                    <li key={role.title}>
+                      <strong>{role.title}</strong>
+                      <span className={styles.metaLine}> · {role.dates}</span>
+                      {role.summary ? <p>{role.summary}</p> : null}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <h3 className={styles.subhead}>Earlier</h3>
+          <ul className={styles.earlier}>
+            {earlierRoles.map((role) => (
+              <li key={`${role.org}-${role.title}`}>
+                <strong>{role.org}</strong> — {role.title}
+                <span className={styles.metaLine}> · {role.dates}</span>
+              </li>
+            ))}
+          </ul>
+          <h3 className={styles.subhead}>Education</h3>
+          <ul className={styles.schoolList}>
+            {education.map((school) => (
+              <li key={school.credential}>
+                <strong>{school.school}</strong>
+                <p>{school.credential}</p>
+                <span className={styles.metaLine}>{school.dates}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -231,6 +274,13 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <div className={styles.elsewhere}>
+            <div className={styles.writingHead}>
+              <h3 className={styles.subhead}>Elsewhere</h3>
+              <Link href="/writing">All external writing <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            </div>
+            <ExternalWritingList posts={homepageExternalPosts} className="ext-list" />
+          </div>
           <div className={styles.also}>
             <span>Also on the desk</span>
             <Link href="/sandbox">DataLayer Sandbox</Link>

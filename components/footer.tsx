@@ -66,7 +66,7 @@ export default function Footer() {
           <div>
             <p className="connect-label">Now</p>
             <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
-              Product at Hardal
+              Product Marketing & Analytics Expert at Hardal
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>

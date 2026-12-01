@@ -152,6 +152,7 @@
 
 .about h2,
 .practice h2,
+.studies h2,
 .band h2.script,
 .writing h2 {
   font-family: var(--font-serif), Georgia, serif;
@@ -483,6 +484,136 @@
   margin-top: 1.2rem;
 }
 
+.studies {
+  background: var(--color-paper);
+  padding-block: clamp(3.2rem, 7vw, 5.8rem);
+}
+
+.studyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+
+.study {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 0.7rem;
+  border: 1px solid var(--color-highlight);
+  background: var(--color-surface);
+  padding: 1.15rem 1.1rem 1.2rem;
+}
+
+.study h3 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.study p {
+  color: var(--color-ink-soft);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.study a {
+  margin-top: auto;
+  color: var(--color-ink-soft);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.certList,
+.timeline,
+.earlier,
+.schoolList {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.certList li,
+.roleCard,
+.schoolList li {
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-highlight) 85%, white);
+  padding: 0.9rem 1rem;
+}
+
+.certList li {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.certList strong,
+.roleCard h3,
+.schoolList strong {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.certList a,
+.roleCard a {
+  color: var(--color-ink-soft);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.metaLine {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.roleCard p,
+.schoolList p,
+.earlier li {
+  color: var(--color-ink-soft);
+  line-height: 1.5;
+}
+
+.roleLines {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subhead {
+  margin-top: 2rem;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 560;
+}
+
+.chipList li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.elsewhere {
+  margin-top: 2.4rem;
+}
+
+.elsewhere .subhead {
+  margin-top: 0;
+}
+
 .writing {
   padding-block: clamp(3.2rem, 7vw, 6rem);
 }
@@ -595,7 +726,8 @@
 @media (max-width: 800px) {
   .aboutGrid,
   .role,
-  .articles {
+  .articles,
+  .studyGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 

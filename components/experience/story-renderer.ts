@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { acquisitionArt, attributionArt, eventsArt, reportArt } from "./chapter-art";
+import { sandboxArt, signalArt, systemsArt, writingArt } from "./chapter-art";
 
 const arrangements = [
-  { x: 0.47, y: 0.05, smallY: -2.30, mobileExtent: 4.80, scale: 1.34, rotation: [0.20, -0.44, -0.12] },
-  { x: -0.42, y: -0.05, smallY: 3.05, mobileExtent: 5.15, scale: 1.28, rotation: [0.35, -0.31, -0.09] },
-  { x: 0.46, y: 0.02, smallY: 3.13, mobileExtent: 4.70, scale: 1.28, rotation: [0.14, -0.35, -0.12] },
-  { x: 0.43, y: 0.04, smallY: 2.92, mobileExtent: 4.90, scale: 1.50, rotation: [0.20, -0.41, -0.10] },
+  { x: 0.47, y: 0.05, smallY: -2.30, mobileExtent: 4.80, scale: 1.34, rotation: [0.15, -0.49, -0.18] },
+  { x: -0.42, y: -0.05, smallY: 3.05, mobileExtent: 5.15, scale: 1.28, rotation: [0.39, -0.46, -0.13] },
+  { x: 0.46, y: 0.02, smallY: 3.13, mobileExtent: 4.70, scale: 1.28, rotation: [-0.08, -0.33, -0.16] },
+  { x: 0.43, y: 0.04, smallY: 2.92, mobileExtent: 4.90, scale: 1.50, rotation: [0.17, -0.45, -0.19] },
 ];
 
 export function mountStory(canvas: HTMLCanvasElement, onReady: () => void, onUnavailable: () => void) {
@@ -16,20 +16,20 @@ export function mountStory(canvas: HTMLCanvasElement, onReady: () => void, onUna
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65));
   renderer.setClearColor(0, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.03;
+  renderer.toneMappingExposure = 1.22;
 
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 70);
   camera.position.z = 16;
-  const fill = new THREE.DirectionalLight("#eff8e4", 1.1);
-  fill.position.set(-5, 3, 4);
-  const key = new THREE.DirectionalLight("#fff8f1", 2.3);
+  const moon = new THREE.DirectionalLight("#9bb4ff", 2.3);
+  moon.position.set(-5, 3, 4);
+  const key = new THREE.DirectionalLight("#ffdeaa", 3.0);
   key.position.set(5, 5, 6);
-  const edge = new THREE.DirectionalLight("#ffd7e4", 0.9);
+  const edge = new THREE.DirectionalLight("#d76b4b", 1.3);
   edge.position.set(7, -3, -5);
-  scene.add(new THREE.HemisphereLight("#fffff1", "#829472", 1.24), fill, key, edge);
+  scene.add(new THREE.HemisphereLight("#e3edf5", "#534742", 1.24), moon, key, edge);
 
-  const artworks = [acquisitionArt(), attributionArt(), reportArt(), eventsArt()];
+  const artworks = [signalArt(), systemsArt(), writingArt(), sandboxArt()];
   artworks.forEach((art) => scene.add(art));
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");

@@ -17,10 +17,30 @@
   overflow: hidden;
   isolation: isolate;
   pointer-events: none;
-  background: var(--background);
+  background: var(--paper-grid), var(--background);
 }
 
-.canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+/* White curves frame the artwork along the edges of the graph paper. */
+.stage::before,
+.stage::after {
+  position: absolute;
+  width: clamp(13rem, 31vw, 34rem);
+  aspect-ratio: 1.16;
+  border: clamp(0.36rem, 0.72vw, 0.8rem) solid #fffff5;
+  border-radius: 51% 38% 55% 42% / 44% 57% 41% 56%;
+  content: "";
+}
+.stage::before {
+  top: -34%;
+  left: -8%;
+  transform: rotate(-23deg);
+}
+.stage::after {
+  right: -10%;
+  bottom: -35%;
+  transform: rotate(25deg);
+}
+.canvas { display: block; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
 
 .content { position: relative; z-index: 2; }
 
@@ -30,7 +50,6 @@
   --chapter-accent: var(--accent);
   --chapter-line: var(--border);
   --chapter-scrim: var(--background);
-  background: var(--background);
   position: relative;
   display: grid;
   min-height: var(--story-viewport);
@@ -55,30 +74,29 @@
   width: 52%;
   pointer-events: none;
 }
-.intro .poster { background-image: url("/images/experience/acquisition.webp"); }
+.intro .poster { background-image: url("/images/experience/signal.webp"); }
 .work .poster {
-  background-image: url("/images/experience/attribution.webp");
+  background-image: url("/images/experience/systems.webp");
   right: auto;
   left: 2%;
   width: 51%;
   background-position: center;
 }
-.writing .poster { background-image: url("/images/experience/report.webp"); }
-.lab .poster { background-image: url("/images/experience/event-stream.webp"); }
+.writing .poster { background-image: url("/images/experience/writing.webp"); }
+.lab .poster { background-image: url("/images/experience/sandbox.webp"); }
 
-.stage[data-scene="ready"] ~ .content .chapter { background: transparent; }
 .stage[data-scene="ready"] ~ .content .poster { display: none; }
 .stage[data-scene="ready"] ~ .content .chapter::after {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, var(--chapter-scrim), color-mix(in srgb, var(--chapter-scrim) 82%, transparent) 30%, transparent 59%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--chapter-scrim) 64%, transparent), color-mix(in srgb, var(--chapter-scrim) 46%, transparent) 30%, transparent 59%);
   mask-image: linear-gradient(0deg, transparent, #000 14%, #000 86%, transparent);
   content: "";
   pointer-events: none;
 }
 .stage[data-scene="ready"] ~ .content .work::after {
-  background: linear-gradient(-90deg, var(--chapter-scrim), color-mix(in srgb, var(--chapter-scrim) 82%, transparent) 30%, transparent 60%);
+  background: linear-gradient(-90deg, color-mix(in srgb, var(--chapter-scrim) 64%, transparent), color-mix(in srgb, var(--chapter-scrim) 46%, transparent) 30%, transparent 60%);
 }
 .stage[data-scene="ready"] ~ .content .intro::after {
   mask-image: linear-gradient(0deg, transparent, #000 21%);
@@ -95,31 +113,23 @@
 .work .copy { grid-column: 2; padding-left: clamp(1.35rem, 5.5vw, 5rem); max-width: none; }
 
 .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.68rem;
-  margin-bottom: clamp(1rem, 2vw, 1.7rem);
-  color: var(--chapter-accent);
-  font: 500 clamp(0.62rem, 1vw, 0.73rem)/1.45 var(--font-dm-sans), sans-serif;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  width: fit-content;
+  margin-bottom: clamp(1rem, 2vw, 1.6rem);
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: var(--button-green);
+  color: #fbfff3;
+  font: 650 clamp(0.65rem, 1.08vw, 0.8rem)/1.35 var(--font-dm-sans), sans-serif;
+  letter-spacing: 0.01em;
 }
-.eyebrow::before {
-  width: 1.25rem;
-  height: 1px;
-  background: currentColor;
-  flex: none;
-  content: "";
-}
-
 .title {
   margin: 0;
   color: var(--chapter-accent);
-  font: 650 clamp(3.2rem, 6.2vw, 6.9rem)/0.96 var(--font-dm-sans), system-ui, sans-serif;
+  font: 580 clamp(3.2rem, 5.8vw, 6.4rem)/0.99 var(--font-dm-sans), system-ui, sans-serif;
   letter-spacing: -0.06em;
   text-wrap: balance;
 }
-.intro .title { font-size: clamp(3.8rem, 7.3vw, 8rem); }
+.intro .title { font-size: clamp(3.6rem, 6.8vw, 7.4rem); }
 .title em { font: inherit; }
 
 .description {
@@ -137,7 +147,7 @@
   gap: 1.05rem;
   margin-top: 1.8rem;
   border: 1px solid var(--chapter-line);
-  border-radius: 0.45rem;
+  border-radius: 999px;
   padding: 0.78rem 1.05rem;
   color: var(--chapter-ink);
   font-size: 0.84rem;
@@ -171,6 +181,8 @@
 .items svg { flex-shrink: 0; }
 
 @media (max-width: 760px) {
+  .stage::before { top: -22%; left: -28%; }
+  .stage::after { bottom: -14%; right: -31%; }
   .inner { display: block; }
   .chapter {
     display: block;
@@ -187,11 +199,11 @@
   .intro .poster { inset: auto 6% 1.2rem; height: min(38svh, 22rem); }
   .stage[data-scene="ready"] ~ .content .chapter::after,
   .stage[data-scene="ready"] ~ .content .work::after {
-    background: linear-gradient(0deg, var(--chapter-scrim) 20%, color-mix(in srgb, var(--chapter-scrim) 86%, transparent) 41%, transparent 67%);
+    background: linear-gradient(0deg, color-mix(in srgb, var(--chapter-scrim) 60%, transparent) 20%, color-mix(in srgb, var(--chapter-scrim) 48%, transparent) 41%, transparent 67%);
     mask-image: linear-gradient(0deg, transparent, #000 16%);
   }
   .stage[data-scene="ready"] ~ .content .intro::after {
-    background: linear-gradient(180deg, var(--chapter-scrim) 0%, color-mix(in srgb, var(--chapter-scrim) 52%, transparent) 35%, transparent 61%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--chapter-scrim) 54%, transparent) 0%, color-mix(in srgb, var(--chapter-scrim) 38%, transparent) 35%, transparent 61%);
     mask-image: none;
   }
   .title, .intro .title { font-size: clamp(2.9rem, 10vw, 5.4rem); }

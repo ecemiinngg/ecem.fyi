@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { sandboxArt, signalArt, systemsArt, writingArt } from "./chapter-art";
 
 const arrangements = [
-  { x: 0.47, y: 0.05, smallY: -2.30, mobileExtent: 4.80, scale: 1.34, rotation: [0.15, -0.49, -0.18] },
+  { x: -0.46, y: -0.60, smallY: 2.47, mobileExtent: 5.1, scale: 1.12, rotation: [0.15, -0.49, -0.18] },
   { x: -0.42, y: -0.05, smallY: 3.05, mobileExtent: 5.15, scale: 1.28, rotation: [0.39, -0.46, -0.13] },
   { x: 0.46, y: 0.02, smallY: 3.13, mobileExtent: 4.70, scale: 1.28, rotation: [-0.08, -0.33, -0.16] },
   { x: 0.43, y: 0.04, smallY: 2.92, mobileExtent: 4.90, scale: 1.50, rotation: [0.17, -0.45, -0.19] },

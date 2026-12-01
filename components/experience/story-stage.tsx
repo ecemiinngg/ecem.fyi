@@ -91,6 +91,7 @@ export default function StoryStage() {
 
   return (
     <div className={styles.stage} data-scene="poster" data-chapter="intro" ref={stageRef} aria-hidden="true">
+      <div className={styles.coverPaper} />
       <canvas className={styles.canvas} ref={canvasRef} />
     </div>
   );

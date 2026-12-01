@@ -14,10 +14,13 @@ export default function Home() {
       <StoryStage />
       <div className={styles.content}>
         <section id="about" data-story-chapter="intro" className={`${styles.chapter} ${styles.intro}`} aria-labelledby="intro-title">
+          <div className={styles.coverPaper} aria-hidden="true" />
           <div className={styles.poster} aria-hidden="true" />
+          <div className={styles.coverMotif} aria-hidden="true" />
+          <p className={`${styles.eyebrow} ${styles.coverName}`}>Ecem Bircan</p>
           <div className={styles.inner}>
             <div className={styles.copy}>
-              <p className={styles.eyebrow}>Ecem Bircan · Data &amp; Analytics Engineer</p>
+              <p className={styles.coverRole}>Data &amp; Analytics Engineer</p>
               <h1 id="intro-title" className={styles.title}>From signal<br />to <em>insight.</em></h1>
               <p className={styles.description}>
                 I build the systems that turn raw events into reliable measurement, from server-side tracking to GA4 and BigQuery.

@@ -1,4 +1,6 @@
 .story {
+  --cover-inline: clamp(0.7rem, 3.6vw, 4.5rem);
+  --cover-block: clamp(0.7rem, 2.5vh, 1.7rem);
   --story-viewport: calc(100svh - var(--site-nav-height));
   display: grid;
   grid-template-areas: "story";
@@ -74,7 +76,11 @@
   width: 52%;
   pointer-events: none;
 }
-.intro .poster { background-image: url("/images/experience/signal.webp"); }
+.intro .poster {
+  inset: 13% auto 9% 6%;
+  width: 43%;
+  background-image: url("/images/experience/signal.webp");
+}
 .work .poster {
   background-image: url("/images/experience/systems.webp");
   right: auto;
@@ -98,9 +104,7 @@
 .stage[data-scene="ready"] ~ .content .work::after {
   background: linear-gradient(-90deg, color-mix(in srgb, var(--chapter-scrim) 64%, transparent), color-mix(in srgb, var(--chapter-scrim) 46%, transparent) 30%, transparent 60%);
 }
-.stage[data-scene="ready"] ~ .content .intro::after {
-  mask-image: linear-gradient(0deg, transparent, #000 21%);
-}
+.stage[data-scene="ready"] ~ .content .intro::after { content: none; }
 
 .inner {
   display: grid;
@@ -122,6 +126,64 @@
   font: 650 clamp(0.65rem, 1.08vw, 0.8rem)/1.35 var(--font-dm-sans), sans-serif;
   letter-spacing: 0.01em;
 }
+/* The first chapter uses a landscape cover, with the artwork opposite the title. */
+.coverPaper {
+  position: absolute;
+  inset: var(--cover-block) var(--cover-inline);
+  overflow: hidden;
+  border: 1px solid #cdd6b3;
+  border-radius: clamp(1.05rem, 1.7vw, 1.75rem);
+  background: var(--paper-grid), radial-gradient(ellipse at 58% 43%, #f1f4da, #e6edc9);
+  box-shadow: 0 3px 14px #30442612;
+  pointer-events: none;
+}
+.stage .coverPaper { display: none; }
+.stage[data-scene="ready"][data-chapter="intro"] { background: var(--background-alt); }
+.stage[data-scene="ready"][data-chapter="intro"] .coverPaper { display: block; }
+.stage[data-chapter="intro"]::before,
+.stage[data-chapter="intro"]::after { content: none; }
+.intro .coverPaper { z-index: -2; }
+.stage[data-scene="ready"] ~ .content .coverPaper { display: none; }
+
+.coverPaper::before,
+.coverPaper::after {
+  position: absolute;
+  width: clamp(9rem, 20vw, 22rem);
+  aspect-ratio: 0.9;
+  border: clamp(0.35rem, 0.64vw, 0.67rem) solid #fffff7;
+  border-radius: 45% 55% 31% 69% / 63% 27% 73% 37%;
+  content: "";
+}
+.coverPaper::before { top: -30%; left: -8%; transform: rotate(26deg); }
+.coverPaper::after { right: -8%; bottom: -28%; transform: rotate(-31deg); }
+
+.coverName {
+  position: absolute;
+  top: calc(var(--cover-block) + clamp(0.95rem, 5vh, 2.9rem));
+  left: calc(var(--cover-inline) + clamp(0.95rem, 4vw, 4.3rem));
+  margin: 0;
+}
+.coverMotif {
+  position: absolute;
+  top: calc(var(--cover-block) + 1rem);
+  right: calc(var(--cover-inline) + 1.5rem);
+  width: clamp(3.5rem, 8vw, 8rem);
+  aspect-ratio: 1;
+  background: url("/images/experience/signal.webp") center / contain no-repeat;
+  transform: rotate(22deg);
+  pointer-events: none;
+}
+.intro .copy {
+  grid-column: 2;
+  padding-inline: clamp(1rem, 4vw, 4.5rem) var(--cover-inline);
+}
+.coverRole {
+  margin-bottom: 0.65rem;
+  color: var(--button-green);
+  font-size: clamp(0.78rem, 1.13vw, 1rem);
+  font-weight: 720;
+}
+
 .title {
   margin: 0;
   color: var(--chapter-accent);
@@ -129,7 +191,7 @@
   letter-spacing: -0.06em;
   text-wrap: balance;
 }
-.intro .title { font-size: clamp(3.6rem, 6.8vw, 7.4rem); }
+.intro .title { font-size: clamp(3.1rem, 5.7vw, 6.15rem); }
 .title em { font: inherit; }
 
 .description {
@@ -188,7 +250,12 @@
     display: block;
     padding: clamp(10rem, 38svh, 21rem) 0 3.6rem;
   }
-  .intro { padding-top: clamp(2rem, 7.2svh, 5.4rem); padding-bottom: clamp(13rem, 37svh, 23rem); }
+  .intro {
+    padding-top: clamp(17rem, 45svh, 23rem);
+    padding-bottom: calc(var(--cover-block) + 2rem);
+  }
+  .intro .copy { padding-inline: calc(var(--cover-inline) + 1rem); }
+  .coverMotif { top: calc(var(--cover-block) + 0.72rem); right: calc(var(--cover-inline) + 0.9rem); }
   .work .copy { padding-left: 0; }
   .chapter .poster {
     inset: clamp(0.65rem, 2vh, 1.8rem) 12% auto;
@@ -196,15 +263,11 @@
     height: min(34svh, 18rem);
     background-position: center;
   }
-  .intro .poster { inset: auto 6% 1.2rem; height: min(38svh, 22rem); }
+  .intro .poster { inset: calc(var(--cover-block) + 3.4rem) 12% auto; height: min(34svh, 18rem); }
   .stage[data-scene="ready"] ~ .content .chapter::after,
   .stage[data-scene="ready"] ~ .content .work::after {
     background: linear-gradient(0deg, color-mix(in srgb, var(--chapter-scrim) 60%, transparent) 20%, color-mix(in srgb, var(--chapter-scrim) 48%, transparent) 41%, transparent 67%);
     mask-image: linear-gradient(0deg, transparent, #000 16%);
-  }
-  .stage[data-scene="ready"] ~ .content .intro::after {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--chapter-scrim) 54%, transparent) 0%, color-mix(in srgb, var(--chapter-scrim) 38%, transparent) 35%, transparent 61%);
-    mask-image: none;
   }
   .title, .intro .title { font-size: clamp(2.9rem, 10vw, 5.4rem); }
   .description { margin-top: 1.05rem; }

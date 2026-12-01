@@ -24,7 +24,7 @@ const EVENT_COLORS: Record<string, string> = {
 };
 
 export default function DataLayerDebugger() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const counter = useRef(0);
@@ -65,23 +65,24 @@ export default function DataLayerDebugger() {
       <button
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "retro-control pixel-press fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-none border-2 border-[#5b7db1] bg-background-alt px-5 py-3 text-sm font-medium shadow-[4px_4px_0_rgba(0,0,0,0.45)]",
-          open && "translate-y-32 opacity-0 pointer-events-none lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto lg:hidden"
+          "retro-control pixel-press fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-background-alt px-5 py-3 text-sm shadow-lg lg:hidden",
+          open && "invisible translate-y-32 opacity-0 pointer-events-none"
         )}
       >
         <Terminal className="h-4 w-4 text-accent" />
         DataLayer
         {ecommerceEventCount > 0 && (
-          <span className="flex h-5 w-5 items-center justify-center rounded-none bg-accent text-[11px] font-semibold text-background">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-background">
             {ecommerceEventCount}
           </span>
         )}
       </button>
 
       <aside
+        aria-label="DataLayer Visualizer"
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border-l border-border bg-[#090b16]/95 shadow-2xl backdrop-blur-xl transition-transform duration-300 lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:w-[340px] lg:max-w-[340px] lg:flex-shrink-0 lg:translate-x-0 lg:border-l lg:shadow-none",
-          open ? "translate-x-0" : "translate-x-full lg:translate-x-0"
+          "terminal-surface fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border border-border shadow-xl transition-transform duration-300 motion-reduce:transition-none lg:sticky lg:top-24 lg:z-10 lg:h-[min(42rem,calc(100dvh-7rem))] lg:max-w-none lg:translate-x-0 lg:overflow-hidden lg:rounded-2xl",
+          open ? "translate-x-0" : "invisible translate-x-full lg:visible lg:translate-x-0"
         )}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -131,7 +132,7 @@ export default function DataLayerDebugger() {
                 return (
                   <li
                     key={log.id}
-                    className="animate-fade-up rounded-none border-2 border-border bg-black/30 p-3"
+                    className="animate-fade-up rounded-lg border border-border bg-black/20 p-3"
                   >
                     <div className="mb-2 flex items-center justify-between">
                       <span

@@ -110,7 +110,7 @@ export default function SandboxExperience() {
   }
 
   return (
-    <div className="grid gap-8 2xl:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_15rem]">
       <div className="min-w-0">
         {step === "browse" && (
           <>
@@ -125,11 +125,11 @@ export default function SandboxExperience() {
                   className="pixel-panel flex flex-col gap-4 p-5"
                 >
                   <div
-                    className="flex h-28 items-center justify-center border-2 border-border bg-[#1a203b] text-accent"
+                    className="flex h-28 items-center justify-center rounded-xl border border-border bg-[#e6eddf] text-accent"
                   >
                     <ProductIcon
                       icon={product.icon}
-                      className="h-10 w-10 drop-shadow-[3px_3px_0_#03040b]"
+                      className="h-10 w-10 drop-shadow-[0_3px_2px_#44634b40]"
                     />
                   </div>
                   <div>
@@ -161,7 +161,7 @@ export default function SandboxExperience() {
               <h2 className="font-display text-2xl">Checkout</h2>
               <Badge>begin_checkout fired</Badge>
             </div>
-            <div className="pixel-panel flex flex-col gap-4 rounded-none p-6">
+            <div className="pixel-panel flex flex-col gap-4 p-6">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-xs text-muted">
@@ -209,7 +209,7 @@ export default function SandboxExperience() {
         )}
 
         {step === "success" && lastOrder && (
-          <div className="pixel-panel flex flex-col items-center gap-4 rounded-none p-10 text-center">
+          <div className="pixel-panel flex flex-col items-center gap-4 p-10 text-center">
             <CheckCircle2 className="h-12 w-12 text-accent-3" />
             <h2 className="font-display text-3xl">Purchase complete</h2>
             <p className="text-muted">
@@ -228,8 +228,8 @@ export default function SandboxExperience() {
         )}
       </div>
 
-      <div className="2xl:sticky 2xl:top-24 2xl:self-start">
-        <div className="pixel-panel rounded-none p-5">
+      <div className="xl:sticky xl:top-24 xl:self-start">
+        <div className="pixel-panel p-5">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2 font-semibold">
               <ShoppingCart className="h-4 w-4 text-accent" /> Cart

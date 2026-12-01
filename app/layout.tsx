@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Pixelify_Sans, Press_Start_2P } from "next/font/google";
+import { Geist, Instrument_Serif, JetBrains_Mono, Press_Start_2P } from "next/font/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 import Nav from "@/components/nav";
 import Footer from "@/components/footer";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
 
@@ -15,10 +15,11 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const pixelify = Pixelify_Sans({
-  variable: "--font-pixelify",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
 });
 
 const pressStart = Press_Start_2P({
@@ -47,7 +48,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} ${pixelify.variable} ${pressStart.variable} h-full antialiased`}
+      className={`${geist.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable} ${pressStart.variable} h-full antialiased`}
     >
       <GoogleTagManager gtmId="GTM-T7PSRCZK" />
       <body className="min-h-full flex flex-col bg-background text-foreground">
@@ -59,8 +60,9 @@ export default function RootLayout({
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
+        <a className="site-skip" href="#main-content">Skip to content</a>
         <Nav />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>

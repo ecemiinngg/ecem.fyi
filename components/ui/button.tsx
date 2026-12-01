@@ -4,15 +4,15 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 const buttonVariants = cva(
-  "pixel-press inline-flex items-center justify-center gap-2 rounded-none font-mono text-sm font-semibold tracking-wide disabled:pointer-events-none disabled:opacity-50",
+  "pixel-press inline-flex items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         primary:
-          "border-2 border-[#a5c7f2] bg-[#739bd2] text-[#090b16] shadow-[4px_4px_0_#03040b,inset_0_2px_0_#ffffff25] hover:bg-[#93b5e4]",
+          "border border-[#244638] bg-[#244638] text-[#fffdf5] shadow-[0_3px_0_#1a3329] hover:bg-[#345e4b]",
         outline:
-          "border-2 border-[#796995] bg-[#3d315b] text-foreground shadow-[4px_4px_0_#03040b,inset_0_2px_0_#ffffff10] hover:bg-[#514277]",
-        ghost: "text-muted transition-colors hover:text-foreground hover:bg-white/5",
+          "border border-border bg-background-alt text-foreground shadow-[0_3px_0_#deded2] hover:border-accent",
+        ghost: "text-muted transition-colors hover:text-foreground hover:bg-background-alt",
       },
       size: {
         sm: "min-h-9 px-3 py-2 text-xs",

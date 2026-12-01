@@ -33,81 +33,85 @@ export default async function ProjectDetailPage({
   if (!project) notFound();
 
   return (
-    <article className="mx-auto max-w-3xl px-6 py-20">
+    <article className="site-detail route-page">
       <Link
         href="/projects"
-        className="mb-8 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
+        className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to projects
       </Link>
 
-      <div className="mb-4 flex items-center gap-3 text-sm text-muted">
-        <span className="font-mono">{project.year}</span>
-        <span>·</span>
-        <span>{project.role}</span>
-      </div>
-      <h1 className="mb-6 font-display text-4xl leading-tight sm:text-5xl">
-        {project.title}
-      </h1>
-      <p className="mb-8 text-lg leading-relaxed text-muted">
-        {project.summary}
-      </p>
-
-      <div className="mb-6 flex flex-wrap gap-2">
-        {project.stack.map((tech) => (
-          <Badge key={tech} className="border-accent/30 text-accent">
-            {tech}
-          </Badge>
-        ))}
-      </div>
-
-      {(project.liveUrl || project.repoUrl) && (
-        <div className="mb-10 flex flex-wrap gap-4">
-          {project.liveUrl && (
-            <Link
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-accent transition-colors hover:text-accent-3"
-            >
-              Live demo <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          )}
-          {project.repoUrl && (
-            <Link
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
-            >
-              <GithubIcon className="h-3.5 w-3.5" /> View source
-            </Link>
-          )}
+      <header className="detail-header mb-10">
+        <div className="mb-4 flex items-center gap-3 text-sm text-muted">
+          <span className="font-mono">{project.year}</span>
+          <span>·</span>
+          <span>{project.role}</span>
         </div>
-      )}
-
-      <div className="pixel-panel mb-10 p-6 sm:p-8">
-        <p className="leading-relaxed text-foreground/90">
-          {project.description}
+        <h1 className="mb-6 font-display text-4xl leading-tight sm:text-5xl">
+          {project.title}
+        </h1>
+        <p className="mb-8 text-lg leading-relaxed text-muted">
+          {project.summary}
         </p>
-      </div>
 
-      {hasPlayableEmbed(project.slug) && (
-        <div className="mb-10">
-          <h2 className="font-display mb-4 text-2xl text-accent">Try it</h2>
-          <PlayableEmbed slug={project.slug} />
+        <div className="flex flex-wrap gap-2">
+          {project.stack.map((tech) => (
+            <Badge key={tech} className="border-accent/30 text-accent">
+              {tech}
+            </Badge>
+          ))}
         </div>
-      )}
 
-      <h2 className="font-display mb-4 text-2xl text-accent">Highlights</h2>
-      <ul className="space-y-3">
-        {project.highlights.map((h) => (
-          <li key={h} className="flex items-start gap-3 text-muted">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-3" />
-            <span className="leading-relaxed">{h}</span>
-          </li>
-        ))}
-      </ul>
+        {(project.liveUrl || project.repoUrl) && (
+          <div className="mt-5 flex flex-wrap gap-4">
+            {project.liveUrl && (
+              <Link
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm text-accent transition-colors hover:text-accent-3"
+              >
+                Live demo <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+            {project.repoUrl && (
+              <Link
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
+              >
+                <GithubIcon className="h-3.5 w-3.5" /> View source
+              </Link>
+            )}
+          </div>
+        )}
+      </header>
+
+      <div className="detail-content">
+        <div className="pixel-panel mb-10 p-6 sm:p-8">
+          <p className="leading-relaxed text-foreground/90">
+            {project.description}
+          </p>
+        </div>
+
+        {hasPlayableEmbed(project.slug) && (
+          <div className="mb-10">
+            <h2 className="font-display mb-4 text-2xl text-accent">Try it</h2>
+            <PlayableEmbed slug={project.slug} />
+          </div>
+        )}
+
+        <h2 className="font-display mb-4 text-2xl text-accent">Highlights</h2>
+        <ul className="space-y-3">
+          {project.highlights.map((h) => (
+            <li key={h} className="flex items-start gap-3 text-muted">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-3" />
+              <span className="leading-relaxed">{h}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </article>
   );
 }

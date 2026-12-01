@@ -25,7 +25,7 @@ function preRenderer(props: React.ComponentProps<"pre">) {
   }
   return (
     <pre
-      className="mb-6 overflow-x-auto rounded-none border-2 border-border bg-background-alt p-4 font-mono text-sm [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-foreground"
+      className="mb-6 overflow-x-auto rounded-xl border border-border bg-background-alt p-4 font-mono text-sm [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-foreground"
       {...props}
     />
   );
@@ -85,7 +85,7 @@ const mdxComponents = {
   // GFM tables. Wrapped so a wide table scrolls on its own instead of
   // pushing the article into a horizontal scroll.
   table: (props: React.ComponentProps<"table">) => (
-    <div className="mb-6 overflow-x-auto rounded-none border-2 border-border">
+    <div className="mb-6 overflow-x-auto rounded-xl border border-border">
       <table className="w-full border-collapse text-left text-sm" {...props} />
     </div>
   ),
@@ -170,50 +170,54 @@ export default async function BlogPostPage({
   };
 
   return (
-    <article lang={post.language} className="mx-auto max-w-3xl px-6 py-20">
+    <article lang={post.language} className="site-detail route-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Link
         href="/blog"
-        className="mb-8 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
+        className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to blog
       </Link>
-      <Badge className="mb-4 border-accent/30 text-accent">{post.category}</Badge>
-      <h1 className="mb-4 font-display text-4xl leading-tight sm:text-5xl">
-        {post.title}
-      </h1>
-      <div className="mb-12 flex items-center gap-3 text-sm text-muted">
-        <time dateTime={post.date}>
-          {new Date(post.date).toLocaleDateString("en-US", {
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </time>
-        <span>·</span>
-        <span>{post.readTime} read</span>
-      </div>
-      {headings.length > 0 && (
-        <nav aria-label="Table of contents" className="pixel-panel mb-10 p-5 sm:p-6">
-          <p className="section-label mb-4">In this guide</p>
-          <ol className="grid gap-3 text-sm sm:grid-cols-2">
-            {headings.map((heading, index) => (
-              <li key={heading}>
-                <a href={`#${headingId(heading)}`} className="flex gap-3 leading-relaxed text-muted transition-colors hover:text-accent">
-                  <span aria-hidden="true" className="font-mono text-accent-3">{String(index + 1).padStart(2, "0")}</span>
-                  {heading}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
-      <div className="article-content text-base">
-        <MDXRemote
-          source={post.content}
-          components={mdxComponents}
-          options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
-        />
+      <header className="detail-header detail-header-blog mb-10">
+        <Badge className="mb-4 border-accent/30 text-accent">{post.category}</Badge>
+        <h1 className="mb-4 font-display text-4xl leading-tight sm:text-5xl">
+          {post.title}
+        </h1>
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <time dateTime={post.date}>
+            {new Date(post.date).toLocaleDateString("en-US", {
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </time>
+          <span>·</span>
+          <span>{post.readTime} read</span>
+        </div>
+      </header>
+      <div className="detail-content">
+        {headings.length > 0 && (
+          <nav aria-label="Table of contents" className="pixel-panel mb-10 p-5 sm:p-6">
+            <p className="section-label mb-4">In this guide</p>
+            <ol className="grid gap-3 text-sm sm:grid-cols-2">
+              {headings.map((heading, index) => (
+                <li key={heading}>
+                  <a href={`#${headingId(heading)}`} className="flex gap-3 leading-relaxed text-muted transition-colors hover:text-accent">
+                    <span aria-hidden="true" className="font-mono text-accent-3">{String(index + 1).padStart(2, "0")}</span>
+                    {heading}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <div className="article-content text-base">
+          <MDXRemote
+            source={post.content}
+            components={mdxComponents}
+            options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+          />
+        </div>
       </div>
     </article>
   );

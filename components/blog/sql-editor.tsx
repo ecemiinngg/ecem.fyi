@@ -147,7 +147,7 @@ export default function SqlEditor({
   }
 
   return (
-    <figure className="mb-6 overflow-hidden rounded-none border-2 border-border bg-[#090b16]">
+    <figure className="terminal-surface mb-6 overflow-hidden rounded-xl border border-border">
       {/* chrome */}
       <div className="flex flex-wrap items-center gap-3 border-b border-border/70 bg-background-alt/60 px-4 py-2.5">
         <div className="flex gap-1.5" aria-hidden>

@@ -1,163 +1,101 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, FlaskConical, FolderOpen } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { LinkButton } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import BlogCard from "@/components/blog-card";
 import ProjectCard from "@/components/project-card";
-import FadeIn from "@/components/fade-in";
+import WorkspaceTour from "@/components/studio/workspace-tour";
+import SectionObject from "@/components/studio/section-object";
 import { blogPosts } from "@/data/blog-posts";
 import { projects } from "@/data/projects";
-import RetroRoomHero from "@/components/RetroRoomHero";
 
 export default function Home() {
   const latestPosts = blogPosts.slice(0, 3);
-  const featuredProjects = projects.filter((p) => p.featured).slice(0, 2);
+  const featuredProjects = projects.filter((project) => project.featured).slice(0, 2);
 
   return (
-    <div className="min-h-screen bg-[#0b0d1e] text-slate-100 flex flex-col">
-      {/* İnteraktif Retro Oda Hero Alanı */}
-      <RetroRoomHero />
-
-      {/* Sitenin Geri Kalan İçerikleri (Bloglar, Projeler, Sandbox) */}
-      <div className="relative z-10 flex flex-col bg-[#0b0d1e]">
-        <section id="about" className="scroll-mt-24 px-6 py-20 sm:py-28 border-b border-slate-800/60">
-          <div className="mx-auto max-w-6xl">
-            <div>
-              <Badge className="mb-6 border-accent/30 text-accent font-mono">
-                Data & Analytics Engineer
-              </Badge>
-              <h1 className="font-display max-w-2xl text-4xl leading-[1.15] tracking-tight sm:text-6xl text-slate-100">
-                Turning{" "}
-                <span className="text-accent">raw events</span> into
-                reliable measurement
+    <>
+      <div className="studio-home">
+        <div className="site-shell">
+          <section id="about" className="studio-intro">
+            <div className="studio-intro-copy">
+              <p className="section-label mb-5">Data &amp; Analytics Engineer</p>
+              <h1 className="studio-title">
+                Hi, I&apos;m Ecem.
+                <em>Welcome to<br className="hidden min-[450px]:block" /> my studio.</em>
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-400">
-                I build server-side tracking pipelines, GA4 & BigQuery data
-                models, and tag management systems that hold up in production —
-                and write about how they actually work.
+              <p className="mt-5 max-w-[28rem] text-base leading-[1.75] text-muted sm:text-[1.05rem]">
+                I build server-side tracking, GA4 and BigQuery pipelines, and tools for making sense of raw events.
               </p>
-              <div className="mt-10 flex flex-wrap items-center gap-4">
-                <LinkButton href="/sandbox" size="lg">
-                  Try the DataLayer Sandbox
-                  <ArrowRight className="h-4 w-4" />
+              <div className="studio-actions mt-7 flex flex-wrap items-center gap-3">
+                <LinkButton href="/projects" size="lg">
+                  Explore my work <ArrowUpRight size={17} aria-hidden="true" />
                 </LinkButton>
-                <LinkButton href="/projects" variant="outline" size="lg">
-                  View Projects
+                <LinkButton href="#writing" variant="outline" size="lg">
+                  Read the blog <ArrowDown size={15} aria-hidden="true" />
                 </LinkButton>
               </div>
-              <div className="mt-10 flex items-center gap-5">
-                <Link
-                  href="https://github.com/ecemiinngg"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-blue-400"
-                >
-                  <GithubIcon className="h-4 w-4" /> GitHub
+              <div className="studio-socials mt-7 flex flex-wrap items-center gap-5">
+                <Link href="https://github.com/ecemiinngg" target="_blank" rel="noopener noreferrer">
+                  <GithubIcon className="size-4" /> GitHub
                 </Link>
-                <Link
-                  href="https://www.linkedin.com/in/ecembircan/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-blue-400"
-                >
-                  <LinkedinIcon className="h-4 w-4" /> LinkedIn
+                <Link href="https://www.linkedin.com/in/ecembircan/" target="_blank" rel="noopener noreferrer">
+                  <LinkedinIcon className="size-4" /> LinkedIn
                 </Link>
               </div>
             </div>
-          </div>
-        </section>
+            <WorkspaceTour />
+          </section>
+        </div>
+      </div>
 
-        <section className="px-6 py-24 border-b border-slate-800/60">
-          <div className="mx-auto max-w-6xl">
-            <FadeIn>
-              <div className="mb-10 flex items-end justify-between">
-                <div>
-                  <p className="section-label mb-3">
-                    Writing
-                  </p>
-                  <h2 className="font-display text-3xl sm:text-4xl text-slate-100">
-                    From the blog
-                  </h2>
-                </div>
-                <Link
-                  href="/blog"
-                  className="hidden items-center gap-1 text-sm text-slate-400 transition-colors hover:text-blue-400 sm:flex"
-                >
-                  All posts <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </FadeIn>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {latestPosts.map((post, i) => (
-                <FadeIn key={post.slug} delay={i * 0.08}>
-                  <BlogCard post={post} />
-                </FadeIn>
-              ))}
+      <section id="writing" className="site-section scroll-mt-20">
+        <div className="site-shell">
+          <div className="section-heading">
+            <div>
+              <p className="section-label mb-3"><BookOpen size={15} aria-hidden="true" /> Writing</p>
+              <h2 className="font-display text-3xl sm:text-5xl">Latest from the blog</h2>
             </div>
-            <Link
-              href="/blog"
-              className="mt-8 flex items-center gap-1 text-sm text-slate-400 transition-colors hover:text-blue-400 sm:hidden"
-            >
-              All posts <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <Link href="/blog" className="text-link">All posts <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
-        </section>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {latestPosts.map((post) => <BlogCard post={post} key={post.slug} />)}
+          </div>
+        </div>
+      </section>
 
-        <section className="px-6 py-24 border-b border-slate-800/60 bg-[#0d1025]/50">
-          <div className="mx-auto max-w-6xl">
-            <FadeIn>
-              <div className="mb-10 flex items-end justify-between">
-                <div>
-                  <p className="section-label mb-3 text-accent-2">
-                    Selected Work
-                  </p>
-                  <h2 className="font-display text-3xl sm:text-4xl text-slate-100">
-                    Featured projects
-                  </h2>
-                </div>
-                <Link
-                  href="/projects"
-                  className="hidden items-center gap-1 text-sm text-slate-400 transition-colors hover:text-blue-400 sm:flex"
-                >
-                  All projects <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </FadeIn>
-            <div className="grid gap-6 sm:grid-cols-2">
-              {featuredProjects.map((project, i) => (
-                <FadeIn key={project.slug} delay={i * 0.08}>
-                  <ProjectCard project={project} />
-                </FadeIn>
-              ))}
+      <section className="site-section site-section-tinted">
+        <div className="site-shell">
+          <div className="section-heading">
+            <div>
+              <p className="section-label mb-3"><FolderOpen size={15} aria-hidden="true" /> Selected work</p>
+              <h2 className="font-display text-3xl sm:text-5xl">Featured projects</h2>
             </div>
+            <Link href="/projects" className="text-link">All projects <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
-        </section>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {featuredProjects.map((project) => <ProjectCard project={project} key={project.slug} />)}
+          </div>
+        </div>
+      </section>
 
-        <section className="px-6 py-24">
-          <FadeIn>
-            <div className="pixel-panel bg-[#070913] mx-auto max-w-4xl p-6 text-center sm:p-16 shadow-[8px_8px_0_#000]">
-              <p className="mb-3 font-mono text-xs uppercase tracking-widest text-accent-2">
-                Ecommerce DataLayer Sandbox
+      <section className="site-section">
+        <div className="site-shell">
+          <div className="route-heading route-heading-sandbox home-sandbox">
+            <div className="route-heading-copy">
+              <p className="section-label mb-3"><FlaskConical size={15} aria-hidden="true" /> DataLayer Sandbox</p>
+              <h2 className="font-display text-3xl sm:text-5xl">See GA4 events fire live</h2>
+              <p className="mt-4 max-w-lg leading-relaxed text-muted">
+                Add a product to the cart, check out, and see the ecommerce events as they reach Google Tag Manager.
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl text-slate-100">
-                See GA4 events fire in real time
-              </h2>
-              <p className="mx-auto mt-4 max-w-xl text-slate-400">
-                A working ecommerce flow wired to a live{" "}
-                <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-emerald-300">
-                  dataLayer
-                </code>{" "}
-                debugger — view_item_list, add_to_cart, begin_checkout, and
-                purchase, exactly as they&apos;d hit GTM.
-              </p>
-              <LinkButton href="/sandbox" size="lg" className="mt-8">
-                Open the Sandbox <ArrowRight className="h-4 w-4" />
+              <LinkButton href="/sandbox" className="mt-6">
+                Open the sandbox <ArrowUpRight size={16} aria-hidden="true" />
               </LinkButton>
             </div>
-          </FadeIn>
-        </section>
-      </div>
-    </div>
+            <SectionObject kind="sandbox" />
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

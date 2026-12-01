@@ -19,7 +19,7 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument",
   subsets: ["latin"],
   weight: "400",
-  style: "italic",
+  style: ["normal", "italic"],
 });
 
 const pressStart = Press_Start_2P({

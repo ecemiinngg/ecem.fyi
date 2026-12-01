@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { ArrowUpRight, Box, Menu, X } from "lucide-react";
 
 const links = [
-  { href: "/", label: "Studio" },
+  { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
   { href: "/blog", label: "Blog" },
   { href: "/sandbox", label: "Sandbox" },
@@ -20,8 +20,8 @@ export default function Nav() {
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
   return (
-    <header className="site-nav">
-      <div className="site-shell flex min-h-[4.5rem] items-center justify-between gap-4">
+    <header className="site-nav" data-appearance={pathname === "/" ? "cinematic" : undefined}>
+      <div className="site-shell flex min-h-[calc(var(--site-nav-height)-1px)] items-center justify-between gap-4">
         <Link href="/" onClick={() => setOpenPath(null)} className="site-brand" aria-label="ecem.fyi home">
           <span className="site-brand-mark"><Box size={19} strokeWidth={1.65} aria-hidden="true" /></span>
           <span className="site-wordmark">ecem<span>.fyi</span></span>

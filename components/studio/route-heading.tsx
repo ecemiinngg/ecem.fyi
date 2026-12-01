@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import SectionObject, { type SectionKind } from "./section-object";
+
+type SectionKind = "blog" | "projects" | "sandbox";
 
 export default function RouteHeading({
   kind,
@@ -19,7 +20,7 @@ export default function RouteHeading({
         <h1 className="font-display text-4xl leading-[1.05] sm:text-6xl">{title}</h1>
         <p className="mt-4 max-w-[34rem] text-base leading-relaxed text-muted">{children}</p>
       </div>
-      <SectionObject kind={kind} />
+      <div className={`section-object section-object-${kind}`} aria-hidden="true" />
     </header>
   );
 }

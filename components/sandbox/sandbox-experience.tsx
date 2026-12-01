@@ -125,11 +125,11 @@ export default function SandboxExperience() {
                   className="pixel-panel flex flex-col gap-4 p-5"
                 >
                   <div
-                    className="flex h-28 items-center justify-center rounded-xl border border-border bg-[#e6eddf] text-accent"
+                    className="flex h-28 items-center justify-center rounded-xl border border-border bg-[#e6e9f1] text-accent"
                   >
                     <ProductIcon
                       icon={product.icon}
-                      className="h-10 w-10 drop-shadow-[0_3px_2px_#44634b40]"
+                      className="h-10 w-10 drop-shadow-[0_3px_2px_#39486140]"
                     />
                   </div>
                   <div>

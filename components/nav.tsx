@@ -23,7 +23,7 @@ export default function Nav() {
     <header className="site-nav">
       <div className="site-shell flex min-h-[calc(var(--site-nav-height)-1px)] items-center justify-between gap-4">
         <Link href="/" onClick={() => setOpenPath(null)} className="site-brand" aria-label="ecem.fyi home">
-          <span className="site-brand-mark" aria-hidden="true">E</span>
+          <img src="/mark.svg" alt="" width={34} height={34} className="site-brand-mark" />
           <span className="site-wordmark">ecem<span>.fyi</span></span>
         </Link>
         <button

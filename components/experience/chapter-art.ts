@@ -1,208 +1,224 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-type Position = [number, number, number];
+type Point = [number, number, number];
 
-const softWhite = "#f2eadd";
-const ink = "#222b36";
-const wire = "#485b65";
+const palette = {
+  paper: "#f5f5ff",
+  body: "#c9cdf1",
+  line: "#a9acd5",
+  ink: "#322e72",
+  purple: "#6752e9",
+  lilac: "#a397f3",
+  mint: "#53c5ab",
+  sand: "#f3ac60",
+};
 
-function surface(color: string, roughness = 0.43) {
-  return new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.18 });
+function surface(color: string) {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.03 });
 }
 
-function box(group: THREE.Group, size: Position, at: Position, material: THREE.Material) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+function solid(parent: THREE.Group, geometry: THREE.BufferGeometry, at: Point, material: THREE.Material) {
+  const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(...at);
-  group.add(mesh);
+  parent.add(mesh);
   return mesh;
 }
 
-function segmentGroup(vertices: number[], color: string, opacity: number) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+function box(parent: THREE.Group, size: Point, at: Point, material: THREE.Material, radius = 0.08) {
+  return solid(parent, new RoundedBoxGeometry(...size, 2, Math.min(radius, ...size.map((value) => value / 2))), at, material);
 }
 
-export function signalArt() {
-  const group = new THREE.Group();
-  const geometry: THREE.BufferGeometry[] = [];
-  const indigo = new THREE.Color("#6a8ebc");
-  const pale = new THREE.Color("#e7e1c4");
-  const gold = new THREE.Color("#d59d5e");
-  const tone = new THREE.Color();
-
-  // Each closed filament is offset in three dimensions around the same toroidal path.
-  for (let line = 0; line < 64; line++) {
-    const offset = (line / 64) * Math.PI * 2;
-    const points = Array.from({ length: 112 }, (_, step) => {
-      const angle = (step / 112) * Math.PI * 2;
-      const twist = 2 * angle + offset + 0.58 * Math.sin(3 * angle + 0.7);
-      const radius = 2.43 + 0.70 * Math.cos(twist) + 0.27 * Math.cos(3 * angle + 0.83);
-      return new THREE.Vector3(
-        radius * Math.cos(angle),
-        (radius + 0.10) * Math.sin(angle) * 1.05,
-        0.83 * Math.sin(twist) + 0.31 * Math.sin(2 * angle - 0.82),
-      );
-    });
-    const strand = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 124, line % 8 === 0 ? 0.019 : 0.011, 4, true);
-    const colors = [];
-    const vertices = strand.getAttribute("position");
-    for (let index = 0; index < vertices.count; index++) {
-      const angle = Math.atan2(vertices.getY(index), vertices.getX(index));
-      const strength = (Math.sin(angle * 1.8 + offset * 0.62 + 1.1) + 1) / 2;
-      tone.copy(indigo).lerp(strength > 0.67 ? gold : pale, strength);
-      colors.push(tone.r, tone.g, tone.b);
-    }
-    strand.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    geometry.push(strand);
+function path(parent: THREE.Group, points: Point[], radius: number, material: THREE.Material) {
+  // Use straight runs for chart and circuit segments so corners keep their shape.
+  for (let index = 1; index < points.length; index++) {
+    const start = new THREE.Vector3(...points[index - 1]);
+    const end = new THREE.Vector3(...points[index]);
+    const delta = end.clone().sub(start);
+    const center = start.add(end).multiplyScalar(0.5);
+    const segment = solid(parent, new THREE.CylinderGeometry(radius, radius, delta.length(), 8), center.toArray(), material);
+    segment.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
   }
-  const joined = mergeGeometries(geometry);
-  geometry.forEach((strand) => strand.dispose());
-  group.add(new THREE.Mesh(joined, new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.42,
-    metalness: 0.22,
-    emissive: "#243745",
-    emissiveIntensity: 0.35,
-  })));
+  for (const point of points) dot(parent, radius, point, material);
+}
 
-  const orbit = new THREE.Mesh(
-    new THREE.TorusGeometry(3.6, 0.008, 4, 152),
-    new THREE.MeshBasicMaterial({ color: "#aab4bf", transparent: true, opacity: 0.32 }),
-  );
-  orbit.scale.y = 0.90;
-  orbit.rotation.set(0.57, -0.68, 0.18);
-  group.add(orbit);
+function dot(parent: THREE.Group, radius: number, at: Point, material: THREE.Material) {
+  return solid(parent, new THREE.SphereGeometry(radius, 12, 8), at, material);
+}
+
+function panel(parent: THREE.Group, width: number, height: number, at: Point) {
+  const group = new THREE.Group();
+  group.position.set(...at);
+  parent.add(group);
+  box(group, [width, height, 0.28], [0, 0, 0], surface(palette.body), 0.15);
+  box(group, [width - 0.09, height - 0.09, 0.10], [0, 0, 0.135], surface(palette.paper));
   return group;
 }
 
-export function systemsArt() {
+function rule(parent: THREE.Group, width: number, x: number, y: number, material: THREE.Material) {
+  box(parent, [width, 0.045, 0.042], [x, y, 0.205], material, 0.019);
+}
+
+function donut(parent: THREE.Group, radius: number, at: Point, colors: string[]) {
+  const slices = [0.46, 0.28, 0.16, 0.10];
+  let angle = Math.PI / 2;
+  for (const [index, share] of slices.entries()) {
+    const span = share * Math.PI * 2;
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, radius, angle, angle + span - 0.038, false);
+    shape.absarc(0, 0, radius * 0.60, angle + span - 0.038, angle, true);
+    shape.closePath();
+    solid(
+      parent,
+      new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.017, bevelSize: 0.012, bevelSegments: 2, curveSegments: 40 }),
+      at,
+      surface(colors[index]),
+    );
+    angle += span;
+  }
+}
+
+export function acquisitionArt() {
   const group = new THREE.Group();
-  const edgeMaterial = new THREE.LineBasicMaterial({ color: "#b2b6af", transparent: true, opacity: 0.7 });
-  const plate = surface(ink, 0.62);
-  const upperPlate = surface("#37434b", 0.55);
-  const copper = surface("#cb8b51", 0.39);
-  const marking = new THREE.MeshBasicMaterial({ color: "#f2c68e" });
+  const ink = surface(palette.ink);
+  const purple = surface(palette.purple);
+  const lilac = surface(palette.lilac);
+  const mint = surface(palette.mint);
+  const grid = surface(palette.line);
 
-  const levels = [-1.75, -0.70, 0.35, 1.4];
-  for (const [index, height] of levels.entries()) {
-    const tray = new THREE.Group();
-    tray.position.y = height;
-    tray.rotation.y = (index - 1.5) * 0.13;
-    const board = box(tray, [4.4, 0.14, 3.2], [0, 0, 0], index === 3 ? upperPlate : plate);
-    const trim = new THREE.LineSegments(new THREE.EdgesGeometry(board.geometry), edgeMaterial);
-    tray.add(trim);
-
-    const grid = [];
-    for (let line = -5; line <= 5; line++) {
-      const x = line * 0.35;
-      grid.push(x, 0.075, -1.35, x, 0.075, 1.35);
-    }
-    for (let line = -4; line <= 4; line++) {
-      const z = line * 0.30;
-      grid.push(-1.86, 0.075, z, 1.86, 0.075, z);
-    }
-    tray.add(segmentGroup(grid, "#899f9a", 0.35));
-
-    const cells: [number, number, number][] = [[-1.35, -0.78, 0.48], [0.05, 0.56, 0.38], [1.35, -0.43, 0.58], [-0.67, 0.72, 0.33]];
-    cells.forEach(([x, z, size], cell) => {
-      const w = size + 0.07 * ((index + cell) % 3);
-      box(tray, [w, 0.17, w], [x, 0.16, z], cell % 2 ? upperPlate : copper);
-      box(tray, [w * 0.38, 0.01, w * 0.38], [x, 0.25, z], marking);
-      const zBend = z + 0.27 * (cell % 2 ? -1 : 1);
-      tray.add(segmentGroup([x, 0.084, z, x, 0.084, zBend, x, 0.084, zBend, 0, 0.084, zBend], "#f0be79", 0.65));
-    });
-    group.add(tray);
+  const board = panel(group, 5.35, 3.64, [0, 0.29, 0]);
+  rule(board, 1.30, -1.65, 1.38, ink);
+  rule(board, 0.72, -1.94, 1.19, grid);
+  for (const [index, material] of [lilac, mint, purple].entries()) {
+    dot(board, 0.068, [1.86 + index * 0.19, 1.38, 0.22], material);
+  }
+  for (let row = 0; row < 5; row++) {
+    rule(board, 4.48, 0, -1.20 + row * 0.47, grid);
   }
 
-  const channel = [];
-  for (const [x, z] of [[-1.35, -0.78], [0.05, 0.56], [1.35, -0.43], [-0.67, 0.72]]) {
-    channel.push(x, -1.71, z, x, 1.44, z);
-  }
-  group.add(segmentGroup(channel, "#a76832", 0.75));
-  const chip = new THREE.Mesh(new THREE.IcosahedronGeometry(0.54, 0), surface("#cc945c", 0.28));
-  chip.position.set(0.13, 2.37, 0.11);
-  chip.rotation.set(0.5, 0.4, 0.4);
-  group.add(chip);
+  const heights = [0.46, 0.80, 0.69, 1.05, 0.96, 1.42, 1.71];
+  heights.forEach((height, index) => {
+    const x = -1.88 + index * 0.62;
+    box(board, [0.37, height, 0.26], [x, -1.17 + height / 2, 0.31], index % 3 === 0 ? lilac : purple);
+  });
+  const points: Point[] = [-0.66, -0.33, -0.45, -0.03, -0.14, 0.43, 0.66].map((value, index) => [-1.88 + index * 0.62, value, 0.63]);
+  path(board, points, 0.048, mint);
+  points.forEach((point) => dot(board, 0.085, point, mint));
+
+  const breakdown = panel(group, 1.65, 1.46, [2.03, -0.98, 0.79]);
+  breakdown.rotation.z = -0.10;
+  donut(breakdown, 0.45, [0, 0.06, 0.23], [palette.purple, palette.mint, palette.lilac, palette.sand]);
+  rule(breakdown, 0.61, 0, -0.51, grid);
+
+  const growth = panel(group, 1.53, 1.10, [-1.93, -1.69, 0.64]);
+  growth.rotation.z = 0.11;
+  path(growth, [[-0.40, -0.21, 0.26], [0.34, 0.25, 0.26]], 0.058, purple);
+  path(growth, [[0.03, 0.26, 0.26], [0.34, 0.25, 0.26], [0.28, -0.07, 0.26]], 0.058, purple);
   return group;
 }
 
-export function writingArt() {
+export function attributionArt() {
   const group = new THREE.Group();
-  const shades = [surface("#222c3d", 0.66), surface("#768796", 0.62), surface("#efe7d8", 0.75)];
+  const ink = surface(palette.ink);
+  const purple = surface(palette.purple);
+  const lilac = surface(palette.lilac);
+  const mint = surface(palette.mint);
+
+  // The column narrows as acquisition channels feed into the conversion stage.
+  const stages = [
+    { top: 1.44, bottom: 1.17, y: 1.21, material: lilac },
+    { top: 1.09, bottom: 0.83, y: 0.46, material: purple },
+    { top: 0.75, bottom: 0.50, y: -0.29, material: mint },
+    { top: 0.43, bottom: 0.28, y: -1.04, material: purple },
+  ];
+  for (const { top, bottom, y, material } of stages) {
+    solid(group, new THREE.CylinderGeometry(top, bottom, 0.54, 64, 1, true), [0.80, y, 0], material);
+    const rim = solid(group, new THREE.TorusGeometry(top - 0.02, 0.045, 10, 64), [0.80, y + 0.265, 0], material);
+    rim.rotation.x = Math.PI / 2;
+  }
+
+  for (const [index, material] of [purple, mint, lilac].entries()) {
+    const y = 1.26 - index * 0.94;
+    const tile = panel(group, 1.14, 0.76, [-2.12, y, 0.32]);
+    box(tile, [0.27, 0.27, 0.12], [-0.28, 0, 0.24], material, 0.06);
+    rule(tile, 0.34, 0.15, 0.07, ink);
+    rule(tile, 0.28, 0.12, -0.09, material);
+    path(group, [[-1.53, y, 0.47], [-1.18, y, 0.47], [-0.75, 1.49 - index * 0.17, 0.32], [-0.44, 1.49 - index * 0.17, 0.32]], 0.029, material);
+  }
+
+  const result = panel(group, 1.23, 0.72, [0.80, -1.85, 0.18]);
+  path(result, [[-0.24, -0.03, 0.25], [-0.06, -0.18, 0.25], [0.24, 0.17, 0.25]], 0.048, mint);
+  return group;
+}
+
+export function reportArt() {
+  const group = new THREE.Group();
+  const ink = surface(palette.ink);
+  const grid = surface(palette.line);
+  const purple = surface(palette.purple);
+  const mint = surface(palette.mint);
+
+  const behind = panel(group, 3.44, 4.16, [-0.47, 0.26, -0.43]);
+  behind.rotation.z = 0.20;
+  const report = panel(group, 3.45, 4.22, [0.08, 0.07, 0.04]);
+  report.rotation.z = -0.12;
+  rule(report, 1.58, -0.56, 1.56, ink);
+  rule(report, 0.92, -0.89, 1.34, grid);
+  donut(report, 0.65, [-0.61, 0.24, 0.24], [palette.purple, palette.mint, palette.lilac, palette.sand]);
+  for (const [index, material] of [purple, mint, grid].entries()) {
+    const y = 0.59 - index * 0.28;
+    dot(report, 0.054, [0.35, y, 0.25], material);
+    rule(report, 0.62, 0.83, y, grid);
+  }
 
   for (let index = 0; index < 3; index++) {
-    const folio = new THREE.Group();
-    folio.position.set((index - 1) * 0.69, (1 - index) * 0.49, (index - 1) * 0.51);
-    folio.rotation.z = (index - 1) * 0.27;
-    box(folio, [2.98, 4.04, 0.05], [0, 0, 0], shades[index]);
-
-    const lines = [];
-    const register = 1.26;
-    lines.push(
-      -register, 1.74, 0.031, register, 1.74, 0.031,
-      -register, -1.74, 0.031, register, -1.74, 0.031,
-    );
-    for (let j = 0; j < 18; j++) {
-      const y = 1.28 - j * 0.154;
-      const lineLength = 0.47 + ((j * 31) % 53) / 45;
-      lines.push(-register, y, 0.031, -register + lineLength, y, 0.031);
-    }
-    folio.add(segmentGroup(lines, index === 2 ? wire : softWhite, 0.44));
-
-    const curve = [];
-    for (let j = 0; j < 41; j++) {
-      const x = -1.09 + j * 0.054;
-      const y = -0.90 + 0.19 * Math.sin(j * 0.38) + 0.08 * Math.sin(j + index);
-      curve.push(new THREE.Vector3(x, y, 0.046));
-    }
-    folio.add(new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve), 44, 0.018, 6),
-      new THREE.MeshBasicMaterial({ color: index === 2 ? "#9e4b36" : "#e8b78c" }),
-    ));
-    group.add(folio);
+    rule(report, 2.58, 0, -0.92 - index * 0.32, grid);
   }
+  const points: Point[] = [-1.38, -1.19, -1.34, -0.97, -1.16, -0.82, -0.70]
+    .map((y, index) => [-1.22 + index * 0.40, y, 0.29]);
+  path(report, points, 0.043, purple);
+
+  const check = panel(group, 1.21, 0.80, [1.72, 0.35, 0.83]);
+  check.rotation.z = -0.16;
+  path(check, [[-0.30, -0.01, 0.28], [-0.07, -0.20, 0.28], [0.31, 0.19, 0.28]], 0.048, mint);
   return group;
 }
 
-export function sandboxArt() {
+export function eventsArt() {
   const group = new THREE.Group();
-  const casing = surface("#9f503a", 0.52);
-  const rim = surface("#c27e50");
-  const graph = new THREE.MeshBasicMaterial({ color: "#ffda9f" });
+  const ink = surface(palette.ink);
+  const purple = surface(palette.purple);
+  const lilac = surface(palette.lilac);
+  const mint = surface(palette.mint);
+  const grid = surface(palette.line);
 
-  for (let index = 0; index < 9; index++) {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(2.32 - Math.abs(index - 4) * 0.097, index % 4 === 0 ? 0.048 : 0.023, 6, 96),
-      index % 4 === 0 ? rim : casing,
-    );
-    ring.position.z = (index - 4) * 0.32;
-    group.add(ring);
+  const console = panel(group, 4.35, 2.76, [0.35, 0.79, 0]);
+  rule(console, 0.75, -1.49, 0.95, ink);
+  for (const [index, material] of [purple, lilac, mint].entries()) {
+    const y = 0.36 - index * 0.49;
+    dot(console, 0.084, [-1.52, y, 0.24], material);
+    rule(console, 1.04, -0.73, y, material);
+    rule(console, 0.60, 0.54, y, grid);
+    rule(console, 0.20, 1.35, y, material);
   }
-  const frame = [];
-  for (let index = 0; index < 12; index++) {
-    const angle = index * Math.PI / 6;
-    const x = 1.93 * Math.cos(angle);
-    const y = 1.93 * Math.sin(angle);
-    frame.push(x, y, -1.27, x, y, 1.28);
-  }
-  group.add(segmentGroup(frame, "#eb9b68", 0.43));
 
-  const vertices = [];
-  for (let index = -4; index <= 4; index++) {
-    const x = index * 0.36;
-    vertices.push(-1.45, x, 0, 1.45, x, 0, x, -1.45, 0, x, 1.45, 0);
-  }
-  group.add(segmentGroup(vertices, "#f0b68e", 0.28));
+  const icons = [
+    [[-0.33, -0.14, 0.28], [-0.33, 0.20, 0.28], [0.33, 0.20, 0.28], [0.33, -0.14, 0.28], [-0.33, -0.14, 0.28]],
+    [[-0.33, 0.19, 0.28], [-0.19, 0.19, 0.28], [-0.11, -0.05, 0.28], [0.27, -0.05, 0.28], [0.34, 0.11, 0.28], [-0.15, 0.11, 0.28]],
+    [[-0.29, 0.00, 0.28], [-0.09, -0.17, 0.28], [0.29, 0.21, 0.28]],
+  ] satisfies Point[][];
 
-  const wave = [];
-  for (let index = 0; index <= 120; index++) {
-    const x = (index / 120 - 0.5) * 3.75;
-    const pulse = Math.exp(-((x - 0.25) ** 2) / 0.34);
-    const y = 0.16 * Math.sin(x * 7) + pulse * 0.82 * Math.sin(x * 13);
-    wave.push(new THREE.Vector3(x, y, 0.31 + 0.22 * Math.sin(x * 2.2)));
+  for (const [index, material] of [purple, lilac, mint].entries()) {
+    const x = -1.88 + index * 1.68;
+    const z = 0.61 + index * 0.12;
+    const tile = panel(group, 1.24, 1.04, [x, -1.21, z]);
+    path(tile, icons[index], 0.043, material);
+    if (index === 0) dot(tile, 0.064, [0.03, 0.03, 0.29], purple);
+    if (index === 1) {
+      dot(tile, 0.055, [-0.06, -0.21, 0.28], lilac);
+      dot(tile, 0.055, [0.22, -0.21, 0.28], lilac);
+    }
+    path(group, [[x, -0.67, z], [x, -0.43, z], [x + 0.20, -0.21, 0.29]], 0.023, material);
   }
-  group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wave), 118, 0.035, 8), graph));
   return group;
 }

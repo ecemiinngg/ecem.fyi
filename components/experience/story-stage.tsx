@@ -17,7 +17,6 @@ export default function StoryStage() {
     if (!stage || !canvas || !story) return;
     const stageElement = stage;
     const chapters = Array.from(story.querySelectorAll<HTMLElement>("[data-story-chapter]"));
-    const backgrounds = Array.from(stage.querySelectorAll<HTMLElement>("[data-backdrop]"));
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let renderer: ReturnType<typeof mountStory> | null = null;
     let mounted = true;
@@ -43,11 +42,6 @@ export default function StoryStage() {
       const selected = Math.round(progress);
       stageElement.dataset.chapter = chapterNames[selected];
       renderer.setProgress(reducedMotion.matches ? selected : progress);
-
-      backgrounds.forEach((background, index) => {
-        const weight = index === Math.floor(progress) ? 1 : index === Math.ceil(progress) ? progress % 1 : 0;
-        background.style.opacity = String(reducedMotion.matches ? Number(index === selected) : weight);
-      });
     }
 
     function schedule() {
@@ -97,7 +91,6 @@ export default function StoryStage() {
 
   return (
     <div className={styles.stage} data-scene="poster" data-chapter="intro" ref={stageRef} aria-hidden="true">
-      {chapterNames.map((name) => <div key={name} className={styles.backdrop} data-backdrop={name} />)}
       <canvas className={styles.canvas} ref={canvasRef} />
     </div>
   );

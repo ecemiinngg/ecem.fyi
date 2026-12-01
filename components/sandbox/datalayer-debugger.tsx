@@ -18,9 +18,9 @@ interface LogEntry {
 const EVENT_COLORS: Record<string, string> = {
   view_item_list: "text-accent",
   add_to_cart: "text-accent-3",
-  remove_from_cart: "text-rose-400",
+  remove_from_cart: "text-accent-4",
   begin_checkout: "text-accent-2",
-  purchase: "text-amber-300",
+  purchase: "text-accent-2",
 };
 
 export default function DataLayerDebugger() {
@@ -132,7 +132,7 @@ export default function DataLayerDebugger() {
                 return (
                   <li
                     key={log.id}
-                    className="animate-fade-up rounded-lg border border-border bg-black/20 p-3"
+                    className="animate-fade-up rounded-lg border border-border bg-[#f8f7fd] p-3"
                   >
                     <div className="mb-2 flex items-center justify-between">
                       <span

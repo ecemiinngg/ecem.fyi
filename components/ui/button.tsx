@@ -9,9 +9,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "border border-[#323a52] bg-[#323a52] text-[#fffdf5] shadow-[0_3px_0_#25293b] hover:bg-[#465174]",
+          "border border-[#5040b7] bg-[#5040b7] text-[#fffdf5] shadow-[0_2px_0_#3c2b98] hover:bg-[#3c2b98]",
         outline:
-          "border border-border bg-background-alt text-foreground shadow-[0_3px_0_#e0d9cf] hover:border-accent",
+          "border border-border bg-background-alt text-foreground shadow-[0_2px_0_#e8e5f3] hover:border-accent",
         ghost: "text-muted transition-colors hover:text-foreground hover:bg-background-alt",
       },
       size: {

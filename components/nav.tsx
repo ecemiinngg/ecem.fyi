@@ -20,7 +20,7 @@ export default function Nav() {
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
   return (
-    <header className="site-nav" data-appearance={pathname === "/" ? "cinematic" : undefined}>
+    <header className="site-nav">
       <div className="site-shell flex min-h-[calc(var(--site-nav-height)-1px)] items-center justify-between gap-4">
         <Link href="/" onClick={() => setOpenPath(null)} className="site-brand" aria-label="ecem.fyi home">
           <span className="site-brand-mark"><Box size={19} strokeWidth={1.65} aria-hidden="true" /></span>

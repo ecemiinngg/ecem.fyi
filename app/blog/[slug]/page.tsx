@@ -178,7 +178,7 @@ export default async function BlogPostPage({
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to blog
       </Link>
-      <header className="detail-header detail-header-blog mb-10">
+      <header className="detail-header mb-10">
         <Badge className="mb-4 border-accent/30 text-accent">{post.category}</Badge>
         <h1 className="mb-4 font-display text-4xl leading-tight sm:text-5xl">
           {post.title}

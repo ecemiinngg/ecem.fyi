@@ -110,7 +110,7 @@ export default function DataLayerDebugger() {
         </div>
 
         <div className="border-b border-border px-5 py-3 text-xs text-muted">
-          Listening on <code className="rounded bg-white/10 px-1 py-0.5 text-accent-3">window.dataLayer.push()</code>
+          Listening on <code className="inline-code px-1 py-0.5">window.dataLayer.push()</code>
         </div>
 
         <div

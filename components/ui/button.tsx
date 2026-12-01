@@ -9,10 +9,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "border border-[var(--button-green)] bg-[var(--button-green)] text-[#fffdf5] shadow-[0_2px_0_var(--button-green-hover)] hover:bg-[var(--button-green-hover)]",
+          "border border-ink bg-ink text-paper hover:bg-ink-soft",
         outline:
-          "border border-border bg-background-alt text-foreground shadow-[0_2px_0_#e4e9da] hover:border-accent",
-        ghost: "text-muted transition-colors hover:text-foreground hover:bg-background-alt",
+          "border border-ink/20 bg-surface text-ink hover:border-ink",
+        ghost: "text-muted transition-colors hover:text-ink hover:bg-surface",
       },
       size: {
         sm: "min-h-9 px-3 py-2 text-xs",

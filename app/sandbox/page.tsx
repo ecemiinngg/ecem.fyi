@@ -15,7 +15,7 @@ export default function SandboxPage() {
       <div className="min-w-0">
         <RouteHeading kind="sandbox" label="DataLayer Sandbox" title="Test GA4 ecommerce events live">
           Browse, add to cart, and check out. Watch each event reach
-          <code className="ml-1 rounded bg-background-alt px-1.5 py-0.5 font-mono text-sm text-accent">
+          <code className="inline-code ml-1 px-1.5 py-0.5 text-sm">
             window.dataLayer.push()
           </code>
           .

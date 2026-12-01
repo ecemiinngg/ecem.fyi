@@ -6,13 +6,11 @@ import type { BlogPost } from "@/data/blog-posts";
 
 export default function BlogCard({ post }: { post: BlogPost }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="group block h-full">
+    <Link href={`/blog/${post.slug}`} lang={post.language} className="group block h-full">
       <Card className="flex h-full flex-col gap-4">
         <div className="flex items-center justify-between">
-          <Badge className="border-accent/30 text-accent">
-            {post.category}
-          </Badge>
-          <ArrowUpRight className="h-4 w-4 text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+          <Badge>{post.category}</Badge>
+          <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </div>
         <h3 className="font-display text-2xl leading-snug text-foreground">
           {post.title}

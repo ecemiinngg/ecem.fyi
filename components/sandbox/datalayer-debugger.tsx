@@ -72,7 +72,7 @@ export default function DataLayerDebugger() {
         <Terminal className="h-4 w-4 text-accent" />
         DataLayer
         {ecommerceEventCount > 0 && (
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-background">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-highlight text-[11px] font-semibold text-ink-soft">
             {ecommerceEventCount}
           </span>
         )}

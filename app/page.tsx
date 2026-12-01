@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import CoverScene from "@/components/hero/cover-scene";
 import Placeholder from "@/components/editorial/placeholder";
 import { blogPosts } from "@/data/blog-posts";
-import { getSplineSceneUrl } from "@/lib/spline-scene";
 import styles from "./home.module.css";
 
 const capabilities = [
@@ -63,8 +62,7 @@ export default function Home() {
 
   return (
     <div className={styles.home}>
-      <section className={`${styles.cover} on-dark`} aria-labelledby="portfolio-title">
-        <CoverScene scene={getSplineSceneUrl()} />
+      <section className={styles.cover} aria-labelledby="portfolio-title">
         <div className={`site-shell ${styles.coverCopy}`}>
           <div className={styles.mast}>
             <p>Issue no. 01</p>
@@ -73,10 +71,11 @@ export default function Home() {
           <div className={styles.titleBlock}>
             <h1 id="portfolio-title" lang="tr">
               <span>Ecem</span>
-              <span>Bircan</span>
+              <span>Uğurlu</span>
             </h1>
-            <p className={styles.coverSub}>Uğurlu · Measurement portfolio</p>
+            <p className={styles.coverSub}>Measurement portfolio</p>
           </div>
+          <CoverScene />
           <div className={styles.coverFoot}>
             <p>
               Product at{" "}
@@ -92,7 +91,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="about" className={`${styles.paper} ${styles.about}`} aria-labelledby="about-title">
+      <section id="about" className={styles.about} aria-labelledby="about-title">
         <div className="site-shell">
           <p className={styles.kicker}>01</p>
           <h2 id="about-title">about me</h2>
@@ -117,7 +116,7 @@ export default function Home() {
                 test how measurement behaves in practice.
               </p>
               <p className={styles.signoff}>
-                <strong>Ecem Bircan Uğurlu</strong>
+                <strong>Ecem Uğurlu</strong>
                 Product, Hardal
               </p>
             </div>
@@ -158,7 +157,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="skills" className={`${styles.band} on-dark`} aria-labelledby="skills-title">
+      <section id="skills" className={`${styles.band} ${styles.bandPink}`} aria-labelledby="skills-title">
         <div className="site-shell">
           <h2 id="skills-title" className={styles.script}>
             skills <span className={styles.amp}>&amp;</span> certifications
@@ -174,7 +173,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="experience" className={`${styles.band} on-dark`} aria-labelledby="experience-title">
+      <section id="experience" className={`${styles.band} ${styles.bandSage}`} aria-labelledby="experience-title">
         <div className="site-shell">
           <h2 id="experience-title" className={styles.experienceHead}>Work experience</h2>
           <article className={styles.role}>

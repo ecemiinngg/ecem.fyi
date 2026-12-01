@@ -22,7 +22,7 @@ const confetti = [
 
 export default function Footer() {
   return (
-    <footer id="connect" className="connect on-dark">
+    <footer id="connect" className="connect">
       <div className="connect-confetti" aria-hidden="true">
         {confetti.map((piece, index) => (
           <span
@@ -73,7 +73,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="site-shell">
-        <p className="connect-colophon">ecem.fyi · Ecem Bircan Uğurlu · Issue no. 01</p>
+        <p className="connect-colophon">ecem.fyi · Ecem Uğurlu · Issue no. 01</p>
       </div>
     </footer>
   );

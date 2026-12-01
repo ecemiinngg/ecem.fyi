@@ -1,3 +1,4 @@
+import { metaCustomAttributionPost } from "./meta-custom-attribution-post";
 import { googleCoreUpdatesPost } from "./google-core-updates-post";
 import { ga4DataManagerPost } from "./ga4-data-manager-post";
 import { optimizedGtmPost } from "./optimized-gtm-post";
@@ -24,6 +25,7 @@ export interface BlogPost {
 }
 
 export const blogPosts: BlogPost[] = [
+  metaCustomAttributionPost,
   googleCoreUpdatesPost,
   ga4DataManagerPost,
   enhancedConversionsPost,

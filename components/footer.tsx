@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Placeholder from "@/components/editorial/placeholder";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 
 const confetti = [
@@ -46,9 +45,7 @@ export default function Footer() {
         <div className="connect-links">
           <div>
             <p className="connect-label">Email</p>
-            <Placeholder label="Placeholder — email">
-              Add the address that should appear here.
-            </Placeholder>
+            <a href="mailto:eceminngg@usehardal.com">eceminngg@usehardal.com</a>
           </div>
           <div>
             <p className="connect-label">Socials</p>

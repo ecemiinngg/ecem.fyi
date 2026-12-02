@@ -25,7 +25,7 @@ function preRenderer(props: React.ComponentProps<"pre">) {
   }
   return (
     <pre
-      className="mb-6 overflow-x-auto border border-ink/15 bg-dark-bg p-4 font-mono text-sm text-dark-text [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-dark-text"
+      className="mb-6 overflow-x-auto border border-highlight/70 bg-[#e7f6ef] p-4 font-mono text-sm text-ink-soft [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-ink-soft"
       {...props}
     />
   );
@@ -130,7 +130,7 @@ export async function generateMetadata({
       url,
       siteName: "ecem.fyi",
       publishedTime: post.date,
-      authors: ["Ecem Bircan"],
+      authors: ["Ecem Uğurlu"],
       ...(post.image ? { images: [{ url: `https://ecem.fyi${post.image}`, width: 1200, height: 630, alt: post.title }] } : {}),
     },
     twitter: {
@@ -160,7 +160,7 @@ export default async function BlogPostPage({
     headline: post.title,
     description: post.excerpt,
     datePublished: post.date,
-    author: { "@type": "Person", name: "Ecem Bircan", url: "https://ecem.fyi" },
+    author: { "@type": "Person", name: "Ecem Uğurlu", url: "https://ecem.fyi" },
     mainEntityOfPage: `https://ecem.fyi/blog/${post.slug}`,
     ...(post.language ? { inLanguage: post.language } : {}),
     ...(post.image ? { image: `https://ecem.fyi${post.image}` } : {}),

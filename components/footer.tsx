@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Placeholder from "@/components/editorial/placeholder";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 
 const confetti = [
@@ -22,7 +21,7 @@ const confetti = [
 
 export default function Footer() {
   return (
-    <footer id="connect" className="connect on-dark">
+    <footer id="connect" className="connect">
       <div className="connect-confetti" aria-hidden="true">
         {confetti.map((piece, index) => (
           <span
@@ -46,9 +45,7 @@ export default function Footer() {
         <div className="connect-links">
           <div>
             <p className="connect-label">Email</p>
-            <Placeholder label="Placeholder — email">
-              Add the address that should appear here.
-            </Placeholder>
+            <a href="mailto:eceminngg@usehardal.com">eceminngg@usehardal.com</a>
           </div>
           <div>
             <p className="connect-label">Socials</p>
@@ -66,14 +63,14 @@ export default function Footer() {
           <div>
             <p className="connect-label">Now</p>
             <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
-              Product at Hardal
+              Product Marketing & Analytics Expert at Hardal
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
         </div>
       </div>
       <div className="site-shell">
-        <p className="connect-colophon">ecem.fyi · Ecem Bircan Uğurlu · Issue no. 01</p>
+        <p className="connect-colophon">ecem.fyi · Ecem Uğurlu · Issue no. 01</p>
       </div>
     </footer>
   );

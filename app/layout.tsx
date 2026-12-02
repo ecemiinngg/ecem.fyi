@@ -43,12 +43,20 @@ export const metadata: Metadata = {
   title: {
     // Used by the homepage, which shares this route segment and so isn't
     // covered by `template`.
-    default: "ecem.fyi | Data & Analytics Engineer",
+    default: "Ecem Uğurlu | ecem.fyi",
     // Child segments set a bare title and get the suffix appended.
     template: "%s | ecem.fyi",
   },
   description:
     "Portfolio and interactive server-side tracking sandbox — data, analytics, and tag management projects and writing.",
+  authors: [{ name: "Ecem Uğurlu", url: "https://ecem.fyi" }],
+  openGraph: {
+    siteName: "ecem.fyi",
+    title: "Ecem Uğurlu",
+    description:
+      "Portfolio and interactive server-side tracking sandbox — data, analytics, and tag management projects and writing.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

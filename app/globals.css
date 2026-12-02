@@ -3,8 +3,8 @@
 @theme inline {
   --color-paper: #f8f5f2;
   --color-wash: #98c3af;
-  --color-band: #2a2e2b;
-  --color-ink: #000000;
+  --color-band: #f6c7dd;
+  --color-ink: #191c1a;
   --color-ink-soft: #191c1a;
   --color-on-dark: #f8f5f2;
   --color-surface: #ffffff;
@@ -12,9 +12,9 @@
   --color-blush: #ffd2e7;
   --color-rose: #f6c7dd;
   --color-muted: #4b5852;
-  --color-dark-bg: #101412;
-  --color-dark-surface: #1a201c;
-  --color-dark-surface-2: #232a26;
+  --color-dark-bg: #e7f6ef;
+  --color-dark-surface: #f8f5f2;
+  --color-dark-surface-2: #ffeaf3;
   --color-dark-wash: #a8c0a6;
   --color-dark-text: #f4f1ee;
   --color-dark-muted: #a3aaa4;
@@ -41,14 +41,15 @@
   --background: #f8f5f2;
   --background-alt: #ffffff;
   --foreground: #191c1a;
+  --ink: #191c1a;
   --muted: #4b5852;
   --accent: #2a2e2b;
   --accent-2: #4b5852;
   --accent-3: #191c1a;
   --accent-4: #9a4e6c;
   --border: #ddd6ce;
-  --button-green: #2a2e2b;
-  --button-green-hover: #191c1a;
+  --button-green: #e0aec5;
+  --button-green-hover: #f6c7dd;
   --sage-soft: #e7f3ec;
   --portfolio-lime: #ffd2e7;
   --site-width: 76rem;
@@ -78,8 +79,8 @@ body {
   transform: translateY(calc(-100% - 1rem));
   border-radius: 2px;
   padding: 0.65rem 1rem;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-highlight);
+  color: var(--color-ink-soft);
 }
 .site-skip:focus { transform: none; }
 
@@ -100,16 +101,10 @@ body {
   text-decoration: none;
 }
 .site-brand-mark {
-  display: grid;
+  display: block;
   width: 2.15rem;
   height: 2.15rem;
-  place-items: center;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-family: var(--font-serif), Georgia, serif;
-  font-style: italic;
-  font-size: 1.25rem;
-  line-height: 1;
+  border-radius: 0.55rem;
 }
 .site-wordmark {
   color: var(--color-ink);
@@ -148,20 +143,23 @@ body {
 }
 .site-nav-sandbox {
   margin-left: 0.35rem;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-highlight);
+  color: var(--color-ink-soft);
 }
 .site-nav-sandbox:hover,
 .site-nav-sandbox[aria-current="page"] {
-  background: var(--color-ink-soft);
-  color: var(--color-paper);
+  background: var(--color-rose);
+  color: var(--color-ink-soft);
 }
 
 .connect {
   position: relative;
   overflow: hidden;
-  background: var(--color-band);
-  color: var(--color-on-dark);
+  background:
+    radial-gradient(circle at 8% 18%, var(--color-wash) 0 10px, transparent 12px),
+    radial-gradient(circle at 90% 30%, #fff 0 7px, transparent 8px),
+    var(--color-blush);
+  color: var(--color-ink-soft);
 }
 .connect-inner {
   position: relative;
@@ -186,7 +184,7 @@ body {
   font-weight: 520;
   letter-spacing: -0.03em;
   text-transform: none;
-  color: var(--color-highlight);
+  color: var(--color-ink-soft);
 }
 .connect-links {
   display: grid;
@@ -198,7 +196,7 @@ body {
   font-weight: 750;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-dark-muted);
+  color: var(--color-muted);
 }
 .connect a {
   color: inherit;
@@ -214,7 +212,7 @@ body {
 .connect-colophon {
   position: relative;
   padding-bottom: 1.4rem;
-  color: var(--color-dark-muted);
+  color: var(--color-muted);
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -226,8 +224,10 @@ body {
 }
 .connect-confetti span {
   position: absolute;
-  background: var(--color-rose);
+  background: var(--color-wash);
 }
+.connect-confetti span:nth-child(3n) { background: #fff; }
+.connect-confetti span:nth-child(4n) { background: var(--color-highlight); }
 .connect-confetti span[data-shape="dot"] { border-radius: 999px; }
 .connect-confetti span[data-shape="ring"] {
   background: transparent;
@@ -235,14 +235,56 @@ body {
   border-radius: 999px;
 }
 
+.ext-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ext-list a {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+  color: inherit;
+  text-decoration: none;
+}
+.ext-list li:last-child a {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+.ext-list a:hover { background: color-mix(in srgb, var(--color-blush) 45%, transparent); }
+.ext-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ext-title {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: var(--color-ink-soft);
+}
+.ext-excerpt {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
 .editorial-placeholder {
   display: grid;
   gap: 0.25rem;
   margin-top: 1.15rem;
   max-width: 40rem;
-  border: 1px dashed #b56d8d;
-  background: color-mix(in srgb, var(--color-blush) 72%, white);
-  color: var(--color-ink);
+  border: 1px dashed var(--color-highlight);
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
   padding: 0.8rem 0.95rem;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 0.92rem;
@@ -328,9 +370,9 @@ body {
   .retro-control:hover { border-color: var(--color-ink); color: var(--color-ink); }
   .retro-control[aria-current="page"],
   .retro-control[aria-pressed="true"] {
-    border-color: var(--color-ink);
-    background: var(--color-ink);
-    color: var(--color-paper);
+    border-color: var(--color-highlight);
+    background: var(--color-highlight);
+    color: var(--color-ink-soft);
   }
 }
 
@@ -408,7 +450,7 @@ body {
 .article-content a {
   color: var(--color-ink);
   text-decoration: underline;
-  text-decoration-color: var(--color-highlight);
+  text-decoration-color: var(--color-ink-soft);
   text-underline-offset: 0.18em;
 }
 .article-content :not(pre) > code {
@@ -484,32 +526,6 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-}
-
-/* ─ Homepage sky background (components/hero/sky-background.tsx) ─ */
-
-@keyframes sky-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-.sky-bob {
-  animation: sky-bob 9s ease-in-out infinite;
-  will-change: transform;
-}
-
-.sky-scrim {
-  background:
-    linear-gradient(
-      to bottom,
-      rgba(16, 20, 18, 0.82) 0%,
-      rgba(16, 20, 18, 0.62) 28%,
-      rgba(16, 20, 18, 0.62) 68%,
-      rgba(16, 20, 18, 0.82) 100%
-    );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sky-bob { animation: none; }
 }
 
 /* ─ FitAI embed (components/projects/virtual-try-on.tsx) ─

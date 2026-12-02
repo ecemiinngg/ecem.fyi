@@ -1,244 +1,339 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import CoverScene from "@/components/hero/cover-scene";
-import Placeholder from "@/components/editorial/placeholder";
-import { blogPosts } from "@/data/blog-posts";
-import { getSplineSceneUrl } from "@/lib/spline-scene";
+import { ArrowUpRight, Globe, Mail } from "lucide-react";
+import { siMedium } from "simple-icons";
+import ChartThumb from "@/components/chart-thumb";
+import ExternalWritingList from "@/components/external-writing-list";
+import { GithubIcon, LinkedinIcon } from "@/components/icons";
+import ToolChips from "@/components/tool-chips";
+import { caseStudies } from "@/data/case-studies";
+import { certifications } from "@/data/certifications";
+import { earlierRoles, education, experience } from "@/data/experience";
+import { externalPosts, type ExternalPost } from "@/data/external-posts";
+import { projects } from "@/data/projects";
 import styles from "./home.module.css";
 
-const capabilities = [
-  {
-    mark: "01",
-    title: "GA4 & measurement",
-    href: "/blog/ga4-ecommerce-datalayer-schema",
-  },
-  {
-    mark: "02",
-    title: "Server-side tagging",
-    href: "/blog/server-side-gtm-first-party-data",
-  },
-  {
-    mark: "03",
-    title: "Consent",
-    href: "/blog/consent-mode-v2-signal-loss",
-  },
-  {
-    mark: "04",
-    title: "Attribution",
-    href: "/projects/attribution-tycoon",
-  },
-  {
-    mark: "05",
-    title: "Paid media & MMPs",
-    href: "/blog/silent-sdk-death-appsflyer-bigquery",
-  },
+const profiles = [
+  { href: "https://github.com/ecemiinngg", label: "GitHub" },
+  { href: "https://www.linkedin.com/in/ecembircan", label: "LinkedIn" },
+  { href: "https://medium.com/@eceminngg", label: "Medium" },
+  { href: "https://ecem.fyi", label: "Website" },
+] as const;
+
+type WorkCard = {
+  key: string;
+  href: string;
+  title: string;
+  description: string;
+  tags: string[];
+  kind: string;
+  image?: string | null;
+  external?: boolean;
+  lang?: string;
+};
+
+const tagRules: [RegExp, string][] = [
+  [/GA4|Google Analytics/i, "GA4"],
+  [/Tag Manager|\bGTM\b/i, "GTM"],
+  [/BigQuery/i, "BigQuery"],
+  [/\bSQL\b/i, "SQL"],
+  [/Meta CAPI|Conversions API|\bCAPI\b/i, "Meta CAPI"],
+  [/SKAdNetwork|\bSKAN\b/i, "SKAN"],
+  [/Safari|\bITP\b/i, "Safari"],
+  [/Consent/i, "Consent"],
+  [/ChatGPT|\bLLM\b|AI Mode/i, "LLM"],
+  [/Adjust/i, "Adjust"],
+  [/Firebase/i, "Firebase"],
+  [/AppsFlyer/i, "AppsFlyer"],
+  [/TikTok/i, "TikTok"],
+  [/Looker/i, "Looker Studio"],
+  [/\bSDK\b/i, "SDK"],
+  [/\biOS\b/i, "iOS"],
+  [/Android/i, "Android"],
 ];
 
-const skills = [
-  "GA4",
-  "Google Tag Manager",
-  "Server-side tagging",
-  "Consent Mode",
-  "BigQuery",
-  "SQL",
-  "Looker Studio",
-  "Google Ads",
-  "Meta Ads",
-  "Adjust",
-  "AppsFlyer",
-  "Cloud Run",
+function tagsFrom(text: string, fallback: string) {
+  const found: string[] = [];
+  for (const [pattern, label] of tagRules) {
+    if (pattern.test(text) && !found.includes(label)) found.push(label);
+  }
+  return (found.length ? found : [fallback]).slice(0, 4);
+}
+
+function writingTags(post: ExternalPost) {
+  return tagsFrom(`${post.title} ${post.excerpt}`, post.source);
+}
+
+const cards: WorkCard[] = [
+  ...caseStudies.map((study) => ({
+    key: study.title,
+    href: study.related?.href ?? "#experience",
+    title: study.title,
+    description: study.summary,
+    tags: tagsFrom(`${study.title} ${study.summary}`, study.org),
+    kind: "Case study",
+  })),
+  ...projects.map((project) => ({
+    key: project.slug,
+    href: `/projects/${project.slug}`,
+    title: project.title,
+    description: project.summary,
+    tags: project.stack.slice(0, 4),
+    kind: "Project",
+  })),
+  ...externalPosts.slice(0, 6).map((post) => ({
+    key: post.canonical_url,
+    href: post.canonical_url,
+    title: post.title,
+    description: post.excerpt,
+    tags: writingTags(post),
+    kind: post.source,
+    image: post.cover_image_url,
+    external: true,
+    lang: post.language === "tr" ? "tr" : undefined,
+  })),
 ];
 
-const contents = [
-  { href: "#about", label: "About" },
-  { href: "#practice", label: "What I do" },
-  { href: "#skills", label: "Skills" },
-  { href: "#experience", label: "Experience" },
-  { href: "#writing", label: "Writing" },
-  { href: "#connect", label: "Connect" },
-];
+function ProfileIcon({ label }: { label: (typeof profiles)[number]["label"] }) {
+  if (label === "GitHub") return <GithubIcon className={styles.profileSvg} aria-hidden="true" />;
+  if (label === "LinkedIn") return <LinkedinIcon className={styles.profileSvg} aria-hidden="true" />;
+  if (label === "Medium") {
+    return (
+      <svg viewBox="0 0 24 24" className={styles.profileSvg} aria-hidden="true">
+        <path d={siMedium.path} fill="currentColor" />
+      </svg>
+    );
+  }
+  return <Globe className={styles.profileSvg} aria-hidden="true" />;
+}
+
+function CardCover({ card }: { card: WorkCard }) {
+  if (card.image) {
+    return (
+      <Image
+        src={card.image}
+        alt=""
+        width={640}
+        height={400}
+        className={styles.thumbImg}
+      />
+    );
+  }
+  return <ChartThumb seed={card.key} />;
+}
+
+function CardBody({ card }: { card: WorkCard }) {
+  return (
+    <>
+      <span className={styles.thumb}>
+        <CardCover card={card} />
+      </span>
+      <span className={styles.cardBody}>
+        <span className={styles.kind}>{card.kind}</span>
+        <span className={styles.cardTitle} lang={card.lang}>{card.title}</span>
+        <span className={styles.tags}>
+          {card.tags.map((tag) => (
+            <span key={tag}>{tag}</span>
+          ))}
+        </span>
+        <span className={styles.cardText}>{card.description}</span>
+      </span>
+    </>
+  );
+}
 
 export default function Home() {
-  const latestPosts = blogPosts.slice(0, 3);
-
   return (
     <div className={styles.home}>
-      <section className={`${styles.cover} on-dark`} aria-labelledby="portfolio-title">
-        <CoverScene scene={getSplineSceneUrl()} />
-        <div className={`site-shell ${styles.coverCopy}`}>
-          <div className={styles.mast}>
-            <p>Issue no. 01</p>
-            <p>Winter 2026</p>
-          </div>
-          <div className={styles.titleBlock}>
-            <h1 id="portfolio-title" lang="tr">
-              <span>Ecem</span>
-              <span>Bircan</span>
-            </h1>
-            <p className={styles.coverSub}>Uğurlu · Measurement portfolio</p>
-          </div>
-          <div className={styles.coverFoot}>
-            <p>
-              Product at{" "}
+      <div className={styles.strip}>
+        <div className={`site-shell ${styles.stripInner}`}>
+          <p>Measurement portfolio</p>
+          <p>Issue No. 01 · Winter 2026</p>
+        </div>
+      </div>
+
+      <div className={`site-shell ${styles.layout}`}>
+        <aside className={styles.sidebar}>
+          <div className={styles.profile}>
+            {/* TODO(Ecem): replace the eu monogram with a real photo. */}
+            <span className={styles.avatar} aria-hidden="true" />
+            <h1 lang="tr">Ecem Uğurlu</h1>
+            <p className={styles.role}>
+              Product Marketing & Analytics Expert at{" "}
               <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
                 Hardal
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </p>
-            <a href="#about" className={styles.coverJump}>
-              Start reading <ArrowDown size={16} aria-hidden="true" />
+            <p className={styles.place}>Based in İstanbul, Türkiye</p>
+            <div className={styles.profiles}>
+              {profiles.map((profile) => (
+                <a key={profile.label} href={profile.href} target="_blank" rel="noopener noreferrer" aria-label={`${profile.label} (opens in a new tab)`}>
+                  <ProfileIcon label={profile.label} />
+                </a>
+              ))}
+            </div>
+            <a className={styles.email} href="mailto:eceminngg@usehardal.com">
+              <Mail size={15} aria-hidden="true" />
+              email me
             </a>
           </div>
-        </div>
-      </section>
 
-      <section id="about" className={`${styles.paper} ${styles.about}`} aria-labelledby="about-title">
-        <div className="site-shell">
-          <p className={styles.kicker}>01</p>
-          <h2 id="about-title">about me</h2>
-          <div className={styles.rule} />
-          <div className={styles.aboutGrid}>
-            <p className={styles.lede}>
+          <section className={styles.sideBlock} aria-labelledby="about-title">
+            <h2 id="about-title">About</h2>
+            <p>
               I work at the intersection of product and measurement. I build event
               schemas, implement consent-aware tracking, and use SQL to check
               whether reporting reflects what actually happened.
             </p>
-            <div>
-              <p>
-                I’m in product at{" "}
-                <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
-                  Hardal
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-                , on data-driven marketing analytics: GA4, Google Tag Manager,
-                server-side tagging, BigQuery, Meta and Google Ads, and mobile
-                measurement with partners such as Adjust and AppsFlyer. I also
-                write about platform changes and build interactive projects to
-                test how measurement behaves in practice.
-              </p>
-              <p className={styles.signoff}>
-                <strong>Ecem Bircan Uğurlu</strong>
-                Product, Hardal
-              </p>
-            </div>
-          </div>
-          <p className={styles.indexNo} aria-hidden="true">01</p>
-        </div>
-      </section>
+            <p>
+              I’m in product at Hardal, on data-driven marketing analytics: GA4,
+              Google Tag Manager, server-side tagging, BigQuery, Meta and Google
+              Ads, and mobile measurement with partners such as Adjust and
+              AppsFlyer. I also write about platform changes and build interactive
+              projects to test how measurement behaves in practice.
+            </p>
+          </section>
 
-      <section id="practice" className={styles.practice} aria-labelledby="practice-title">
-        <div className="site-shell">
-          <h2 id="practice-title">what i can do</h2>
-          <p className={styles.practiceLead}>
-            Five parts of the practice. Each card opens a note or a project
-            already on this site.
-          </p>
-          <div className={styles.cardGrid}>
-            {capabilities.map((item) => (
-              <Link key={item.href} href={item.href} className={styles.card}>
-                <span className={styles.face}>
-                  <span className={styles.mark} aria-hidden="true">{item.mark}</span>
-                  <span className={styles.cardTitle}>{item.title}</span>
-                  <span className={styles.cta}>View work</span>
-                </span>
-                <span className={styles.edgeRight} aria-hidden="true" />
-                <span className={styles.edgeBottom} aria-hidden="true" />
-                <span className={styles.edgeCorner} aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-          <nav className={styles.toc} aria-label="Issue contents">
-            {contents.map((item, index) => (
-              <span key={item.href} className={styles.tocItem}>
-                {index > 0 ? <span className={styles.tocDot} aria-hidden="true">·</span> : null}
-                <a href={item.href}>{item.label}</a>
-              </span>
-            ))}
-          </nav>
-        </div>
-      </section>
+          <section className={styles.sideBlock} aria-labelledby="skills-title">
+            <h2 id="skills-title">Skills</h2>
+            <ToolChips className={styles.chips} />
+          </section>
 
-      <section id="skills" className={`${styles.band} on-dark`} aria-labelledby="skills-title">
-        <div className="site-shell">
-          <h2 id="skills-title" className={styles.script}>
-            skills <span className={styles.amp}>&amp;</span> certifications
-          </h2>
-          <ul className={styles.chipList} aria-label="Tools">
-            {skills.map((skill) => (
-              <li key={skill}>{skill}</li>
-            ))}
-          </ul>
-          <Placeholder label="Placeholder — certifications">
-            Add courses, certificates, or credentials that should be listed here.
-          </Placeholder>
-        </div>
-      </section>
+          <section className={styles.sideBlock} aria-labelledby="cert-summary-title">
+            <h2 id="cert-summary-title">Certifications</h2>
+            <ul className={styles.miniList}>
+              {certifications.slice(0, 4).map((item) => (
+                <li key={item.title}>
+                  <strong lang={/[^\u0000-\u007F]/.test(item.title) ? "tr" : undefined}>{item.title}</strong>
+                  <span>{item.issuer}{item.date ? ` · ${item.date}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+            <a href="#certifications">All certifications</a>
+          </section>
 
-      <section id="experience" className={`${styles.band} on-dark`} aria-labelledby="experience-title">
-        <div className="site-shell">
-          <h2 id="experience-title" className={styles.experienceHead}>Work experience</h2>
-          <article className={styles.role}>
-            <div>
-              <h3>Product</h3>
-              <p className={styles.company}>
-                <a href="https://usehardal.com" target="_blank" rel="noopener noreferrer">
-                  Hardal
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </p>
-            </div>
-            <div>
-              <p>
-                Product work on data-driven marketing analytics and measurement:
-                the tagging, consent, and reporting path behind the numbers.
-              </p>
-              <div className={styles.stack}>
-                <Placeholder label="Placeholder — dates">
-                  Add the start date, and anything else that should sit beside this role.
-                </Placeholder>
-                <Placeholder label="Placeholder — earlier roles">
-                  Add previous employers, titles, and dates.
-                </Placeholder>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
+          <section className={styles.sideBlock} aria-labelledby="experience-summary-title">
+            <h2 id="experience-summary-title">Experience</h2>
+            <ul className={styles.miniList}>
+              {experience.map((job) => (
+                <li key={job.org}>
+                  <strong>{job.org}</strong>
+                  <span>{job.roles[0].title}</span>
+                  <span>{job.roles[0].dates}</span>
+                </li>
+              ))}
+            </ul>
+            <a href="#experience">Full experience</a>
+          </section>
+        </aside>
 
-      <section id="writing" className={`${styles.paper} ${styles.writing}`} aria-labelledby="writing-title">
-        <div className="site-shell">
-          <div className={styles.writingHead}>
-            <h2 id="writing-title">writing</h2>
-            <Link href="/blog">All articles <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          </div>
-          <ul className={styles.articles}>
-            {latestPosts.map((post) => (
-              <li key={post.slug}>
-                <Link href={`/blog/${post.slug}`} lang={post.language} className={styles.article}>
-                  <span className={styles.articleMeta}>
-                    <span>{post.category}</span>
-                    <time dateTime={post.date}>
-                      {new Date(post.date).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </time>
-                  </span>
-                  <h3>{post.title}</h3>
-                  <p>{post.excerpt}</p>
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </Link>
+        <section className={styles.projects} aria-labelledby="projects-title">
+          <h2 id="projects-title">Projects</h2>
+          <ul className={styles.grid}>
+            {cards.map((card) => (
+              <li key={card.key}>
+                {card.external ? (
+                  <a href={card.href} target="_blank" rel="noopener noreferrer" className={styles.work}>
+                    <CardBody card={card} />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : (
+                  <Link href={card.href} className={styles.work}>
+                    <CardBody card={card} />
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
-          <div className={styles.also}>
-            <span>Also on the desk</span>
+        </section>
+      </div>
+
+      <div className={`site-shell ${styles.below}`}>
+        <section id="experience" className={styles.panel} aria-labelledby="experience-title">
+          <h2 id="experience-title">Experience</h2>
+          <ol className={styles.jobs}>
+            {experience.map((job) => (
+              <li key={job.org}>
+                <p className={styles.company}>
+                  {job.href ? (
+                    <a href={job.href} target="_blank" rel="noopener noreferrer">
+                      {job.org}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    job.org
+                  )}
+                  {job.location ? <span> · {job.location}</span> : null}
+                </p>
+                <ul>
+                  {job.roles.map((role) => (
+                    <li key={role.title}>
+                      <strong>{role.title}</strong>
+                      <span className={styles.meta}> · {role.dates}</span>
+                      {role.summary ? <p>{role.summary}</p> : null}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <h3>Earlier</h3>
+          <ul className={styles.plain}>
+            {earlierRoles.map((role) => (
+              <li key={`${role.org}-${role.title}`}>
+                <strong>{role.org}</strong> — {role.title}
+                <span className={styles.meta}> · {role.dates}</span>
+              </li>
+            ))}
+          </ul>
+          <h3>Education</h3>
+          <ul className={styles.plain}>
+            {education.map((school) => (
+              <li key={school.credential}>
+                <strong>{school.school}</strong>
+                <p>{school.credential}</p>
+                <span className={styles.meta}>{school.dates}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="certifications" className={styles.panel} aria-labelledby="certifications-title">
+          <h2 id="certifications-title">Certifications</h2>
+          <ul className={styles.certs}>
+            {certifications.map((item) => (
+              <li key={item.title}>
+                <strong lang={/[^\u0000-\u007F]/.test(item.title) ? "tr" : undefined}>{item.title}</strong>
+                <span className={styles.meta}>
+                  {item.issuer}{item.date ? ` · ${item.date}` : ""}
+                </span>
+                {item.verifyUrl ? (
+                  <a href={item.verifyUrl} target="_blank" rel="noopener noreferrer">
+                    Verify <ArrowUpRight size={14} aria-hidden="true" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="writing" className={styles.panel} aria-labelledby="writing-title">
+          <div className={styles.panelHead}>
+            <h2 id="writing-title">Elsewhere</h2>
+            <Link href="/writing">
+              All external writing <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <ExternalWritingList posts={externalPosts} className="ext-list" />
+          <p className={styles.also}>
+            On this site: <Link href="/blog">Blog</Link>
             <Link href="/sandbox">DataLayer Sandbox</Link>
             <Link href="/projects">Projects</Link>
-          </div>
-        </div>
-      </section>
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

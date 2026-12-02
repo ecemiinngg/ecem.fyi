@@ -60,6 +60,11 @@
       "lines": ["IP and", "ads"],
       "alt": "Illustration of a browser with an IP chip next to an ads measurement box."
     },
+    "google-analytics-ip-address-google-ads-eea-2027": {
+      "motif": "ga-ip-flow",
+      "lines": ["Analytics", "IP to Ads"],
+      "alt": "Cover illustration of a GA4 box, an IP address chip, and a Google Ads box connected by arrows."
+    },
     "server-side-gtm-first-party-data": {
       "motif": "first-party",
       "lines": ["First-party", "server"],

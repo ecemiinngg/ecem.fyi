@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import CoverScene from "@/components/hero/cover-scene";
 import ExternalWritingList from "@/components/external-writing-list";
 import ToolChips from "@/components/tool-chips";
 import { blogPosts } from "@/data/blog-posts";
@@ -38,6 +37,60 @@ const capabilities = [
   },
 ];
 
+const coverLines = [
+  {
+    kicker: "Google Ads API v26",
+    title: "Enhanced conversions, explained",
+    href: "https://medium.com/@eceminngg/google-ads-api-v26-enhanced-conversions-changes-explained-66689ce070ff",
+    tone: "blush",
+  },
+  {
+    kicker: "GA4 Data Manager",
+    title: "Duplicate conversion risk",
+    href: "https://medium.com/@eceminngg/ga4-data-manager-setup-guide-duplicate-conversion-risks-2b96cd5520a2",
+    tone: "paper",
+  },
+  {
+    kicker: "GTM · October 2026",
+    title: "What changed in your container",
+    href: "https://medium.com/@eceminngg/google-tag-manager-october-2026-update-what-changed-and-how-to-check-your-gtm-container-eb6d170988d8",
+    tone: "rose",
+  },
+  {
+    kicker: "Safari 26–27",
+    title: "Could your measurement setup break?",
+    href: "https://usehardal.com/safari-2026-2027-could-your-measurement-setup-break-the-next-update",
+    tone: "hot",
+  },
+] as const;
+
+const moreLines = [
+  {
+    kicker: "Meta Custom Attribution",
+    title: "Optimize to your own model",
+    href: "https://medium.com/@eceminngg/optimizing-your-ads-according-to-your-own-model-with-meta-custom-attribution-f2e065f342e7",
+    tone: "sage",
+  },
+  {
+    kicker: "SKAdNetwork",
+    title: "How it works, and its limits",
+    href: "https://usehardal.com/skadnetwork-skan-guide",
+    tone: "paper",
+  },
+  {
+    kicker: "LLM search ads",
+    title: "Measurement beyond last click",
+    href: "https://usehardal.com/blog/llm-search-advertising-measurement-guide",
+    tone: "blush",
+  },
+  {
+    kicker: "Offline store sales",
+    title: "How to send them to Meta",
+    href: "https://usehardal.com/blog/send-offline-store-sales-to-meta-conversions-api",
+    tone: "rose",
+  },
+] as const;
+
 const contents = [
   { href: "#about", label: "About" },
   { href: "#practice", label: "What I do" },
@@ -48,6 +101,27 @@ const contents = [
   { href: "#connect", label: "Connect" },
 ];
 
+function CoverLink({
+  kicker,
+  title,
+  href,
+  tone,
+}: {
+  kicker: string;
+  title: string;
+  href: string;
+  tone: string;
+}) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" data-tone={tone}>
+      <span className={styles.lineKicker}>{kicker}</span>
+      <span className={styles.lineTitle}>{title}</span>
+      <ArrowUpRight size={16} aria-hidden="true" />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
 export default function Home() {
   const latestPosts = blogPosts.slice(0, 3);
 
@@ -56,17 +130,57 @@ export default function Home() {
       <section className={styles.cover} aria-labelledby="portfolio-title">
         <div className={`site-shell ${styles.coverCopy}`}>
           <div className={styles.mast}>
-            <p>Issue no. 01</p>
-            <p>Winter 2026</p>
+            <p className={styles.issueTag}>Issue No. 01 · Winter 2026</p>
+            <p className={styles.barcode} aria-hidden="true">
+              <span />
+            </p>
           </div>
-          <div className={styles.titleBlock}>
-            <h1 id="portfolio-title" lang="tr">
-              <span>Ecem</span>
-              <span>Uğurlu</span>
-            </h1>
-            <p className={styles.coverSub}>Measurement portfolio</p>
+          <div className={styles.coverStage}>
+            <div className={styles.titleBlock}>
+              <p className={styles.numeral} aria-hidden="true">
+                01
+              </p>
+              <h1 id="portfolio-title" lang="tr">
+                <span>ECEM</span>
+                <span>UĞURLU</span>
+              </h1>
+              <p className={styles.coverSub}>Measurement portfolio</p>
+            </div>
+            <ul className={styles.rail}>
+              {coverLines.map((line) => (
+                <li key={line.href} data-tone={line.tone}>
+                  <CoverLink {...line} />
+                </li>
+              ))}
+            </ul>
+            <a
+              className={styles.sticker}
+              href="https://medium.com/@eceminngg/google-tag-gateway-dfc987ac7f1b"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Google Tag Gateway
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </div>
-          <CoverScene />
+          <ul className={styles.moreLines}>
+            {moreLines.map((line) => (
+              <li key={line.href} data-tone={line.tone}>
+                <CoverLink {...line} />
+              </li>
+            ))}
+          </ul>
+          <a
+            className={styles.banner}
+            href="https://medium.com/@eceminngg/google-core-updates-how-to-measure-the-impact-in-search-console-and-ga4-38aae68057cf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className={styles.lineKicker}>Google Core Updates</span>
+            <span className={styles.lineTitle}>Measure the impact in GA4</span>
+            <ArrowUpRight size={18} aria-hidden="true" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
           <div className={styles.coverFoot}>
             <p>
               Product Marketing & Analytics Expert at{" "}

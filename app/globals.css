@@ -33,6 +33,7 @@
   --font-display: var(--font-editorial), Georgia, "Times New Roman", serif;
   --font-serif: var(--font-fraunces-face), Georgia, serif;
   --font-condensed: var(--font-oswald), "Arial Narrow", sans-serif;
+  --font-cover: var(--font-masthead), "Arial Black", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --font-pixel: var(--font-press-start), ui-monospace, monospace;
 }
@@ -526,32 +527,6 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-}
-
-/* ─ Homepage sky background (components/hero/sky-background.tsx) ─ */
-
-@keyframes sky-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-.sky-bob {
-  animation: sky-bob 9s ease-in-out infinite;
-  will-change: transform;
-}
-
-.sky-scrim {
-  background:
-    linear-gradient(
-      to bottom,
-      rgba(16, 20, 18, 0.82) 0%,
-      rgba(16, 20, 18, 0.62) 28%,
-      rgba(16, 20, 18, 0.62) 68%,
-      rgba(16, 20, 18, 0.82) 100%
-    );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sky-bob { animation: none; }
 }
 
 /* ─ FitAI embed (components/projects/virtual-try-on.tsx) ─

@@ -8,7 +8,6 @@ export const optimizedGtmPost: BlogPost = {
   date: "2026-10-20",
   readTime: "12 min",
   language: "en",
-  image: "/images/blog/optimized-gtm.png",
   tableOfContents: true,
   content: `
 **Optimized Google Tag Manager containers can send data to supported Google destinations without downloading an additional gtag.js library. That does not replace Server-Side GTM.** It changes the browser-side delivery path; a server container still provides a separate layer for processing and routing measurement data.

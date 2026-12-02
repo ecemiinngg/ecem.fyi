@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -131,7 +132,7 @@ export async function generateMetadata({
       siteName: "ecem.fyi",
       publishedTime: post.date,
       authors: ["Ecem Uğurlu"],
-      ...(post.image ? { images: [{ url: `https://ecem.fyi${post.image}`, width: 1200, height: 630, alt: post.title }] } : {}),
+      ...(post.image ? { images: [{ url: `https://ecem.fyi${post.image}`, width: 1200, height: 630, alt: post.imageAlt ?? post.title }] } : {}),
     },
     twitter: {
       card: post.image ? "summary_large_image" : "summary",
@@ -192,6 +193,16 @@ export default async function BlogPostPage({
           <span>{post.readTime} read</span>
         </div>
       </header>
+      {post.image ? (
+        <Image
+          src={post.image}
+          alt={post.imageAlt ?? post.title}
+          width={1200}
+          height={630}
+          priority
+          className="mb-10 h-auto w-full rounded-2xl border border-line"
+        />
+      ) : null}
       <div className="detail-content">
         {headings.length > 0 && (
           <nav aria-label="Table of contents" className="pixel-panel mb-10 p-5 sm:p-6">

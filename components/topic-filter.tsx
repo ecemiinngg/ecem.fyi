@@ -12,7 +12,7 @@ export default function TopicFilter({
   return (
     <div className="topic-filters" role="group" aria-label="Konu filtreleri">
       <button type="button" className="topic-pill topic-pill-all" aria-pressed={value === null} onClick={() => onChange(null)}>
-        Tümü
+        All
       </button>
       {topicGroups.map((group) => (
         <div key={group.id} className="topic-group">

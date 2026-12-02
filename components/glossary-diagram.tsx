@@ -5,15 +5,17 @@ const green = "#2F6B52";
 const sage = "#98C3AF";
 const blush = "#FFD2E7";
 const rose = "#E0AEC5";
-const paper = "#F8F5F2";
 const white = "#FFFFFF";
 
 function Frame({ children }: { children: ReactNode }) {
   return (
     <svg viewBox="0 0 640 360" className="glossary-svg" aria-hidden="true">
-      <rect width="640" height="360" rx="28" fill={paper} />
-      <rect width="640" height="12" rx="6" fill={blush} />
-      <rect y="348" width="640" height="12" fill={sage} />
+      <rect width="640" height="360" rx="28" fill="#FFF8F3" />
+      <rect width="640" height="14" fill={blush} />
+      <rect y="346" width="640" height="14" fill={sage} />
+      <path d="M28 36 q 18 -16 36 2" fill="none" stroke={rose} strokeWidth="3" strokeLinecap="round" />
+      <circle cx="590" cy="42" r="9" fill="#FFF3C4" stroke={ink} strokeWidth="2" />
+      <rect x="548" y="28" width="18" height="18" rx="4" fill="#E4D4F5" transform="rotate(-8 557 37)" />
       {children}
     </svg>
   );
@@ -53,27 +55,27 @@ const diagrams: Record<string, ReactNode> = {
     <>
       <circle cx="120" cy="180" r="28" fill={blush} stroke={ink} strokeWidth="2.5" />
       <Arrow x1="150" y1="180" x2="230" y2="180" />
-      <Box x="240" y="130" w="280" h="100" fill={white} text="kayıt: olay" />
+      <Box x="240" y="130" w="280" h="100" fill={white} text="record" />
     </>
   ),
   decide: (
     <>
-      <Box x="40" y="130" w="150" h="90" fill={blush} text="soru" />
+      <Box x="40" y="130" w="150" h="90" fill={blush} text="question" />
       <Arrow x1="190" y1="175" x2="250" y2="175" />
-      <Box x="250" y="130" w="150" h="90" fill={sage} text="kayıt" />
+      <Box x="250" y="130" w="150" h="90" fill={sage} text="record" />
       <Arrow x1="400" y1="175" x2="460" y2="175" />
-      <Box x="460" y="130" w="140" h="90" fill={white} text="karar" />
+      <Box x="460" y="130" w="140" h="90" fill={white} text="choice" />
     </>
   ),
   marketing: (
     <>
-      <Box x="40" y="50" w="150" h="70" fill={blush} text="reklam" />
+      <Box x="40" y="50" w="150" h="70" fill={blush} text="ad" />
       <Box x="40" y="145" w="150" h="70" fill={sage} text="site" />
-      <Box x="40" y="240" w="150" h="70" fill={rose} text="uygulama" />
+      <Box x="40" y="240" w="150" h="70" fill="#E4D4F5" text="app" />
       <Arrow x1="190" y1="85" x2="300" y2="170" />
       <Arrow x1="190" y1="180" x2="300" y2="180" />
       <Arrow x1="190" y1="275" x2="300" y2="190" />
-      <Box x="310" y="130" w="250" h="100" fill={white} text="marketing kaydı" size={16} />
+      <Box x="310" y="130" w="250" h="100" fill={white} text="marketing record" size={16} />
     </>
   ),
   event: (
@@ -81,24 +83,24 @@ const diagrams: Record<string, ReactNode> = {
       <Box x="36" y="70" w="220" h="210" fill={white} text="" />
       <text x="146" y="120" textAnchor="middle" fontSize="20" fontWeight="700" fill={ink}>event</text>
       <rect x="60" y="145" width="170" height="36" rx="10" fill={blush} />
-      <text x="145" y="169" textAnchor="middle" fontSize="15" fill={ink}>parametre</text>
+      <text x="145" y="169" textAnchor="middle" fontSize="15" fill={ink}>parameter</text>
       <rect x="60" y="195" width="170" height="36" rx="10" fill={sage} />
-      <text x="145" y="219" textAnchor="middle" fontSize="15" fill={ink}>değer</text>
-      <Box x="300" y="80" w="280" h="80" fill={rose} text="kullanıcı" />
-      <Box x="300" y="190" w="280" h="80" fill={blush} text="oturum" />
+      <text x="145" y="219" textAnchor="middle" fontSize="15" fill={ink}>value</text>
+      <Box x="300" y="80" w="280" h="80" fill="#E4D4F5" text="user" />
+      <Box x="300" y="190" w="280" h="80" fill="#FFF3C4" text="session" />
     </>
   ),
   cookie: (
     <>
-      <Box x="40" y="110" w="240" h="150" fill={sage} text="site çerezi" />
-      <Box x="360" y="110" w="240" h="150" fill={blush} text="başka alan" />
+      <Box x="40" y="110" w="240" h="150" fill={sage} text="your site" />
+      <Box x="360" y="110" w="240" h="150" fill="#FFD8C2" text="other domain" />
       <line x1="330" y1="160" x2="360" y2="130" stroke={rose} strokeWidth="4" />
       <line x1="360" y1="130" x2="330" y2="100" stroke={rose} strokeWidth="4" />
     </>
   ),
   tag: (
     <>
-      <Box x="30" y="120" w="160" h="110" fill={blush} text="sayfa" />
+      <Box x="30" y="120" w="160" h="110" fill={blush} text="page" />
       <Arrow x1="190" y1="175" x2="250" y2="175" />
       <Box x="250" y="120" w="150" h="110" fill={sage} text="tag" />
       <Arrow x1="400" y1="175" x2="460" y2="175" />
@@ -107,7 +109,7 @@ const diagrams: Record<string, ReactNode> = {
   ),
   datalayer: (
     <>
-      <Box x="30" y="120" w="180" h="120" fill={blush} text="sayfa" />
+      <Box x="30" y="120" w="180" h="120" fill={blush} text="page" />
       <Arrow x1="210" y1="180" x2="270" y2="180" />
       <rect x="280" y="70" width="300" height="70" rx="14" fill={white} stroke={ink} strokeWidth="2.5" />
       <text x="430" y="112" textAnchor="middle" fontSize="16" fill={ink}>purchase</text>
@@ -130,10 +132,10 @@ const diagrams: Record<string, ReactNode> = {
     <>
       <Box x="30" y="70" w="140" h="56" fill={blush} text="event" />
       <Box x="30" y="150" w="140" h="56" fill={sage} text="event" />
-      <Box x="30" y="230" w="140" h="56" fill={rose} text="dönüşüm" />
+      <Box x="30" y="230" w="140" h="56" fill="#FFF3C4" text="conversion" />
       <Arrow x1="170" y1="180" x2="250" y2="180" />
       <rect x="260" y="60" width="330" height="240" rx="20" fill={white} stroke={ink} strokeWidth="2.5" />
-      <text x="290" y="100" fontSize="18" fontWeight="700" fill={ink}>rapor</text>
+      <text x="290" y="100" fontSize="18" fontWeight="700" fill={ink}>report</text>
       <rect x="300" y="180" width="36" height="80" rx="8" fill={sage} />
       <rect x="350" y="140" width="36" height="120" rx="8" fill={rose} />
       <rect x="400" y="160" width="36" height="100" rx="8" fill={blush} />
@@ -144,11 +146,11 @@ const diagrams: Record<string, ReactNode> = {
     <>
       <rect x="40" y="50" width="560" height="64" rx="14" fill={white} stroke={ink} strokeWidth="2.5" />
       <text x="64" y="90" fontSize="18" fill={ink}>link ? utm_source</text>
-      <Box x="40" y="160" w="160" h="70" fill={blush} text="kaynak" />
+      <Box x="40" y="160" w="160" h="70" fill={blush} text="source" />
       <Arrow x1="200" y1="195" x2="250" y2="195" />
-      <Box x="250" y="150" w="160" h="90" fill={sage} text="temas" />
+      <Box x="250" y="150" w="160" h="90" fill={sage} text="touch" />
       <Arrow x1="410" y1="195" x2="450" y2="195" />
-      <Box x="450" y="150" w="150" h="90" fill={white} text="dönüşüm" />
+      <Box x="450" y="150" w="150" h="90" fill="#FFF3C4" text="conversion" />
     </>
   ),
   consent: (
@@ -157,50 +159,50 @@ const diagrams: Record<string, ReactNode> = {
       <rect x="70" y="180" width="500" height="100" rx="16" fill={blush} stroke={ink} strokeWidth="2.5" />
       <text x="96" y="218" fontSize="18" fontWeight="700" fill={ink}>Consent</text>
       <rect x="250" y="200" width="110" height="40" rx="12" fill={sage} stroke={ink} strokeWidth="2" />
-      <text x="305" y="226" textAnchor="middle" fontSize="15" fill={ink}>kabul</text>
+      <text x="305" y="226" textAnchor="middle" fontSize="15" fill={ink}>accept</text>
       <rect x="380" y="200" width="110" height="40" rx="12" fill={white} stroke={ink} strokeWidth="2" />
-      <text x="435" y="226" textAnchor="middle" fontSize="15" fill={ink}>ret</text>
+      <text x="435" y="226" textAnchor="middle" fontSize="15" fill={ink}>decline</text>
     </>
   ),
   signal: (
     <>
-      <Box x="40" y="120" w="170" h="110" fill={blush} text="tarayıcı" />
+      <Box x="40" y="120" w="170" h="110" fill={blush} text="browser" />
       <line x1="210" y1="160" x2="280" y2="130" stroke={rose} strokeWidth="4" />
       <line x1="280" y1="130" x2="250" y2="110" stroke={rose} strokeWidth="4" />
-      <text x="250" y="100" fontSize="16" fill={ink}>kesildi</text>
-      <Box x="360" y="120" w="200" h="110" fill={white} text="platform" />
+      <text x="250" y="100" fontSize="16" fill={ink}>blocked</text>
+      <Box x="360" y="120" w="200" h="110" fill="#FFF3C4" text="platform" />
     </>
   ),
   server: (
     <>
-      <Box x="30" y="130" w="150" h="90" fill={blush} text="tarayıcı" />
+      <Box x="30" y="130" w="150" h="90" fill={blush} text="browser" />
       <Arrow x1="180" y1="175" x2="240" y2="175" />
-      <Box x="240" y="120" w="160" h="110" fill={sage} text="sunucu" />
+      <Box x="240" y="120" w="160" h="110" fill={sage} text="server" />
       <Arrow x1="400" y1="155" x2="450" y2="100" />
       <Arrow x1="400" y1="195" x2="450" y2="250" />
       <Box x="450" y="60" w="150" h="70" fill={white} text="GA4" />
-      <Box x="450" y="220" w="150" h="70" fill={rose} text="reklam" />
+      <Box x="450" y="220" w="150" h="70" fill="#E4D4F5" text="ads" />
     </>
   ),
   sgtm: (
     <>
-      <Box x="30" y="50" w="170" h="80" fill={blush} text="istek" />
+      <Box x="30" y="50" w="170" h="80" fill="#FFF3C4" text="request" />
       <Arrow x1="115" y1="130" x2="115" y2="170" />
       <Box x="30" y="170" w="170" h="80" fill={sage} text="client" />
       <Arrow x1="200" y1="210" x2="260" y2="210" />
       <Box x="260" y="170" w="150" h="80" fill={white} text="tag" />
       <Arrow x1="410" y1="210" x2="470" y2="210" />
       <Box x="470" y="170" w="140" h="80" fill={rose} text="platform" />
-      <text x="260" y="300" fontSize="16" fill={ink}>alan: senin domainin</text>
+      <text x="260" y="300" fontSize="16" fill={ink}>host: your domain</text>
     </>
   ),
   "first-party": (
     <>
-      <Box x="30" y="130" w="150" h="90" fill={blush} text="kişi" />
+      <Box x="30" y="130" w="150" h="90" fill={blush} text="person" />
       <Arrow x1="180" y1="175" x2="240" y2="175" />
-      <Box x="240" y="120" w="160" h="110" fill={sage} text="senin siten" />
+      <Box x="240" y="120" w="160" h="110" fill={sage} text="your site" />
       <Arrow x1="400" y1="175" x2="450" y2="175" />
-      <Box x="450" y="130" w="150" h="90" fill={white} text="senin kayıt" />
+      <Box x="450" y="130" w="150" h="90" fill="#FFF3C4" text="your record" />
     </>
   ),
   capi: (
@@ -208,7 +210,7 @@ const diagrams: Record<string, ReactNode> = {
       <Box x="30" y="60" w="170" h="80" fill={sage} text="sunucu" />
       <Arrow x1="200" y1="100" x2="280" y2="100" />
       <Box x="280" y="50" w="200" h="100" fill={rose} text="Conversions API" size={16} />
-      <Box x="30" y="210" w="170" h="80" fill={blush} text="izinli alan" />
+      <Box x="30" y="210" w="170" h="80" fill={blush} text="permitted" />
       <Arrow x1="200" y1="250" x2="280" y2="250" />
       <Box x="280" y="200" w="230" h="100" fill={white} text="Enhanced" size={16} />
     </>
@@ -221,7 +223,7 @@ const diagrams: Record<string, ReactNode> = {
       <rect x="264" y="96" width="292" height="36" rx="8" fill={sage} />
       <rect x="264" y="144" width="292" height="36" rx="8" fill="#E7F6EF" />
       <rect x="264" y="192" width="292" height="36" rx="8" fill="#E7F6EF" />
-      <text x="280" y="270" fontSize="16" fill={ink}>ham tablo</text>
+      <text x="280" y="270" fontSize="16" fill={ink}>raw table</text>
     </>
   ),
   models: (
@@ -229,22 +231,22 @@ const diagrams: Record<string, ReactNode> = {
       <circle cx="90" cy="120" r="22" fill={blush} stroke={ink} strokeWidth="2.5" />
       <circle cx="180" cy="120" r="22" fill={sage} stroke={ink} strokeWidth="2.5" />
       <circle cx="270" cy="120" r="22" fill={rose} stroke={ink} strokeWidth="2.5" />
-      <text x="90" y="180" textAnchor="middle" fontSize="14" fill={ink}>temas</text>
-      <text x="270" y="180" textAnchor="middle" fontSize="14" fill={ink}>son</text>
-      <Box x="360" y="70" w="230" h="70" fill={white} text="son tıklama" size={16} />
-      <Box x="360" y="180" w="230" h="70" fill={sage} text="yolun tamamı" size={16} />
+      <text x="90" y="180" textAnchor="middle" fontSize="14" fill={ink}>touch</text>
+      <text x="270" y="180" textAnchor="middle" fontSize="14" fill={ink}>last</text>
+      <Box x="360" y="70" w="230" h="70" fill={white} text="last click" size={16} />
+      <Box x="360" y="180" w="230" h="70" fill={sage} text="the whole path" size={16} />
     </>
   ),
   mmm: (
     <>
-      <Box x="40" y="40" w="240" h="80" fill={white} text="toplam sonuç" size={16} />
+      <Box x="40" y="40" w="240" h="80" fill={white} text="total result" size={16} />
       <Arrow x1="160" y1="120" x2="100" y2="170" />
       <Arrow x1="160" y1="120" x2="220" y2="170" />
-      <Box x="30" y="180" w="120" h="70" fill={blush} text="kanal" />
-      <Box x="170" y="180" w="120" h="70" fill={sage} text="kanal" />
-      <Box x="380" y="80" w="210" h="70" fill={rose} text="var" />
-      <Box x="380" y="180" w="210" h="70" fill={white} text="yok" />
-      <text x="400" y="290" fontSize="15" fill={ink}>fark sorusu</text>
+      <Box x="30" y="180" w="120" h="70" fill={blush} text="channel" />
+      <Box x="170" y="180" w="120" h="70" fill={sage} text="channel" />
+      <Box x="380" y="80" w="210" h="70" fill="#E4D4F5" text="with" />
+      <Box x="380" y="180" w="210" h="70" fill={white} text="without" />
+      <text x="400" y="290" fontSize="15" fill={ink}>the difference</text>
     </>
   ),
 };

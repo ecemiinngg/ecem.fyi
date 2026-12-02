@@ -4,7 +4,7 @@ export type FigureNote = {
   text: string;
   top: string;
   left: string;
-  tone?: "blush" | "sage";
+  tone?: "blush" | "sage" | "peach" | "butter";
 };
 
 export default function AnnotatedFigure({

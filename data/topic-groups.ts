@@ -1,22 +1,22 @@
 export const topicGroups = [
   {
     id: "toplama",
-    label: "Toplama",
+    label: "Collect",
     topics: ["GTM", "sGTM", "dataLayer"],
   },
   {
     id: "olcum",
-    label: "Ölçüm",
+    label: "Measure",
     topics: ["GA4", "Attribution", "BigQuery"],
   },
   {
     id: "uyum",
-    label: "Uyum",
+    label: "Consent",
     topics: ["Consent"],
   },
   {
     id: "reklam",
-    label: "Reklam",
+    label: "Ads",
     topics: ["Ads", "UTM", "CAPI"],
   },
 ] as const;

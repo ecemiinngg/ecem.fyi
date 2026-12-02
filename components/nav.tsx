@@ -9,8 +9,8 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
   { href: "/blog", label: "Blog" },
-  { href: "/sozluk", label: "Sözlük" },
-  { href: "/ornekler", label: "Örnekler" },
+  { href: "/glossary", label: "Glossary" },
+  { href: "/examples", label: "Examples" },
   { href: "/sandbox", label: "Sandbox" },
 ];
 

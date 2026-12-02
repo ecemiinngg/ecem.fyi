@@ -37,5 +37,5 @@ export function ReadMark({ slug }: { slug: string }) {
     () => false,
   );
   if (!on) return null;
-  return <span className="read-mark">açıldı</span>;
+  return <span className="read-mark">opened</span>;
 }

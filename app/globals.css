@@ -698,6 +698,8 @@ body {
 }
 .annotated-note-blush { background: #ffd2e7; }
 .annotated-note-sage { background: #d7efe4; }
+.annotated-note-peach { background: #ffd8c2; }
+.annotated-note-butter { background: #fff3c4; }
 .annotated figcaption {
   margin-top: 0.55rem;
   color: #4b5852;

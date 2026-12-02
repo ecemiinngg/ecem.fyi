@@ -7,11 +7,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://ecem.fyi";
 
   return [
-    ...["", "/blog", "/projects", "/sandbox", "/sozluk", "/ornekler", "/writing"].map((path) => ({
+    ...["", "/blog", "/projects", "/sandbox", "/glossary", "/examples", "/writing"].map((path) => ({
       url: `${baseUrl}${path}`,
     })),
     ...glossary.map((entry) => ({
-      url: `${baseUrl}/sozluk/${entry.slug}`,
+      url: `${baseUrl}/glossary/${entry.slug}`,
     })),
     ...blogPosts.map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,

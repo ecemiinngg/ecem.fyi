@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 const ink = "#191C1A";
 const hand = "var(--font-hand), Caveat, cursive";
 const ui = "ui-sans-serif, system-ui, sans-serif";
@@ -52,71 +54,91 @@ function Down({ x, y, dashed = false }: { x: number; y: number; dashed?: boolean
   );
 }
 
+function FlowPanel({
+  title,
+  titleId,
+  describedBy,
+  frame,
+  titleFill,
+  children,
+}: {
+  title: string;
+  titleId: string;
+  describedBy: string;
+  frame: string;
+  titleFill: string;
+  children: ReactNode;
+}) {
+  return (
+    <svg viewBox="0 0 420 450" role="img" aria-labelledby={`${titleId} ${describedBy}`} className="h-auto w-full">
+      <title id={titleId}>{title}</title>
+      <rect width="420" height="450" rx="28" fill="#F8F5F2" />
+      <path d={wobble(10, 10, 400, 430, frame === "today" ? 3 : 8)} fill={frame === "today" ? "#FFF6FA" : "#F3FBF7"} stroke={frame === "today" ? "#E0AEC5" : "#98C3AF"} strokeWidth="2" />
+      <text x="28" y="52" fontFamily={hand} fontSize="30" fill={titleFill}>
+        {title}
+      </text>
+      {children}
+    </svg>
+  );
+}
+
 export function GaIpBeforeAfter() {
   return (
     <figure className="my-8">
-      <svg viewBox="0 0 440 900" role="img" aria-labelledby="ga-ip-flow-title ga-ip-flow-desc" className="mx-auto h-auto w-full max-w-md">
-        <title id="ga-ip-flow-title">Google Analytics IP address today, and the February 1, 2027 email</title>
-        <desc id="ga-ip-flow-desc">
-          The top flow is the current EU, Switzerland, and UK help page: a visitor reaches GA4, which uses the IP address for location and then drops it, and a dashed arrow says the IP does not go to Google Ads. The bottom flow is the email for a linked property in the EEA, UK, and Switzerland: GA4 sends an encrypted IP address to Google Ads for measurement and personalization. The date is from the email.
-        </desc>
-        <rect width="440" height="900" rx="28" fill="#F8F5F2" />
-
-        <path d={wobble(16, 16, 408, 400, 3)} fill="#FFF6FA" stroke="#E0AEC5" strokeWidth="2" />
-        <text x="36" y="58" fontFamily={hand} fontSize="32" fill="#9A4E6C">
-          Today
-        </text>
-        <text x="36" y="84" fontFamily={ui} fontSize="13" fill="#4B5852">
-          EU, Switzerland, UK · help page
-        </text>
-        <path d={wobble(36, 104, 368, 64, 4)} fill="#FFD2E7" stroke="#2F6B52" strokeWidth="2.2" />
-        <text x="220" y="144" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
-          Visitor
-        </text>
-        <Down x={220} y={176} />
-        <path d={wobble(36, 214, 368, 78, 5)} fill="#98C3AF" stroke="#2F6B52" strokeWidth="2.2" />
-        <text x="220" y="248" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
-          GA4
-        </text>
-        <text x="220" y="272" textAnchor="middle" fontFamily={hand} fontSize="18" fill="#2F6B52">
-          location, then the IP is dropped
-        </text>
-        <Down x={150} y={300} dashed />
-        <text x="176" y="326" fontFamily={hand} fontSize="18" fill="#9A4E6C">
-          IP does not go
-        </text>
-        <path d={wobble(36, 340, 368, 58, 6)} fill="#FFFFFF" stroke="#2F6B52" strokeWidth="2.2" />
-        <text x="220" y="376" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
-          Google Ads
-        </text>
-
-        <path d={wobble(16, 432, 408, 448, 8)} fill="#F3FBF7" stroke="#98C3AF" strokeWidth="2" />
-        <text x="36" y="474" fontFamily={hand} fontSize="32" fill="#2F6B52">
-          February 1, 2027
-        </text>
-        <text x="36" y="500" fontFamily={ui} fontSize="13" fill="#4B5852">
-          email · linked property · EEA, UK, Switzerland
-        </text>
-        <path d={wobble(36, 520, 368, 58, 11)} fill="#FFD2E7" stroke="#2F6B52" strokeWidth="2.2" />
-        <text x="220" y="556" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
-          GA4
-        </text>
-        <Down x={220} y={586} />
-        <path d={wobble(36, 628, 368, 58, 12)} fill="#98C3AF" stroke="#2F6B52" strokeWidth="2.2" />
-        <text x="220" y="664" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
-          Encrypted IP
-        </text>
-        <Down x={220} y={694} />
-        <path d={wobble(36, 736, 368, 84, 13)} fill="#E0AEC5" stroke="#2F6B52" strokeWidth="2.2" />
-        <text x="220" y="770" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
-          Google Ads
-        </text>
-        <text x="220" y="796" textAnchor="middle" fontFamily={hand} fontSize="18" fill="#9A4E6C">
-          measurement and personalization
-        </text>
-      </svg>
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+        <FlowPanel title="Today" titleId="ga-ip-today-title" describedBy="ga-ip-flow-desc" frame="today" titleFill="#9A4E6C">
+          <text x="28" y="78" fontFamily={ui} fontSize="13" fill="#4B5852">
+            EU, Switzerland, UK · help page
+          </text>
+          <path d={wobble(28, 100, 364, 58, 4)} fill="#FFD2E7" stroke="#2F6B52" strokeWidth="2.2" />
+          <text x="210" y="136" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
+            Visitor
+          </text>
+          <Down x={210} y={166} />
+          <path d={wobble(28, 210, 364, 76, 5)} fill="#98C3AF" stroke="#2F6B52" strokeWidth="2.2" />
+          <text x="210" y="242" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
+            GA4
+          </text>
+          <text x="210" y="266" textAnchor="middle" fontFamily={hand} fontSize="17" fill="#2F6B52">
+            location, then the IP is dropped
+          </text>
+          <Down x={140} y={294} dashed />
+          <text x="166" y="320" fontFamily={hand} fontSize="17" fill="#9A4E6C">
+            IP does not go
+          </text>
+          <path d={wobble(28, 348, 364, 58, 6)} fill="#FFFFFF" stroke="#2F6B52" strokeWidth="2.2" />
+          <text x="210" y="384" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
+            Google Ads
+          </text>
+        </FlowPanel>
+        <FlowPanel title="February 1, 2027" titleId="ga-ip-later-title" describedBy="ga-ip-flow-desc" frame="later" titleFill="#2F6B52">
+          <text x="28" y="78" fontFamily={ui} fontSize="13" fill="#4B5852">
+            email · linked property · EEA, UK, Switzerland
+          </text>
+          <path d={wobble(28, 100, 364, 58, 11)} fill="#FFD2E7" stroke="#2F6B52" strokeWidth="2.2" />
+          <text x="210" y="136" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
+            GA4
+          </text>
+          <Down x={210} y={166} />
+          <path d={wobble(28, 210, 364, 58, 12)} fill="#98C3AF" stroke="#2F6B52" strokeWidth="2.2" />
+          <text x="210" y="246" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
+            Encrypted IP
+          </text>
+          <Down x={210} y={276} />
+          <path d={wobble(28, 320, 364, 84, 13)} fill="#E0AEC5" stroke="#2F6B52" strokeWidth="2.2" />
+          <text x="210" y="354" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
+            Google Ads
+          </text>
+          <text x="210" y="380" textAnchor="middle" fontFamily={hand} fontSize="17" fill="#9A4E6C">
+            measurement and personalization
+          </text>
+        </FlowPanel>
+      </div>
+      <p id="ga-ip-flow-desc" className="sr-only">
+        Two equal panels. Today, the EU, Switzerland, and UK help page: a visitor reaches GA4, which uses the IP address for location and then drops it, and the IP does not go to Google Ads. February 1, 2027, from the email, for a linked property in the EEA, the UK, and Switzerland: GA4 sends an encrypted IP address to Google Ads for measurement and personalization. The help page has not published that date.
+      </p>
       <figcaption className="mt-3 font-serif text-sm italic text-ink-soft">
-        The top flow is what the EU, Switzerland, and UK help page says today. The bottom arrow is the date in the email, for a linked property. The help page has not published that date.
+        The Today panel is what the EU, Switzerland, and UK help page says now. The February 1, 2027 panel is the date in the email, for a linked property. The help page has not published that date.
       </figcaption>
     </figure>
   );

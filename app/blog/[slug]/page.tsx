@@ -155,7 +155,9 @@ export async function generateMetadata({
       card: post.image ? "summary_large_image" : "summary",
       title: post.title,
       description: post.excerpt,
-      ...(post.image ? { images: [`https://ecem.fyi${post.image}`] } : {}),
+      ...(post.image
+        ? { images: [{ url: `https://ecem.fyi${post.image}`, alt: post.imageAlt ?? post.title }] }
+        : {}),
     },
   };
 }
@@ -172,6 +174,7 @@ export default async function BlogPostPage({
   const headings = post.tableOfContents
     ? [...post.content.matchAll(/^## (.+)$/gm)].map((match) => match[1])
     : [];
+  const pageUrl = `https://ecem.fyi/blog/${post.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -179,14 +182,30 @@ export default async function BlogPostPage({
     description: post.excerpt,
     datePublished: post.date,
     author: { "@type": "Person", name: "Ecem Uğurlu", url: "https://ecem.fyi" },
-    mainEntityOfPage: `https://ecem.fyi/blog/${post.slug}`,
+    mainEntityOfPage: pageUrl,
+    url: pageUrl,
     ...(post.language ? { inLanguage: post.language } : {}),
     ...(post.image ? { image: `https://ecem.fyi${post.image}` } : {}),
   };
+  const faqLd = post.faq?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: post.faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }
+    : null;
+  const tocHeadings = [...headings, ...(post.faq?.length ? ["Common questions"] : [])];
 
   return (
     <article lang={post.language} className="site-detail route-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      {faqLd ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
+      ) : null}
       <Link
         href="/blog"
         className="mb-5 inline-flex min-h-11 items-center gap-1.5 text-sm text-ink underline decoration-highlight underline-offset-4"
@@ -221,11 +240,11 @@ export default async function BlogPostPage({
         />
       ) : null}
       <div className="detail-content">
-        {headings.length > 0 && (
+        {tocHeadings.length > 0 && (
           <nav aria-label="Table of contents" className="pixel-panel mb-10 p-5 sm:p-6">
             <p className="section-label mb-4" lang="en">In this guide</p>
             <ol className="grid gap-3 font-serif text-sm italic sm:grid-cols-2">
-              {headings.map((heading, index) => (
+              {tocHeadings.map((heading, index) => (
                 <li key={heading}>
                   <a href={`#${headingId(heading)}`} className="flex gap-3 leading-relaxed text-ink-soft underline-offset-4 hover:underline">
                     <span aria-hidden="true" className="font-sans text-xs not-italic tracking-wider text-muted">{String(index + 1).padStart(2, "0")}</span>
@@ -242,6 +261,20 @@ export default async function BlogPostPage({
             components={mdxComponents(Boolean(post.tableOfContents))}
             options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
           />
+          {post.faq?.length ? (
+            <section aria-labelledby={headingId("Common questions")}>
+              <h2 id={headingId("Common questions")} className={`guide-slab guide-slab-${(headings.length + 1) % 2 === 0 ? "mint" : "pink"} mb-4 scroll-mt-24`}>
+                <span className="guide-slab-num">{String(headings.length + 1).padStart(2, "0")}</span>
+                <span>Common questions</span>
+              </h2>
+              {post.faq.map((item) => (
+                <div key={item.question} className="mb-6">
+                  <h3 className="mb-3">{item.question}</h3>
+                  <p className="mb-4">{item.answer}</p>
+                </div>
+              ))}
+            </section>
+          ) : null}
         </div>
       </div>
     </article>

@@ -1,103 +1,152 @@
 import type { BlogPost } from "./blog-posts";
 
+const faq = [
+  {
+    question: "When can Google Ads use a Google Analytics IP address in the EEA, UK, and Switzerland?",
+    answer:
+      "The email I received says February 1, 2027. From that date, Google Ads can use IP addresses collected from a linked Google Analytics property for measurement and personalization. Google says those IP addresses are always encrypted and stored with privacy-enhancing technologies.",
+  },
+  {
+    question: "Does the Google Analytics help page confirm February 1, 2027?",
+    answer:
+      "When I opened Updates to Google Analytics Data Controls on December 2, 2026, it described encrypted IP addresses flowing to a linked Google Ads account and said the exact dates for ads personalization and IP address controls would be shared later. February 1, 2027 was not on that page. I am taking the date from the email.",
+  },
+  {
+    question: "Is there a setting that turns off only this IP sharing?",
+    answer:
+      "The help pages I read do not name a switch that turns off only this IP flow. They do describe the Google Ads link, ads personalization settings on the property and on a single link, and Consent Mode signals named ad_user_data and ad_personalization.",
+  },
+  {
+    question: "Will raw IP addresses show up in Google Analytics reports?",
+    answer:
+      "The pages I read do not say raw IP addresses will appear in Google Analytics reports. They describe the encrypted IP being used in Google Ads, under that account's settings.",
+  },
+  {
+    question: "What can someone who just visits a site turn off?",
+    answer:
+      "My Ad Center lets a signed-in Google Account turn personalized ads on or off on Google services. When they are off, Google does not use information and activity saved to the account to show ads. Google does not describe that setting as a switch for this Analytics IP change.",
+  },
+];
+
 export const gaAnalyticsIpAdsPost: BlogPost = {
-  slug: "google-analytics-ip-ads-2027",
-  title: "Google Analytics’teki IP adresi, 1 Şubat 2027’den itibaren Google Ads’e gidebilir",
+  slug: "google-analytics-ip-address-google-ads-eea-2027",
+  title: "Google Analytics IP Address to Ads, Feb 2027",
   excerpt:
-    "Google, AEA, Birleşik Krallık ve İsviçre için Analytics’i reklam sinyallerine eklediğini yazdı. 1 Şubat 2027 e-postada var; herkese açık yardım sayfası aynı tarihi henüz koymuyor.",
+    "February 1, 2027: Google Ads can use a linked Google Analytics IP address in the EEA, UK, and Switzerland. The help page still says the date is TBA.",
   category: "Analytics",
   date: "2026-12-02",
   readTime: "8 min",
-  language: "tr",
+  language: "en",
   tableOfContents: true,
+  faq,
   content: `
-Google’dan bir e-posta geldi. Başlık sıradan duruyordu: AEA, Birleşik Krallık ve İsviçre’de reklam kişiselleştirme ve ölçüm için kullanılan sinyal kaynaklarına Google Analytics de eklenmiş.
+Google sent an email. The subject looked routine. In the EEA, the UK, and Switzerland, Google has added Google Analytics to the signal sources it uses for ads personalization and measurement.
 
-Asıl cümle şuydu. **1 Şubat 2027**’den itibaren Google Ads, bağlı Google Analytics mülkünüzden toplanan IP adreslerini ölçüm ve kişiselleştirme için kullanabilecek. Google, bu adreslerin her zaman şifrelendiğini ve “privacy enhancing technologies” ile saklandığını yazıyor.
+The line that matters is this. **Starting February 1, 2027, Google Ads can use IP addresses collected from your linked Google Analytics property for measurement and personalization.** Google says those IP addresses are always encrypted and stored with privacy-enhancing technologies.
 
-Tarihi e-postadan alıyorum. Aynı gün, 2 Aralık 2026’da açtığım [Analytics veri kontrolleri sayfası](https://support.google.com/analytics/answer/17016975?hl=en) IP adreslerinin şifrelenip bağlı Ads hesabına akacağını anlatıyor. Kişiselleştirme ve IP kontrollerinin kesin tarihini ise “bu yıl içinde sonra paylaşılacak” diye bırakıyor. 1 Şubat 2027 şu an o sayfada yok. Tarih değişirse bu yazıyı da güncellerim.
+I am taking that date from the email. On December 2, 2026, the public page [Updates to Google Analytics Data Controls](https://support.google.com/analytics/answer/17016975?hl=en) says IP addresses collected by the Google tag and SDK will be encrypted and flow to your linked Google Ads account. It also says the exact dates for the ads personalization and IP address changes will be shared later this year. February 1, 2027 is not on that page. If the date moves, I will update this note.
 
-## Bu kelimeler ne demek
+## What these words mean
 
-**IP adresi**, sitenin “bu istek hangi bağlantıdan geldi” diye gördüğü numaradır. Evdeki wifi’de aynı evdekiler çoğu zaman aynı numarayı paylaşır. Mobil veride numara değişebilir. İsim ya da e-posta değildir. Reklam sistemleri yine de onu bir sinyal olarak kullanabiliyor.
+### IP address
 
-**Bağlı mülk**, Google Analytics mülkünüzü bir Google Ads hesabına bağladığınız anlamına geliyor. Google, bu bağlantının verinin Ads’e akmasını kuran adım olduğunu yazıyor. Bağlantı Analytics’te Admin → Product links → Google Ads links ekranında duruyor. [Bağlama adımları](https://support.google.com/analytics/answer/9379420?hl=en)
+An **IP address** is the number a site sees when it asks “which connection did this request come from?” On home wifi, people in the same house often share one number. On mobile data, the number can change. It is not your name or your email. Ad systems can still use it as a signal.
 
-**Reklam kişiselleştirme**, reklamın kişiye göre değişmesi. Daha önce baktığınız bir ürünün reklamını tekrar görmek buna örnek. **Ölçüm** ayrı bir iş: reklamın satışa ya da başka bir sonuca bağlanıp bağlanmadığını saymak. E-posta ikisini birden sayıyor.
+### Linked property
 
-**Privacy enhancing technologies** ifadesi e-postanın kendi cümlesi. Hangi tekniği kastettiğini bu duyuru söylemiyor, ben de liste uydurmuyorum. AB, İsviçre ve Birleşik Krallık dışındaki kullanıcılar için yardım sayfası daha düz konuşuyor: Ads’e akan IP adresleri şifreleniyor ve yeniden kimliklendirilemeyecek şekilde saklanıyor. Ham IP, spam tespiti gibi temel hizmetler dışında kullanılmıyor, diyor. [AB dışı IP kullanımı](https://support.google.com/analytics/answer/16871531?hl=en)
+A **linked property** means you have connected a Google Analytics property to a Google Ads account. Google says that link is what sets up the flow of data into Ads. In Analytics, the link lives under Admin, then Product links, then Google Ads links. [How to link the accounts](https://support.google.com/analytics/answer/9379420?hl=en)
 
-## Şimdi ne oluyor, e-posta ne diyor
+### Ads personalization
 
-Bugün, AB, İsviçre veya Birleşik Krallık trafiği için Analytics şunu yazıyor. Bu kullanıcılardan gelen IP adresini kaydetmiyor ve saklamıyor. Numara yalnızca kaba konum çıkarmak için kullanılıyor, sonra bırakılıyor. Başka bir iş için kullanılmıyor. [AB, İsviçre veya BK odaklı veri](https://support.google.com/analytics/answer/12017362?hl=en)
+**Ads personalization** means the ad changes based on the person. Seeing an ad again for something you already looked at is the simple version. **Measurement** is a different job: counting whether the ad led to a sale or some other result. The email names both.
 
-Küçük bir kelime farkı var. Bu sayfa “EU” diyor. E-posta “EEA” diyor. AEA, AB ülkelerine İzlanda, Lihtenştayn ve Norveç’i de katar. Google bu farkı, bu IP değişikliği için ayrı bir cümleyle kapatmış değil.
+### Privacy-enhancing technologies
 
-AB dışı kullanıcılar için bugünkü cümle başka. Mülk bir Ads hesabına bağlıysa, Analytics üzerinden toplanan IP adresi o hesaba akabiliyor. Kullanım, Ads ayarlarına, yapılandırmaya ve Ads şartlarına bağlı. [AB dışı IP kullanımı](https://support.google.com/analytics/answer/16871531?hl=en)
+**Privacy-enhancing technologies** is Google’s own phrase in the email. The note does not say which technique it means, so I am not going to invent a list. For people outside the EU, Switzerland, and the UK, the help page is plainer. IP addresses that flow into a linked Google Ads account are encrypted and stored so they are not re-identifiable. A raw IP would only be used for basic service work, such as spam detection. [IP use outside the EU, Switzerland, and the UK](https://support.google.com/analytics/answer/16871531?hl=en)
 
-E-posta, 1 Şubat 2027’den itibaren AEA, Birleşik Krallık ve İsviçre’de de aynı kapıyı açıyor: bağlı mülkten toplanan IP, Google Ads’te ölçüm ve kişiselleştirme sinyali olabilecek.
+## What happens now, and what the email adds
 
-[Veri kontrolleri sayfası](https://support.google.com/analytics/answer/17016975?hl=en) aynı yönü tarif ediyor. Google Tag ve SDK’nın otomatik topladığı IP adresleri şifrelenip bağlı Ads hesabına akacak, orada Ads ayarlarına göre kullanılacak. Kesin tarihi sayfa vermiyor.
+Today, for traffic in the EU, Switzerland, or the UK, Analytics says it does not log or store individual IP addresses. The number is used only to derive a coarse location, then it is discarded. It is not used for anything else. [EU, Switzerland, or UK data and privacy](https://support.google.com/analytics/answer/12017362?hl=en)
 
-Analytics raporlarında ham IP görmeye başlayacağınız yazmıyor. Ben de yazmıyorum. Anlatılan yer Google Ads tarafı.
+There is a small wording gap. That page says “EU.” The email says “EEA.” The EEA adds Iceland, Liechtenstein, and Norway to the EU countries. Google has not closed that gap in a separate sentence about this IP change.
+
+Outside the EU, Switzerland, and the UK, today’s sentence is different. If the property is linked to a Google Ads account, an IP address collected through Analytics may flow to that account. Use follows the Google Ads settings, configuration, and terms. [IP use outside the EU, Switzerland, and the UK](https://support.google.com/analytics/answer/16871531?hl=en)
+
+The email opens that same door, from February 1, 2027, for the EEA, the UK, and Switzerland. An IP collected from a linked property can become a measurement and personalization signal in Google Ads.
+
+The [data-controls page](https://support.google.com/analytics/answer/17016975?hl=en) describes the same direction. IP addresses the Google tag and SDK collect automatically will be encrypted, flow to the linked Ads account, and be used there according to Ads settings. The page does not give the date.
+
+It does not say you will start seeing raw IP addresses in Analytics reports. I am not saying that either. The place they describe is Google Ads.
 
 <GaIpBeforeAfter />
 
-## Google bunu neden anlatıyor
+## Why Google says it is doing this
 
-Çerezler azaldığı için yapıyorlar, diye yazmayacağım. Bu IP değişikliğine bağlanmış resmi bir cümle bulamadım.
+I am not going to write that this is because cookies are disappearing. I could not find an official sentence that ties this IP change to cookie loss.
 
-Google’ın kendi gerekçesi, aynı yardım sayfasında duruyor. Analytics ile Ads arasındaki tekrarlayan ayarları sadeleştirmek istiyorlar. Bağlı mülklerde, Ads verisini Analytics’in paylaştığı veri dahil Ads ayarları yönetsin. Analytics ayarları, Analytics içindeki davranış raporlarını yönetsin. Böylece kullanıcının tercihi iki üründe aynı şekilde uygulansın, diyorlar. Veriyi toplayıp toplamama kararının müşteride kaldığını da ekliyorlar. [Veri kontrolleri](https://support.google.com/analytics/answer/17016975?hl=en)
+Google’s own reason is on that same help page. They want to simplify settings that overlap between Analytics and Ads. For linked properties, Google Ads settings will control Ads data, including data Analytics shares. Analytics settings will control data used inside Analytics for behavioral reporting. They say this keeps a person’s choice consistent in both products. They also say you stay in control of whether and how data is collected, and that you can change the settings at any time. [Data controls](https://support.google.com/analytics/answer/17016975?hl=en)
 
-Bu sayfadaki ilk tarihli değişiklik IP değil. **15 Haziran 2026**’dan itibaren Analytics’teki Google sinyalleri ayarı, Ads çerez ve kimliklerinin toplanmasını tek başına yönetmeyecek. O işi Ads tarafındaki Consent Mode üstlenecek. Google sinyalleri ayarı, oturum açmış kullanıcı bilgisiyle davranış raporunu ilişkilendirmeyi yönetmeye devam edecek. Bunu IP haberiyle karıştırmayın. Aynı yazının içindeki kardeş konu.
+The first dated change on that page is not about IP addresses. **From June 15, 2026, the Google signals setting in Analytics stops being the control for collecting Google Ads cookies and IDs.** Consent Mode on the Ads side becomes that control. The Google signals setting will only control tying Analytics data to signed-in user information for behavioral reporting. Keep that separate from this IP news. It is a sibling change in the same article.
 
-Reklam kişiselleştirme için de “2026’nın ilerleyen dönemi” diyorlar. Bugün bu kontrol Analytics’te hesap, mülk, Ads bağlantısı ve event katmanlarında duruyor. Plan şu: mülkü Ads’e bağladığınızda, o verinin Ads’te kişiselleştirme için kullanılıp kullanılmayacağını yalnızca Consent Mode’daki \`ad_personalization\` sinyali yönetsin. Bu kısmın kesin tarihi de sayfada yok.
+For ads personalization, Google says “later in 2026.” Today that control sits at the account, property, Ads link, and event level inside Analytics. The plan is that once the property is linked, the Consent Mode \`ad_personalization\` signal is what decides whether that data is used for personalization in the Ads account. That part has no exact date on the page either.
 
-Bir de zaten yürürlükte olan kural var. AEA, Birleşik Krallık ve İsviçre’deki kişiler için [EU user consent policy](https://www.google.com/about/company/user-consent-policy/), yasal olarak gerektiğinde çerez için ve reklam kişiselleştirme amacıyla kişisel verinin toplanması, paylaşılması ve kullanılması için geçerli onay istiyor. Analytics verisini Ads, Search Ads 360 veya Display & Video 360’ta kullanıyorsanız Google bu yükümlülüğün sizin için de geçerli olduğunu ayrıca yazıyor. [Consent ayarlarını kontrol etme](https://support.google.com/analytics/answer/14275483?hl=en)
+A rule is already in force. For people in the EEA, the UK, and Switzerland, the [EU user consent policy](https://www.google.com/about/company/user-consent-policy/) asks for legally valid consent, where the law requires it, for cookies and for collecting, sharing, and using personal data to personalize ads. Google says the same duty applies when you use Analytics data in Google Ads, Search Ads 360, or Display & Video 360. [How to check consent settings](https://support.google.com/analytics/answer/14275483?hl=en)
 
-## Reklam hesabını yöneten biri için
+## If you run the ad account
 
-Mülkünüz Ads’e bağlıysa, e-postadaki tarihten sonra Google Ads’in elinde Analytics’ten gelen ek bir sinyal olabilir: şifreli IP. Google bunun ölçüm ve kişiselleştirme için kullanılabileceğini söylüyor. Dönüşümlerin ne kadarının düzeleceği gibi bir rakam vermiyor. Ben de vermiyorum.
+If the property is linked to Ads, then after the date in the email Google Ads may have one more signal from Analytics: an encrypted IP address. Google says it can be used for measurement and personalization. They do not give a number for how many conversions that will recover. I will not invent one.
 
-Bağlantı yoksa, Google’ın anlattığı bu akış kurulmuyor. Bağlantıyı koparmak başka şeyleri de keser. Ads raporlarındaki Analytics verisi, kitleler ve Analytics key event’lerinden kurulan dönüşümler bu bağlantıyla geliyor. “Sadece IP’yi kapat” diye ayrı bir düğme, baktığım resmi sayfalarda yok. Bağlantıyı yönetme ve kaldırma adımları [Google Ads yardım sayfasında](https://support.google.com/google-ads/answer/7519537?hl=en) duruyor.
+With no link, the flow Google describes is not set up. Removing the link also cuts other things. Analytics data in Ads reports, audiences, and conversions built from Analytics key events come through that link. I could not find a button, in the public docs, that turns off only the IP. The steps to manage or remove the link are on the [Google Ads linking page](https://support.google.com/google-ads/answer/7519537?hl=en).
 
-Hardal’da server-side ölçüm üstünde çalıştığım için ilk baktığım yer, IP’nin Google’ın tag’ine varmadan kesilip kesilmediği. Bu duyuru, sunucuda kestiğiniz bir alanın Ads’e gitmeyeceğini ayrıca söylemiyor. O yüzden bunu bir kapatma yöntemi diye yazmıyorum.
+I work on server-side measurement at Hardal, so the first place I look is whether the IP is dropped before it reaches Google’s tag. This announcement does not say that a field you drop on your own server will stay out of Ads. I am not writing that down as an off switch.
 
-## Siteye giren biri için
+## If you are just visiting a site
 
-Bir sitede Google Analytics varsa ve o mülk bir Ads hesabına bağlıysa, e-postaya göre 1 Şubat 2027’den itibaren o ziyaretin IP adresi şifreli halde Google Ads’te ölçüm ve kişiselleştirme sinyali olabilir. Analytics raporunda bu numaranın görüneceği anlatılmıyor.
+If a site uses Google Analytics and that property is linked to an Ads account, then according to the email, from February 1, 2027, the IP address from that visit can be an encrypted signal in Google Ads for measurement and personalization. Nothing I read says that number will show up in an Analytics report.
 
-Kendi Google hesabınızda kişiselleştirilmiş reklamları kapatabilirsiniz. My Ad Center, Google servislerinde kişiselleştirilmiş reklamları açıp kapatmanıza izin veriyor. Kapattığınızda Google, hesabınıza kayıtlı bilgi ve etkinliği size reklam göstermek için kullanmıyor. Reklamlar saat, sayfanın konusu gibi genel şeylere göre geliyor. [My Ad Center](https://support.google.com/My-Ad-Center-Help/answer/12155154?hl=en) · [Kişiselleştirilmiş reklamlar kapalıyken ne olur](https://support.google.com/My-Ad-Center-Help/answer/12155656?hl=en)
+You can turn personalized ads off on your own Google Account. My Ad Center lets you turn personalized ads on or off on Google services. When they are off, Google does not use information and activity saved to your account to choose ads. Ads are based on general things, such as the time of day or the topic of the page. [My Ad Center](https://support.google.com/My-Ad-Center-Help/answer/12155154?hl=en) · [What happens when personalized ads are off](https://support.google.com/My-Ad-Center-Help/answer/12155656?hl=en)
 
-Bu ayar, Analytics IP değişikliğine özel bir kapatma olarak anlatılmıyor. Genel bir reklam tercihi.
+Google does not describe that setting as a switch for this Analytics IP change. It is a general ad preference.
 
-Çerez banner’ında reklam kişiselleştirmeyi reddetmek ayrı bir katman. Onu site sahibi Consent Mode ile Google’a iletiyor. Sıradaki bölüm o sinyaller.
+Saying no to ad personalization in a cookie banner is a separate layer. The site owner sends that choice to Google with Consent Mode. The next section is those signals.
 
-## Ne kontrol edebilirsiniz
+## What you can check
 
 <GaIpChecks />
 
-Kesin tarih ve yalnızca IP’ye ait bir anahtar açıklanmadığı için liste, bugün gerçekten var olan kontroller.
+The exact date and an IP-only switch are not published, so this list stays with the controls that exist today.
 
-1. **Bağlantı var mı?** Analytics’te Admin → Product links → Google Ads links. Bağlı hesaplara bakın. Bağlarken “Enable Personalized Advertising” varsayılan olarak açık geliyor. [Bağlama rehberi](https://support.google.com/analytics/answer/9379420?hl=en)
+### The Google Ads link
 
-2. **Kişiselleştirmeyi mülkte bölge bölge kapatmak.** Admin → Data collection and modification → Data collection → Advanced settings to allow for ads personalization. Bir bölgeyi kapatınca o bölgeden gelen event’ler reklam kişiselleştirmesi için işaretlenmiyor. Google buna NPA diyor. Bu anahtar ölçümü kapatmıyor. Analytics raporları duruyor. Geçmiş veriye işlemiyor, bundan sonrası için geçerli. [Kişiselleştirme ayarları](https://support.google.com/analytics/answer/9626162?hl=en)
+In Analytics, open Admin, then Product links, then Google Ads links, and see which accounts are connected. When you create a link, “Enable Personalized Advertising” is on by default. [Linking steps](https://support.google.com/analytics/answer/9379420?hl=en)
 
-3. **Tek bir Ads bağlantısında.** Aynı rehber: Google Ads links içinden hesabı seçin, “Enable Personalized Advertising” anahtarını kapatın, Save deyin.
+### Ads personalization by region
 
-4. **Onay sinyalleri.** AEA trafiği için Analytics, ölçüm onayı olarak \`ad_user_data\`, kişiselleştirme onayı olarak \`ad_personalization\` bekliyor. Admin → Data collection and modification → Consent settings ekranında akış bazında bakılabiliyor. \`ad_personalization\` denied ise kişiselleştirilmiş reklam ve remarketing bu veriyi almıyor. [Consent ayarları](https://support.google.com/analytics/answer/14275483?hl=en) · [Consent mode reference](https://support.google.com/google-ads/answer/13802165?hl=en) · [AEA consent mode güncellemesi](https://support.google.com/google-ads/answer/13695607?hl=en)
+Open Admin, then Data collection and modification, then Data collection, then Advanced settings to allow for ads personalization. Turning a region off marks events from that location as not eligible for ads personalization. Google calls that NPA. The switch does not turn measurement off. Analytics reports keep running. It applies going forward, not to data you already collected. [Personalization settings](https://support.google.com/analytics/answer/9626162?hl=en)
 
-   Google, 2026 içinde kişiselleştirme kontrolünün \`ad_personalization\` sinyaline taşınacağını söylüyor. IP’nin ölçüm için kullanımını bu sinyalin durduracağını yazmıyor. \`ad_user_data\` ölçüm onayı. İkisini de “IP anahtarı” diye anlatmıyorum.
+### One Ads link at a time
 
-5. **Google sinyalleri bölge bazında kapanabiliyor.** Bu ayarı IP paylaşımının anahtarı sanmayın. 15 Haziran 2026’dan itibaren Ads çerez ve kimlik toplamasının ana kontrolü olmaktan çıkıyor. [Bölgesel kontroller](https://support.google.com/analytics/answer/12017362?hl=en)
+The same guide: open Google Ads links, pick the account, turn “Enable Personalized Advertising” off, and click Save.
 
-6. **Sitedeki metin.** EU user consent policy, AEA, Birleşik Krallık ve İsviçre’deki kişiler için geçerli onay ve veriyi kimin aldığının açıkça yazılmasını istiyor. Gizlilik metninizde Analytics verisinin Ads’e gittiği yoksa, buna hukuk ekibinizle bakın. Ben hukuki sonuç çıkarmıyorum. [Politika](https://www.google.com/about/company/user-consent-policy/)
+### Consent signals
 
-## Kısa kapanış
+For EEA traffic, Analytics expects \`ad_user_data\` as the measurement consent signal and \`ad_personalization\` as the personalization consent signal. You can review them per data stream under Admin, then Data collection and modification, then Consent settings. When \`ad_personalization\` is denied, personalized advertising and remarketing do not receive that data. [Consent settings](https://support.google.com/analytics/answer/14275483?hl=en) · [Consent mode reference](https://support.google.com/google-ads/answer/13802165?hl=en) · [EEA consent mode update](https://support.google.com/google-ads/answer/13695607?hl=en)
 
-Elinizde iki kaynak var ve ikisi henüz aynı tarihi söylemiyor. E-posta 1 Şubat 2027 diyor. Herkese açık yardım sayfası yönü anlatıp tarihi sonraya bırakıyor. Bağlı bir Analytics mülkü yönetiyorsanız, bağlantıya, kişiselleştirme anahtarına ve consent sinyallerine bu yıl içinde bir kez bakın. “IP’yi şuradan kapatırsın” diye tek satırlık bir ayar yayınlanırsa, o sayfanın linki bu yazıdakilerden daha net olacak.
+Google says that later in 2026, personalization control moves to the \`ad_personalization\` signal. The page does not say that signal stops the IP from being used for measurement. \`ad_user_data\` is the measurement consent. I am not calling either one an IP switch.
 
-## Kaynaklar
+### Google signals, by region
+
+You can turn Google signals off for a region. Do not treat that setting as the IP switch. From June 15, 2026, it stops being the main control for collecting Ads cookies and IDs. [Regional controls](https://support.google.com/analytics/answer/12017362?hl=en)
+
+### The text on your site
+
+The EU user consent policy asks for valid consent, where the law requires it, and a clear statement of who receives the data, for people in the EEA, the UK, and Switzerland. If your privacy text does not say that Analytics data can go to Ads, look at that with your legal team. I am not drawing a legal conclusion here. [The policy](https://www.google.com/about/company/user-consent-policy/)
+
+## A short wrap-up
+
+You currently have two sources, and they do not name the same date. The email says February 1, 2027. The public help page describes the direction and leaves the date for later. If you look after a linked Analytics property, open the link, the personalization switch, and the consent signals once this year. If Google publishes one line that says where to turn the IP off, that page will be clearer than this one.
+
+## Sources
 
 - [Updates to Google Analytics Data Controls](https://support.google.com/analytics/answer/17016975?hl=en)
 - [EU, Switzerland, or UK-focused data and privacy](https://support.google.com/analytics/answer/12017362?hl=en)

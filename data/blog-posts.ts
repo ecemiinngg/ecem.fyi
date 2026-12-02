@@ -27,6 +27,7 @@ export interface BlogPost {
   imageAlt?: string;
   topics?: string[];
   tableOfContents?: boolean;
+  faq?: { question: string; answer: string }[];
 }
 
 const sourcePosts: BlogPost[] = [

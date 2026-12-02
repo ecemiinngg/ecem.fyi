@@ -56,22 +56,22 @@ export function GaIpBeforeAfter() {
   return (
     <figure className="my-8">
       <svg viewBox="0 0 440 900" role="img" aria-labelledby="ga-ip-flow-title ga-ip-flow-desc" className="mx-auto h-auto w-full max-w-md">
-        <title id="ga-ip-flow-title">Analytics IP adresinin bugünkü ve e-postada anlatılan hali</title>
+        <title id="ga-ip-flow-title">Google Analytics IP address today, and the February 1, 2027 email</title>
         <desc id="ga-ip-flow-desc">
-          Üstte, AB, İsviçre ve Birleşik Krallık için Analytics IP adresini konum çıkardıktan sonra bırakıyor. Google Ads kutusuna giden ok kesik ve IP gitmiyor. Altta, bağlı bir mülkte GA4 şifreli IP üzerinden Google Ads ölçüm ve kişiselleştirme kutusuna bağlanıyor. Tarih e-postadan.
+          The top flow is the current EU, Switzerland, and UK help page: a visitor reaches GA4, which uses the IP address for location and then drops it, and a dashed arrow says the IP does not go to Google Ads. The bottom flow is the email for a linked property in the EEA, UK, and Switzerland: GA4 sends an encrypted IP address to Google Ads for measurement and personalization. The date is from the email.
         </desc>
         <rect width="440" height="900" rx="28" fill="#F8F5F2" />
 
         <path d={wobble(16, 16, 408, 400, 3)} fill="#FFF6FA" stroke="#E0AEC5" strokeWidth="2" />
         <text x="36" y="58" fontFamily={hand} fontSize="32" fill="#9A4E6C">
-          Şimdi
+          Today
         </text>
         <text x="36" y="84" fontFamily={ui} fontSize="13" fill="#4B5852">
-          AB, İsviçre, BK · yardım sayfası
+          EU, Switzerland, UK · help page
         </text>
         <path d={wobble(36, 104, 368, 64, 4)} fill="#FFD2E7" stroke="#2F6B52" strokeWidth="2.2" />
         <text x="220" y="144" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
-          Ziyaretçi
+          Visitor
         </text>
         <Down x={220} y={176} />
         <path d={wobble(36, 214, 368, 78, 5)} fill="#98C3AF" stroke="#2F6B52" strokeWidth="2.2" />
@@ -79,11 +79,11 @@ export function GaIpBeforeAfter() {
           GA4
         </text>
         <text x="220" y="272" textAnchor="middle" fontFamily={hand} fontSize="18" fill="#2F6B52">
-          konumu alır, IP’yi bırakır
+          location, then the IP is dropped
         </text>
         <Down x={150} y={300} dashed />
         <text x="176" y="326" fontFamily={hand} fontSize="18" fill="#9A4E6C">
-          IP gitmiyor
+          IP does not go
         </text>
         <path d={wobble(36, 340, 368, 58, 6)} fill="#FFFFFF" stroke="#2F6B52" strokeWidth="2.2" />
         <text x="220" y="376" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
@@ -92,10 +92,10 @@ export function GaIpBeforeAfter() {
 
         <path d={wobble(16, 432, 408, 448, 8)} fill="#F3FBF7" stroke="#98C3AF" strokeWidth="2" />
         <text x="36" y="474" fontFamily={hand} fontSize="32" fill="#2F6B52">
-          1 Şubat 2027
+          February 1, 2027
         </text>
         <text x="36" y="500" fontFamily={ui} fontSize="13" fill="#4B5852">
-          e-posta · bağlı mülk · AEA, BK, İsviçre
+          email · linked property · EEA, UK, Switzerland
         </text>
         <path d={wobble(36, 520, 368, 58, 11)} fill="#FFD2E7" stroke="#2F6B52" strokeWidth="2.2" />
         <text x="220" y="556" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
@@ -104,7 +104,7 @@ export function GaIpBeforeAfter() {
         <Down x={220} y={586} />
         <path d={wobble(36, 628, 368, 58, 12)} fill="#98C3AF" stroke="#2F6B52" strokeWidth="2.2" />
         <text x="220" y="664" textAnchor="middle" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>
-          Şifreli IP
+          Encrypted IP
         </text>
         <Down x={220} y={694} />
         <path d={wobble(36, 736, 368, 84, 13)} fill="#E0AEC5" stroke="#2F6B52" strokeWidth="2.2" />
@@ -112,11 +112,11 @@ export function GaIpBeforeAfter() {
           Google Ads
         </text>
         <text x="220" y="796" textAnchor="middle" fontFamily={hand} fontSize="18" fill="#9A4E6C">
-          ölçüm ve kişiselleştirme
+          measurement and personalization
         </text>
       </svg>
       <figcaption className="mt-3 font-serif text-sm italic text-ink-soft">
-        Üstteki akış, AB / İsviçre / BK yardım sayfasının bugün yazdığı hali. Alttaki ok, e-postanın bağlı mülkler için söylediği tarih. Yardım sayfası bu tarihi henüz koymuyor.
+        The top flow is what the EU, Switzerland, and UK help page says today. The bottom arrow is the date in the email, for a linked property. The help page has not published that date.
       </figcaption>
     </figure>
   );
@@ -124,14 +124,14 @@ export function GaIpBeforeAfter() {
 
 export function GaIpChecks() {
   const cards = [
-    { n: "1", title: "Ads bağlantısı", note: "Product links → Google Ads links", fill: "#FFD2E7" },
-    { n: "2", title: "Kişiselleştirme", note: "mülkte veya bağlantıda", fill: "#98C3AF" },
-    { n: "3", title: "Consent sinyali", note: "ölçüm ve kişiselleştirme", fill: "#E0AEC5" },
+    { n: "1", title: "Ads link", note: "Product links → Google Ads links", fill: "#FFD2E7" },
+    { n: "2", title: "Personalization", note: "on the property or the link", fill: "#98C3AF" },
+    { n: "3", title: "Consent signal", note: "measurement and personalization", fill: "#E0AEC5" },
   ];
   return (
     <figure className="my-8">
       <svg viewBox="0 0 440 340" role="img" aria-labelledby="ga-ip-checks-title" className="mx-auto h-auto w-full max-w-md">
-        <title id="ga-ip-checks-title">Bakılacak üç yer: Ads bağlantısı, kişiselleştirme anahtarı, consent sinyali</title>
+        <title id="ga-ip-checks-title">Three places to check: the Google Ads link, ads personalization, and consent signals</title>
         <rect width="440" height="340" rx="28" fill="#F8F5F2" />
         {cards.map((card, index) => {
           const y = 20 + index * 78;
@@ -152,11 +152,11 @@ export function GaIpChecks() {
           );
         })}
         <text x="220" y="318" textAnchor="middle" fontFamily={hand} fontSize="18" fill="#9A4E6C">
-          yalnızca IP’yi kapatan anahtar yok
+          no switch that turns off only the IP
         </text>
       </svg>
       <figcaption className="mt-3 font-serif text-sm italic text-ink-soft">
-        Bugün dokunabildiğiniz üç yer. Google, “sadece bu IP akışını kapat” diye ayrı bir ayar adı vermiyor.
+        Three places you can open today. Google has not published a setting name that turns off only this IP flow.
       </figcaption>
     </figure>
   );

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import SqlEditor from "@/components/blog/sql-editor";
 import TaskCheckbox from "@/components/blog/task-checkbox";
 import { GtmArchitecture, GtmBenchmark } from "@/components/blog/gtm-visuals";
+import { GaIpBeforeAfter, GaIpChecks } from "@/components/blog/ga-ip-diagrams";
 import { blogPosts } from "@/data/blog-posts";
 
 /** A ```sql fence arrives as <pre><code class="language-sql">. Route those to
@@ -41,6 +42,8 @@ function mdxComponents(guideSlabs: boolean) {
   return {
   GtmArchitecture,
   GtmBenchmark,
+  GaIpBeforeAfter,
+  GaIpChecks,
   h2: (props: React.ComponentProps<"h2">) => {
     const id = typeof props.children === "string" ? headingId(props.children) : undefined;
     if (!guideSlabs) {
@@ -220,7 +223,7 @@ export default async function BlogPostPage({
       <div className="detail-content">
         {headings.length > 0 && (
           <nav aria-label="Table of contents" className="pixel-panel mb-10 p-5 sm:p-6">
-            <p className="section-label mb-4">In this guide</p>
+            <p className="section-label mb-4" lang="en">In this guide</p>
             <ol className="grid gap-3 font-serif text-sm italic sm:grid-cols-2">
               {headings.map((heading, index) => (
                 <li key={heading}>

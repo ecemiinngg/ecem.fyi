@@ -48,6 +48,10 @@
       "src": "/images/covers/blog-google-ip-address-ad-measurement-europe.png",
       "alt": "Illustration of a browser with an IP chip next to an ads measurement box."
     },
+    "google-analytics-ip-ads-2027": {
+      "src": "/images/covers/blog-google-analytics-ip-ads-2027.png",
+      "alt": "Illustration of a GA4 box sending an IP chip onward to a Google Ads box."
+    },
     "server-side-gtm-first-party-data": {
       "src": "/images/covers/blog-server-side-gtm-first-party-data.png",
       "alt": "Illustration of a browser sending hits to a first-party server, then on to analytics."

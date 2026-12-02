@@ -30,6 +30,7 @@ export const postTopics: Record<string, TopicName[]> = {
   "ga4-campaign-data-import-currency": ["GA4"],
   "google-ads-tcpa-troas-bidding-change": ["Ads"],
   "ga4-source-group-dimension": ["GA4", "Attribution"],
+  "google-analytics-ip-ads-2027": ["GA4", "Ads", "Consent"],
   "google-ip-address-ad-measurement-europe": ["Consent", "Ads"],
   "server-side-gtm-first-party-data": ["sGTM"],
   "ga4-ecommerce-datalayer-schema": ["GA4", "dataLayer"],

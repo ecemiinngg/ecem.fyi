@@ -53,7 +53,7 @@ export default async function GlossaryEntryPage({
         <span style={{ width: `${(step / glossary.length) * 100}%` }} />
       </div>
       <div className={styles.sheet}>
-        <h1>{entry.title}</h1>
+        <h1 className="play-title">{entry.title}</h1>
         <AnnotatedFigure notes={entry.notes} caption={entry.hook}>
           <GlossaryDiagram name={entry.diagram} />
         </AnnotatedFigure>

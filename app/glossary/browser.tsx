@@ -39,7 +39,7 @@ export default function GlossaryBrowser() {
       <div>
         <header className={styles.intro}>
           <p className={styles.kicker}>Measurement path</p>
-          <h1>Glossary</h1>
+          <h1 className="play-title">Glossary</h1>
           <p>Short steps from zero to advanced. One idea, one drawing.</p>
         </header>
         <ul className={styles.grid}>

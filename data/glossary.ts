@@ -101,7 +101,7 @@ export const glossary: GlossaryEntry[] = [
     diagram: "tag",
     notes: [
       { text: "the page", top: "18%", left: "6%", tone: "blush" },
-      { text: "the code", top: "18%", left: "38%", tone: "sage" },
+      { text: "this is the tag!", top: "18%", left: "36%", tone: "sage" },
     ],
     sentences: [
       "A tag is measurement code placed on a page.",

@@ -108,6 +108,7 @@ body {
   border-radius: 0.55rem;
 }
 .site-wordmark {
+  position: relative;
   color: var(--color-ink);
   font-family: var(--font-serif), Georgia, serif;
   font-style: italic;
@@ -115,6 +116,22 @@ body {
   font-weight: 560;
   letter-spacing: -0.03em;
   line-height: 1;
+}
+.site-wordmark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -0.2rem;
+  bottom: -0.28rem;
+  height: 0.42rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 Q 20 1 40 7 T 80 6 T 118 8' fill='none' stroke='%23E0AEC5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.play-title {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath d='M4 10 Q 40 2 80 9 T 160 8 T 236 11' fill='none' stroke='%2398C3AF' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 8.5rem 0.7rem;
 }
 .site-wordmark span {
   font-family: var(--font-sans), system-ui, sans-serif;

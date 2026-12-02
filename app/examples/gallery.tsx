@@ -39,7 +39,7 @@ export default function ExamplesGallery({ items }: { items: Item[] }) {
       <div>
         <header className={styles.intro}>
           <p>Swipe file</p>
-          <h1>Examples</h1>
+          <h1 className="play-title">Examples</h1>
           <p>Diagrams from the glossary, plus a few real post covers. The line under each one is the lesson.</p>
         </header>
         <ul className={styles.grid}>

@@ -36,12 +36,25 @@ function headingId(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
 }
 
-const mdxComponents = {
+function mdxComponents(guideSlabs: boolean) {
+  let section = 0;
+  return {
   GtmArchitecture,
   GtmBenchmark,
-  h2: (props: React.ComponentProps<"h2">) => (
-    <h2 id={typeof props.children === "string" ? headingId(props.children) : undefined} className="mb-4 scroll-mt-24" {...props} />
-  ),
+  h2: (props: React.ComponentProps<"h2">) => {
+    const id = typeof props.children === "string" ? headingId(props.children) : undefined;
+    if (!guideSlabs) {
+      return <h2 id={id} className="mb-4 scroll-mt-24" {...props} />;
+    }
+    section += 1;
+    const tone = section % 2 === 0 ? "mint" : "pink";
+    return (
+      <h2 id={id} className={`guide-slab guide-slab-${tone} mb-4 scroll-mt-24`}>
+        <span className="guide-slab-num">{String(section).padStart(2, "0")}</span>
+        <span>{props.children}</span>
+      </h2>
+    );
+  },
   h3: (props: React.ComponentProps<"h3">) => (
     <h3 className="mb-3" {...props} />
   ),
@@ -105,7 +118,8 @@ const mdxComponents = {
   tr: (props: React.ComponentProps<"tr">) => (
     <tr className="transition-colors hover:bg-blush/30" {...props} />
   ),
-};
+  };
+}
 
 export function generateStaticParams() {
   return blogPosts.map((post) => ({ slug: post.slug }));
@@ -222,7 +236,7 @@ export default async function BlogPostPage({
         <div className="article-content text-base">
           <MDXRemote
             source={post.content}
-            components={mdxComponents}
+            components={mdxComponents(Boolean(post.tableOfContents))}
             options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
           />
         </div>

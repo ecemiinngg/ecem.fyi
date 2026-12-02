@@ -1,4 +1,5 @@
 import { blogCover } from "./covers";
+import { topicsForPost } from "./topic-groups";
 import { metaCustomAttributionPost } from "./meta-custom-attribution-post";
 import { googleCoreUpdatesPost } from "./google-core-updates-post";
 import { ga4DataManagerPost } from "./ga4-data-manager-post";
@@ -23,6 +24,7 @@ export interface BlogPost {
   language?: string;
   image?: string;
   imageAlt?: string;
+  topics?: string[];
   tableOfContents?: boolean;
 }
 
@@ -1144,7 +1146,11 @@ visible gaps, not smoothed estimates.
 
 export const blogPosts: BlogPost[] = sourcePosts.map((post) => {
   const cover = blogCover(post.slug);
-  return cover ? { ...post, image: cover.src, imageAlt: cover.alt } : post;
+  return {
+    ...post,
+    ...(cover ? { image: cover.src, imageAlt: cover.alt } : {}),
+    topics: topicsForPost(post.slug),
+  };
 });
 
 export const blogCategories: BlogCategory[] = [

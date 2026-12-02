@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces, Newsreader, Oswald, Press_Start_2P } from "next/font/google";
+import { Caveat, DM_Sans, Fraunces, Newsreader, Oswald, Press_Start_2P } from "next/font/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 import Nav from "@/components/nav";
 import Footer from "@/components/footer";
@@ -29,6 +29,12 @@ const oswald = Oswald({
   variable: "--font-oswald",
   subsets: ["latin", "latin-ext"],
   weight: ["500", "600"],
+  display: "swap",
+});
+
+const caveat = Caveat({
+  variable: "--font-note",
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
@@ -67,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${newsreader.variable} ${fraunces.variable} ${oswald.variable} ${pressStart.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${newsreader.variable} ${fraunces.variable} ${oswald.variable} ${pressStart.variable} ${caveat.variable} h-full antialiased`}
     >
       <GoogleTagManager gtmId="GTM-T7PSRCZK" />
       <body className="min-h-full flex flex-col bg-paper text-ink-soft">

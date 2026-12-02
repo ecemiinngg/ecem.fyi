@@ -1,0 +1,110 @@
+.layout {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.side {
+  position: sticky;
+  top: calc(var(--site-nav-height) + 0.8rem);
+  padding: 1rem 0.85rem;
+  border: 1px solid #e4e0db;
+  border-radius: 1.1rem;
+  background: #fff;
+}
+
+.side p {
+  margin: 0 0 0.45rem;
+  color: #4b5852;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.side div { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.side button {
+  min-height: 2.15rem;
+  padding: 0.15rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd2e7;
+  color: #191c1a;
+  font-weight: 700;
+  transform: rotate(-1deg);
+}
+
+.side button:nth-child(3n) { background: #c8f0dc; }
+.side button:nth-child(3n + 2) { background: #e4d4f5; }
+.side button:nth-child(4n) { background: #fff3c4; }
+.side button[aria-pressed="true"] { outline: 2px solid #191c1a; outline-offset: 2px; }
+
+.intro p:first-child {
+  margin: 0;
+  color: #4b5852;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.intro h1 {
+  margin: 0.15rem 0 0.4rem;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 560;
+  font-size: clamp(2.8rem, 6vw, 4.6rem);
+  line-height: 0.95;
+}
+
+.intro p:last-child { max-width: 36rem; color: #3e4a45; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid figure {
+  display: grid;
+  gap: 0.65rem;
+  height: 100%;
+  margin: 0;
+  padding: 0.65rem;
+  border: 1px solid #e4e0db;
+  border-radius: 1.2rem;
+  background: #fff;
+}
+
+.grid img,
+.grid svg { width: 100%; height: auto; border-radius: 0.8rem; }
+
+.grid figcaption {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 0.6rem;
+  border-radius: 0.85rem;
+  background: #fff4f8;
+}
+
+.grid figure:hover figcaption { background: #f3fff8; }
+
+.grid figcaption span {
+  color: #4b5852;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.grid figcaption p { margin: 0; color: #3e4a45; line-height: 1.45; }
+
+@media (max-width: 860px) {
+  .layout, .grid { grid-template-columns: 1fr; }
+  .side { position: static; }
+}

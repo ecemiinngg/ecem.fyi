@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import ExternalWritingList from "@/components/external-writing-list";
+import FollowBox from "@/components/follow-box";
+import WritingExplorer from "./explorer";
 import { externalPosts } from "@/data/external-posts";
 
 export const metadata: Metadata = {
@@ -24,7 +25,8 @@ export default function ExternalWritingPage() {
           The essays hosted on ecem.fyi stay on the blog.
         </p>
       </header>
-      <ExternalWritingList />
+      <WritingExplorer posts={externalPosts} />
+      <FollowBox />
     </div>
   );
 }

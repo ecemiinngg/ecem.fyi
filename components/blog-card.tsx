@@ -37,7 +37,7 @@ export default function BlogCard({ post }: { post: BlogPost }) {
             })}
           </time>
           <span>·</span>
-          <span>{post.readTime} read</span>
+          <span className="read-pill">{post.readTime} read</span>
         </div>
       </Card>
     </Link>

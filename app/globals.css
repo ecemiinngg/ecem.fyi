@@ -35,6 +35,7 @@
   --font-condensed: var(--font-oswald), "Arial Narrow", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --font-pixel: var(--font-press-start), ui-monospace, monospace;
+  --font-hand: var(--font-note), "Segoe Script", cursive;
 }
 
 :root {
@@ -123,17 +124,17 @@ body {
   letter-spacing: 0.08em;
 }
 
-.site-nav-links { align-items: center; gap: 0.15rem; }
+.site-nav-links { align-items: center; flex-wrap: wrap; gap: 0.1rem; }
 .site-nav-link {
   display: inline-flex;
   align-items: center;
   gap: 0.32rem;
   min-height: 2.75rem;
-  padding: 0.4rem 0.75rem;
+  padding: 0.4rem 0.55rem;
   color: var(--color-ink);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 650;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-decoration: none;
   text-transform: uppercase;
 }
@@ -652,3 +653,142 @@ body {
 }
 .fitai-embed .input-field::placeholder { color: var(--text-dim); }
 .fitai-embed .input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+.glossary-svg { display: block; width: 100%; height: auto; }
+
+.guide-slab {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 2.2rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.9rem;
+  color: #191c1a;
+  transform: rotate(-1deg);
+}
+.guide-slab-pink { background: #ffd2e7; }
+.guide-slab-mint { background: #d7efe4; }
+.guide-slab-num {
+  display: grid;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 750;
+}
+.guide-slab span:last-child { font-family: var(--font-serif), Georgia, serif; }
+
+.annotated { margin: 0 0 1.2rem; }
+.annotated-stage { position: relative; }
+.annotated-note {
+  position: absolute;
+  z-index: 1;
+  max-width: 9rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.6rem 0.8rem 0.8rem 0.2rem;
+  color: #191c1a;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  transform: rotate(-2deg);
+}
+.annotated-note-blush { background: #ffd2e7; }
+.annotated-note-sage { background: #d7efe4; }
+.annotated figcaption {
+  margin-top: 0.55rem;
+  color: #4b5852;
+  font-size: 0.95rem;
+}
+
+.follow-box {
+  margin-top: 2rem;
+  padding: 1.3rem 1.2rem;
+  border: 1px solid #e6dfd8;
+  border-radius: 1.15rem;
+  background: #fff7fb;
+  color: #191c1a;
+}
+.follow-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.follow-box h2 {
+  margin: 0.25rem 0 0.4rem;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 560;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+.follow-box p { margin: 0; max-width: 36rem; color: #3e4a45; }
+.follow-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.9rem; }
+.follow-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #191c1a;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #e0aec5;
+}
+.follow-primary { background: #98c3af !important; border-color: #98c3af !important; }
+
+.topic-filters { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+.topic-group p {
+  margin: 0 0 0.3rem;
+  color: #4b5852;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.topic-group div, .topic-filters { }
+.topic-group div { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.topic-pill {
+  min-height: 2.2rem;
+  padding: 0.15rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  color: #191c1a;
+  font-weight: 700;
+}
+.topic-pill-all { width: auto; background: #ffd2e7; }
+.topic-pill-uyum { background: #ffd2e7; }
+.topic-pill-toplama { background: #d7efe4; }
+.topic-pill-olcum { background: #98c3af; }
+.topic-pill-reklam { background: #e0aec5; }
+.topic-pill[aria-pressed="true"] { outline: 2px solid #191c1a; outline-offset: 2px; }
+
+.read-pill {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #ffd2e7;
+  color: #191c1a;
+  font-weight: 700;
+}
+.read-mark {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: #d7efe4;
+  color: #191c1a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .annotated-note { position: static; display: inline-block; margin: 0.4rem 0.4rem 0 0; }
+  .guide-slab { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-slab { transform: none; }
+}

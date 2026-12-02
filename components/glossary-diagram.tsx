@@ -1,17 +1,17 @@
 import type { ReactNode } from "react";
 
 const ink = "#191C1A";
-const green = "#2F6B52";
 const hand = "var(--font-hand), Caveat, cursive";
+const ui = "ui-sans-serif, system-ui, sans-serif";
 
 function jitter(seed: number) {
   const n = Math.sin(seed * 12.9898) * 43758.5453;
   return (n - Math.floor(n)) * 2 - 1;
 }
 
-function sketchPath(x: number, y: number, w: number, h: number, seed: number) {
-  const steps = 7;
-  const bump = 3.2;
+function wobble(x: number, y: number, w: number, h: number, seed: number) {
+  const bump = 2.4;
+  const steps = 5;
   const sides: [number, number, number, number][] = [
     [x, y, x + w, y],
     [x + w, y, x + w, y + h],
@@ -22,336 +22,328 @@ function sketchPath(x: number, y: number, w: number, h: number, seed: number) {
   sides.forEach(([x1, y1, x2, y2], side) => {
     for (let i = 0; i <= steps; i += 1) {
       const t = i / steps;
-      const px = x1 + (x2 - x1) * t + jitter(seed + side * 20 + i) * bump;
-      const py = y1 + (y2 - y1) * t + jitter(seed + side * 20 + i + 5) * bump;
+      const px = x1 + (x2 - x1) * t + jitter(seed + side * 9 + i) * bump;
+      const py = y1 + (y2 - y1) * t + jitter(seed + side * 9 + i + 4) * bump;
       d += `${d ? "L" : "M"}${px.toFixed(1)} ${py.toFixed(1)}`;
     }
   });
   return `${d}Z`;
 }
 
-function Box({
-  x, y, w, h, fill, text, seed = 1, size = 22,
-}: {
-  x: number; y: number; w: number; h: number; fill: string; text: string; seed?: number; size?: number;
-}) {
+function Num({ n, y, color }: { n: string; y: number; color: string }) {
   return (
     <g>
-      <path d={sketchPath(x, y, w, h, seed)} fill={fill} stroke={ink} strokeWidth="2.4" strokeLinejoin="round" />
-      {text ? (
-        <text x={x + w / 2} y={y + h / 2 + 7} textAnchor="middle" fontSize={size} fontFamily={hand} fill={ink}>
-          {text}
-        </text>
-      ) : null}
+      <circle cx="42" cy={y} r="15" fill="#fff" stroke={color} strokeWidth="2.4" />
+      <text x="42" y={y + 5} textAnchor="middle" fontFamily={hand} fontSize="16" fill={ink}>{n}</text>
     </g>
   );
 }
 
-function Arrow({ x1, y1, x2, y2, bend = -18 }: { x1: number; y1: number; x2: number; y2: number; bend?: number }) {
-  const mx = (x1 + x2) / 2 + bend;
-  const my = (y1 + y2) / 2 + bend * 0.35;
-  const angle = Math.atan2(y2 - my, x2 - mx);
-  const ah = 11;
-  const tip = { x: x2, y: y2 };
-  const left = { x: x2 - ah * Math.cos(angle - 0.45), y: y2 - ah * Math.sin(angle - 0.45) };
-  const right = { x: x2 - ah * Math.cos(angle + 0.45), y: y2 - ah * Math.sin(angle + 0.45) };
+function Down({ y }: { y: number }) {
+  return <path d={`M42 ${y} q 8 10 0 22`} fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round" />;
+}
+
+function Steps({ items }: { items: [string, string, string][] }) {
   return (
-    <g fill="none" stroke={green} strokeWidth="2.6" strokeLinecap="round">
-      <path d={`M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`} />
-      <path d={`M${left.x.toFixed(1)} ${left.y.toFixed(1)} L${tip.x} ${tip.y} L${right.x.toFixed(1)} ${right.y.toFixed(1)}`} />
+    <g>
+      <path d={wobble(12, 14, 168, 392, 2)} fill="#FFE8F2" stroke="#E0AEC5" strokeWidth="2" />
+      {items.map(([n, label, color], index) => (
+        <g key={n}>
+          <Num n={n} y={78 + index * 110} color={color} />
+          <text x="68" y={84 + index * 110} fontFamily={ui} fontSize="14" fontWeight="700" fill={ink}>{label}</text>
+          {index < items.length - 1 ? <Down y={100 + index * 110} /> : null}
+        </g>
+      ))}
     </g>
   );
 }
 
-function Note({ x, y, children }: { x: number; y: number; children: string }) {
+function Card({ x, y, w, h, children }: { x: number; y: number; w: number; h: number; children?: ReactNode }) {
   return (
-    <text x={x} y={y} fontFamily={hand} fontSize="20" fill={green} transform={`rotate(-6 ${x} ${y})`}>
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx="12" fill="#fff" stroke="#E6DFD8" strokeWidth="1.5" />
       {children}
-    </text>
-  );
-}
-
-function Cookie({ x, y }: { x: number; y: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <circle cx="0" cy="0" r="16" fill="#E0AEC5" stroke={ink} strokeWidth="2" />
-      <circle cx="-5" cy="-3" r="2" fill={ink} />
-      <circle cx="4" cy="2" r="2" fill={ink} />
-      <circle cx="-2" cy="6" r="1.6" fill={ink} />
     </g>
   );
 }
 
-function Shield({ x, y }: { x: number; y: number }) {
-  return (
-    <path d={`M${x} ${y} l14 -6 14 6 v12 c0 10 -10 16 -14 18 c-4 -2 -14 -8 -14 -18z`} fill="#C8F0DC" stroke={ink} strokeWidth="2" />
-  );
+function Scribble({ x, y, w }: { x: number; y: number; w: number }) {
+  return <path d={`M${x} ${y} q ${w * 0.25} -6 ${w * 0.5} 1 t ${w * 0.5} 2`} fill="none" stroke="#E07A9A" strokeWidth="2.5" strokeLinecap="round" />;
 }
 
-function Bulb({ x, y }: { x: number; y: number }) {
+function Ellipse({ cx, cy, rx, ry, color = "#2F6B52" }: { cx: number; cy: number; rx: number; ry: number; color?: string }) {
+  return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={color} strokeWidth="2.2" transform={`rotate(-8 ${cx} ${cy})`} />;
+}
+
+function Leader({ x1, y1, x2, y2, n, color, note }: { x1: number; y1: number; x2: number; y2: number; n: string; color: string; note: string }) {
   return (
-    <g transform={`translate(${x} ${y})`} stroke={ink} strokeWidth="2" fill="#FFF3C4">
-      <circle cx="0" cy="0" r="12" />
-      <path d="M-5 10 h10 l-2 8 h-6z" />
+    <g>
+      <path d={`M${x1} ${y1} Q ${(x1 + x2) / 2} ${y1 - 8} ${x2} ${y2}`} fill="none" stroke={color} strokeWidth="2" />
+      <circle cx={x2 + 16} cy={y2} r="12" fill="#fff" stroke={color} strokeWidth="2" />
+      <text x={x2 + 16} y={y2 + 4} textAnchor="middle" fontFamily={hand} fontSize="13" fill={ink}>{n}</text>
+      <text x={x2 + 34} y={y2 + 4} fontFamily={hand} fontSize="15" fill={ink}>{note}</text>
     </g>
   );
 }
 
-function Star({ x, y, fill = "#FFF3C4" }: { x: number; y: number; fill?: string }) {
-  return <polygon points={`${x},${y - 10} ${x + 3},${y - 3} ${x + 10},${y - 2} ${x + 4},${y + 3} ${x + 6},${y + 10} ${x},${y + 6} ${x - 6},${y + 10} ${x - 4},${y + 3} ${x - 10},${y - 2} ${x - 3},${y - 3}`} fill={fill} stroke={ink} strokeWidth="1.4" />;
-}
-
-function Heart({ x, y }: { x: number; y: number }) {
-  return <path d={`M${x} ${y + 4} c-6 -7 -14 -2 -10 5 c3 5 10 9 10 9 s7 -4 10 -9 c4 -7 -4 -12 -10 -5z`} fill="#FFD2E7" stroke={ink} strokeWidth="1.6" />;
-}
-
-function Magnifier({ x, y }: { x: number; y: number }) {
+function Sticker({ x, y, text }: { x: number; y: number; text: string }) {
   return (
-    <g transform={`translate(${x} ${y})`} fill="none" stroke={ink} strokeWidth="2.4" strokeLinecap="round">
-      <circle cx="0" cy="0" r="12" fill="#E7F6EF" />
-      <path d="M8 8 l10 10" />
+    <g transform={`rotate(-6 ${x} ${y})`}>
+      <path d={wobble(x, y, 150, 46, 9)} fill="#FFD2E7" stroke={ink} strokeWidth="2" />
+      <text x={x + 75} y={y + 30} textAnchor="middle" fontFamily={hand} fontSize="20" fill="#9A4E6C">{text}</text>
     </g>
   );
 }
 
-function Server({ x, y }: { x: number; y: number }) {
+function Scene({ steps, children }: { steps: [string, string, string][]; children: ReactNode }) {
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect x="0" y="0" width="28" height="36" rx="4" fill="#C8F0DC" stroke={ink} strokeWidth="2" />
-      <circle cx="8" cy="10" r="2" fill={ink} />
-      <circle cx="8" cy="20" r="2" fill={ink} />
-      <path d="M14 10 h8 M14 20 h8" stroke={ink} strokeWidth="1.6" />
-    </g>
-  );
-}
-
-function Frame({ children }: { children: ReactNode }) {
-  return (
-    <svg viewBox="0 0 640 360" className="glossary-svg" aria-hidden="true">
-      <path d={sketchPath(8, 8, 624, 344, 3)} fill="#FFF8F3" stroke="#E0AEC5" strokeWidth="3" />
-      <path d="M36 28 q 30 -14 58 4" fill="none" stroke="#FFD2E7" strokeWidth="7" strokeLinecap="round" />
+    <svg viewBox="0 0 760 430" className="glossary-svg" aria-hidden="true">
+      <rect width="760" height="430" rx="18" fill="#FFF8F3" />
+      <Steps items={steps} />
       {children}
     </svg>
   );
 }
 
-const diagrams: Record<string, ReactNode> = {
+const scenes: Record<string, ReactNode> = {
   record: (
-    <>
-      <circle cx="110" cy="180" r="26" fill="#FFD2E7" stroke={ink} strokeWidth="2.2" />
-      <Star x={110} y={180} />
-      <Arrow x1={148} y1={180} x2={230} y2={168} />
-      <Box x={240} y={120} w={250} h={100} fill="#FFFFFF" text="a record" seed={2} />
-      <Note x={250} y={100}>what happened</Note>
-    </>
+    <Scene steps={[["1", "Spot it", "#3D8FBF"], ["2", "Write it", "#C9A227"], ["3", "Keep it", "#2F6B52"]]}>
+      <Card x={210} y={36} w={500} h={120}>
+        <text x="232" y="78" fontFamily={ui} fontSize="22" fontWeight="750" fill={ink}>Event log</text>
+        <text x="232" y="110" fontFamily={ui} fontSize="15" fill="#4B5852">example · page view</text>
+        <Scribble x={228} y={88} w={120} />
+      </Card>
+      <Card x={210} y={172} w={500} h={200}>
+        <text x="232" y="214" fontFamily={ui} fontSize="16" fill={ink}>click</text>
+        <text x="232" y="250" fontFamily={ui} fontSize="16" fill={ink}>page view</text>
+        <text x="232" y="286" fontFamily={ui} fontSize="16" fill={ink}>purchase</text>
+        <Ellipse cx={280} cy={280} rx={70} ry={18} />
+      </Card>
+    </Scene>
   ),
   decide: (
-    <>
-      <Bulb x={70} y={80} />
-      <Box x={36} y={130} w={150} h={86} fill="#FFD2E7" text="question" seed={4} />
-      <Arrow x1={190} y1={172} x2={246} y2={168} />
-      <Box x={252} y={124} w={140} h={90} fill="#C8F0DC" text="record" seed={5} />
-      <Arrow x1={396} y1={170} x2={452} y2={176} bend={12} />
-      <Box x={456} y={130} w={140} h={86} fill="#FFF3C4" text="choice" seed={6} />
-    </>
+    <Scene steps={[["1", "Ask", "#3D8FBF"], ["2", "Record", "#C9A227"], ["3", "Choose", "#2F6B52"]]}>
+      <Card x={210} y={40} w={500} h={340}>
+        <text x="236" y="90" fontFamily={ui} fontSize="22" fontWeight="750" fill={ink}>Later question</text>
+        <Scribble x={232} y={100} w={180} />
+        <text x="236" y="150" fontFamily={ui} fontSize="16" fill="#4B5852">What happened on the visit?</text>
+        <rect x="236" y="180" width="420" height="54" rx="10" fill="#F3FFF8" />
+        <text x="254" y="212" fontFamily={ui} fontSize="16" fill={ink}>saved record · example</text>
+        <rect x="236" y="260" width="200" height="48" rx="12" fill="#98C3AF" />
+        <text x="336" y="290" textAnchor="middle" fontFamily={ui} fontSize="15" fontWeight="700" fill={ink}>Use the record</text>
+      </Card>
+    </Scene>
   ),
   marketing: (
-    <>
-      <Box x={30} y={48} w={140} h={64} fill="#FFD2E7" text="ad" seed={7} />
-      <Box x={30} y={140} w={140} h={64} fill="#C8F0DC" text="site" seed={8} />
-      <Box x={30} y={232} w={140} h={64} fill="#E4D4F5" text="app" seed={9} />
-      <Arrow x1={174} y1={80} x2={300} y2={160} bend={-10} />
-      <Arrow x1={174} y1={172} x2={300} y2={176} />
-      <Arrow x1={174} y1={260} x2={300} y2={190} bend={16} />
-      <Box x={308} y={130} w={250} h={96} fill="#FFFFFF" text="marketing record" seed={10} size={20} />
-      <Heart x={520} y={118} />
-    </>
+    <Scene steps={[["1", "Ad", "#C45C8A"], ["2", "Site", "#2F6B52"], ["3", "App", "#7A5EA7"]]}>
+      <Card x={210} y={28} w={500} h={90}><text x="232" y="80" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>Ad click</text><Ellipse cx={290} cy={74} rx={58} ry={18} color="#C45C8A" /></Card>
+      <Card x={210} y={132} w={500} h={90}><text x="232" y="184" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>Site visit</text></Card>
+      <Card x={210} y={236} w={500} h={150}>
+        <text x="232" y="286" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>App open</text>
+        <text x="232" y="322" fontFamily={ui} fontSize="14" fill="#4B5852">example interaction, not a live account</text>
+      </Card>
+    </Scene>
   ),
   event: (
-    <>
-      <Box x={30} y={60} w={230} h={210} fill="#FFFFFF" text="" seed={11} />
-      <text x="145" y="110" textAnchor="middle" fontSize="26" fontFamily={hand} fill={ink}>event</text>
-      <Box x={54} y={130} w={180} h={42} fill="#FFD2E7" text="parameter" seed={12} size={18} />
-      <Box x={54} y={186} w={180} h={42} fill="#C8F0DC" text="value" seed={13} size={18} />
-      <Box x={290} y={70} w={280} h={78} fill="#E4D4F5" text="user" seed={14} />
-      <Box x={290} y={180} w={280} h={78} fill="#FFF3C4" text="session" seed={15} />
-      <Note x={300} y={56}>one visit</Note>
-    </>
+    <Scene steps={[["1", "Event", "#3D8FBF"], ["2", "Detail", "#C9A227"], ["3", "Visit", "#2F6B52"]]}>
+      <Card x={210} y={24} w={510} h={180}>
+        <text x="232" y="64" fontFamily={ui} fontSize="20" fontWeight="750" fill={ink}>purchase</text>
+        <Scribble x={228} y={74} w={120} />
+        <text x="232" y="112" fontFamily={ui} fontSize="15" fill="#4B5852">parameter · product</text>
+        <text x="232" y="142" fontFamily={ui} fontSize="15" fill="#4B5852">value · example</text>
+        <Ellipse cx={300} cy={136} rx={78} ry={18} />
+      </Card>
+      <Card x={210} y={220} w={245} h={170}><text x="232" y="300" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>user</text></Card>
+      <Card x={470} y={220} w={250} h={170}><text x="492" y="300" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>session</text></Card>
+    </Scene>
   ),
   cookie: (
-    <>
-      <Cookie x={90} y={78} />
-      <Box x={36} y={110} w={230} h={140} fill="#C8F0DC" text="your site" seed={16} />
-      <Box x={360} y={110} w={230} h={140} fill="#FFD8C2" text="other domain" seed={17} />
-      <path d="M300 150 l40 -30 M340 120 l-28 -16" fill="none" stroke="#E0AEC5" strokeWidth="3" strokeLinecap="round" />
-      <Note x={250} y={90}>not the same cookie</Note>
-    </>
+    <Scene steps={[["1", "Your site", "#2F6B52"], ["2", "Other domain", "#C45C8A"], ["3", "Browser limit", "#3D8FBF"]]}>
+      <Card x={210} y={30} w={510} h={250}>
+        <text x="232" y="70" fontFamily={ui} fontSize="18" fontWeight="750" fill={ink}>Browser storage</text>
+        <rect x="232" y="96" width="220" height="70" rx="12" fill="#C8F0DC" />
+        <text x="342" y="138" textAnchor="middle" fontFamily={ui} fontSize="15" fill={ink}>first-party</text>
+        <rect x="470" y="96" width="220" height="70" rx="12" fill="#FFD8C2" />
+        <text x="580" y="138" textAnchor="middle" fontFamily={ui} fontSize="15" fill={ink}>third-party</text>
+        <Ellipse cx={580} cy={132} rx={90} ry={28} color="#C45C8A" />
+      </Card>
+      <Sticker x={430} y={310} text="your cookie" />
+    </Scene>
   ),
   tag: (
-    <>
-      <Box x={24} y={120} w={150} h={100} fill="#FFD2E7" text="page" seed={18} />
-      <Arrow x1={178} y1={170} x2={236} y2={164} />
-      <Box x={242} y={116} w={150} h={108} fill="#C8F0DC" text="tag" seed={19} />
-      <Arrow x1={396} y1={168} x2={452} y2={172} bend={14} />
-      <Box x={456} y={120} w={150} h={100} fill="#FFFFFF" text="platform" seed={20} />
-      <Note x={250} y={96}>this is the tag!</Note>
-      <Star x={560} y={100} fill="#FFD2E7" />
-    </>
+    <Scene steps={[["1", "Page", "#C45C8A"], ["2", "Tag", "#2F6B52"], ["3", "Send", "#3D8FBF"]]}>
+      <Card x={210} y={36} w={510} h={300}>
+        <text x="234" y="78" fontFamily={ui} fontSize="16" fill="#4B5852">page</text>
+        <text x="360" y="130" fontFamily={ui} fontSize="28" fontWeight="750" fill={ink}>tag</text>
+        <Scribble x={330} y={142} w={90} />
+        <text x="234" y="200" fontFamily={ui} fontSize="16" fill={ink}>fires an event</text>
+        <text x="234" y="240" fontFamily={ui} fontSize="16" fill="#4B5852">to a platform</text>
+        <Ellipse cx={390} cy={122} rx={70} ry={28} />
+      </Card>
+      <Sticker x={500} y={300} text="this is the tag!" />
+    </Scene>
   ),
   datalayer: (
-    <>
-      <Box x={24} y={120} w={160} h={110} fill="#FFD2E7" text="page" seed={21} />
-      <Arrow x1={188} y1={174} x2={250} y2={150} />
-      <Box x={258} y={58} w={300} h={64} fill="#FFFFFF" text="purchase" seed={22} />
-      <Box x={278} y={140} w={280} h={64} fill="#C8F0DC" text="add_to_cart" seed={23} />
-      <Box x={298} y={222} w={260} h={64} fill="#E0AEC5" text="view_item" seed={24} />
-      <Note x={270} y={46}>the site writes it</Note>
-    </>
+    <Scene steps={[["1", "Page writes", "#C45C8A"], ["2", "List", "#2F6B52"], ["3", "Tag reads", "#3D8FBF"]]}>
+      <Card x={210} y={28} w={510} h={360}>
+        <text x="232" y="68" fontFamily={ui} fontSize="14" fill="#4B5852">dataLayer.push</text>
+        <text x="248" y="120" fontFamily="ui-monospace, monospace" fontSize="16" fill={ink}>event: "purchase"</text>
+        <text x="248" y="156" fontFamily="ui-monospace, monospace" fontSize="16" fill={ink}>item: "example"</text>
+        <Ellipse cx={360} cy={116} rx={120} ry={20} />
+        <text x="232" y="230" fontFamily={ui} fontSize="15" fill="#4B5852">The tag reads the same name.</text>
+      </Card>
+    </Scene>
   ),
   gtm: (
-    <>
-      <Box x={60} y={36} w={500} h={280} fill="#FFFFFF" text="" seed={25} />
-      <text x="92" y="78" fontSize="22" fontFamily={hand} fill={ink}>container</text>
-      <Box x={96} y={96} w={340} h={52} fill="#FFD2E7" text="tag" seed={26} />
-      <Box x={96} y={162} w={340} h={52} fill="#C8F0DC" text="trigger" seed={27} />
-      <Box x={96} y={228} w={340} h={52} fill="#E4D4F5" text="variable" seed={28} />
-      <Note x={460} y={128}>what</Note>
-      <Note x={460} y={194}>when</Note>
-      <Note x={448} y={262}>which value</Note>
-    </>
+    <Scene steps={[["1", "Tag", "#C45C8A"], ["2", "Trigger", "#2F6B52"], ["3", "Variable", "#7A5EA7"]]}>
+      <Card x={210} y={24} w={360} h={380}>
+        <text x="232" y="64" fontFamily={ui} fontSize="18" fontWeight="750" fill={ink}>Container</text>
+        <Scribble x={228} y={74} w={120} />
+        <rect x="232" y="100" width="310" height="70" rx="10" fill="#FFD2E7" />
+        <text x="250" y="142" fontFamily={ui} fontSize="16" fontWeight="700" fill={ink}>Tag · what to send</text>
+        <rect x="232" y="186" width="310" height="70" rx="10" fill="#C8F0DC" />
+        <text x="250" y="228" fontFamily={ui} fontSize="16" fontWeight="700" fill={ink}>Trigger · when</text>
+        <rect x="232" y="272" width="310" height="70" rx="10" fill="#E4D4F5" />
+        <text x="250" y="314" fontFamily={ui} fontSize="16" fontWeight="700" fill={ink}>Variable · which value</text>
+      </Card>
+      <Leader x1={560} y1={140} x2={600} y2={120} n="1" color="#C45C8A" note="what" />
+      <Leader x1={560} y1={220} x2={600} y2={230} n="2" color="#2F6B52" note="when" />
+    </Scene>
   ),
   ga4: (
-    <>
-      <Magnifier x={70} y={70} />
-      <Box x={24} y={100} w={140} h={50} fill="#FFD2E7" text="event" seed={29} size={18} />
-      <Box x={24} y={164} w={140} h={50} fill="#C8F0DC" text="event" seed={30} size={18} />
-      <Box x={24} y={228} w={150} h={50} fill="#FFF3C4" text="conversion" seed={31} size={16} />
-      <Arrow x1={176} y1={186} x2={240} y2={180} />
-      <Box x={248} y={56} w={340} h={240} fill="#FFFFFF" text="" seed={32} />
-      <text x="280" y="100" fontSize="24" fontFamily={hand} fill={ink}>report</text>
-      <rect x="292" y="190" width="28" height="70" rx="6" fill="#98C3AF" />
-      <rect x="334" y="150" width="28" height="110" rx="6" fill="#E0AEC5" />
-      <rect x="376" y="170" width="28" height="90" rx="6" fill="#FFD2E7" />
-      <rect x="418" y="130" width="28" height="130" rx="6" fill="#C8F0DC" />
-      <Star x={540} y={230} />
-    </>
+    <Scene steps={[["1", "Events", "#3D8FBF"], ["2", "Report", "#2F6B52"], ["3", "Mark one", "#C9A227"]]}>
+      <Card x={210} y={24} w={500} h={280}>
+        <text x="232" y="64" fontFamily={ui} fontSize="20" fontWeight="750" fill={ink}>Report</text>
+        <Scribble x={228} y={74} w={90} />
+        <text x="232" y="120" fontFamily={ui} fontSize="15" fill={ink}>page_view</text>
+        <text x="232" y="158" fontFamily={ui} fontSize="15" fill={ink}>add_to_cart</text>
+        <text x="232" y="196" fontFamily={ui} fontSize="15" fill={ink}>purchase · marked</text>
+        <Ellipse cx={310} cy={190} rx={100} ry={18} color="#C9A227" />
+        <text x="232" y="250" fontFamily={ui} fontSize="13" fill="#4B5852">bars are unlabeled examples</text>
+      </Card>
+      <Sticker x={520} y={320} text="example" />
+    </Scene>
   ),
   utm: (
-    <>
-      <Box x={36} y={46} w={540} h={58} fill="#FFFFFF" text="link + utm_source" seed={33} size={20} />
-      <Box x={36} y={150} w={150} h={70} fill="#FFD2E7" text="source" seed={34} />
-      <Arrow x1={190} y1={184} x2={246} y2={180} />
-      <Box x={250} y={140} w={150} h={86} fill="#C8F0DC" text="touch" seed={35} />
-      <Arrow x1={404} y1={182} x2={456} y2={186} bend={10} />
-      <Box x={460} y={142} w={150} h={86} fill="#FFF3C4" text="conversion" seed={36} size={18} />
-      <Note x={48} y={130}>a label on the link</Note>
-    </>
+    <Scene steps={[["1", "Label", "#C45C8A"], ["2", "Touch", "#2F6B52"], ["3", "Credit", "#3D8FBF"]]}>
+      <Card x={210} y={36} w={510} h={120}>
+        <text x="230" y="90" fontFamily="ui-monospace, monospace" fontSize="15" fill={ink}>?utm_source=example</text>
+        <Ellipse cx={400} cy={84} rx={150} ry={22} />
+      </Card>
+      <Card x={210} y={180} w={510} h={180}>
+        <text x="232" y="230" fontFamily={ui} fontSize="16" fill={ink}>source → touch → conversion</text>
+        <text x="232" y="270" fontFamily={ui} fontSize="14" fill="#4B5852">no label can leave the source unknown</text>
+      </Card>
+    </Scene>
   ),
   consent: (
-    <>
-      <Shield x={48} y={48} />
-      <Box x={36} y={70} w={560} h={240} fill="#FFFFFF" text="" seed={37} />
-      <Box x={64} y={180} w={500} h={96} fill="#FFD2E7" text="" seed={38} />
-      <text x="96" y="214" fontSize="24" fontFamily={hand} fill={ink}>consent</text>
-      <Box x={250} y={196} w={110} h={42} fill="#C8F0DC" text="accept" seed={39} size={18} />
-      <Box x={380} y={196} w={120} h={42} fill="#FFFFFF" text="decline" seed={40} size={18} />
-      <Note x={70} y={120}>ask first</Note>
-    </>
+    <Scene steps={[["1", "Ask", "#C45C8A"], ["2", "Choice", "#2F6B52"], ["3", "Then tag", "#3D8FBF"]]}>
+      <Card x={210} y={28} w={500} h={280}>
+        <text x="232" y="68" fontFamily={ui} fontSize="16" fill="#4B5852">page</text>
+        <rect x="232" y="100" width="450" height="140" rx="14" fill="#FFD2E7" />
+        <text x="254" y="150" fontFamily={ui} fontSize="18" fontWeight="750" fill={ink}>Consent</text>
+        <rect x="400" y="160" width="110" height="40" rx="10" fill="#98C3AF" />
+        <text x="455" y="186" textAnchor="middle" fontFamily={ui} fontSize="14" fill={ink}>accept</text>
+        <rect x="524" y="160" width="110" height="40" rx="10" fill="#fff" stroke="#E6DFD8" />
+        <text x="579" y="186" textAnchor="middle" fontFamily={ui} fontSize="14" fill={ink}>decline</text>
+        <Ellipse cx={455} cy={180} rx={62} ry={28} />
+      </Card>
+      <Sticker x={500} y={330} text="ask first" />
+    </Scene>
   ),
   signal: (
-    <>
-      <Box x={30} y={120} w={170} h={100} fill="#FFD2E7" text="browser" seed={41} />
-      <path d="M210 160 q 30 -40 70 -10" fill="none" stroke="#E0AEC5" strokeWidth="3" strokeLinecap="round" />
-      <path d="M250 120 l 18 16 M268 120 l -18 16" stroke={ink} strokeWidth="2.4" strokeLinecap="round" />
-      <Note x={220} y={100}>blocked</Note>
-      <Box x={360} y={120} w={200} h={100} fill="#FFF3C4" text="platform" seed={42} />
-    </>
+    <Scene steps={[["1", "Browser", "#3D8FBF"], ["2", "Block", "#C45C8A"], ["3", "Gap", "#2F6B52"]]}>
+      <Card x={210} y={40} w={500} h={300}>
+        <text x="232" y="90" fontFamily={ui} fontSize="18" fontWeight="750" fill={ink}>Browser</text>
+        <text x="232" y="140" fontFamily={ui} fontSize="16" fill={ink}>event tries to leave</text>
+        <text x="232" y="190" fontFamily={ui} fontSize="16" fill="#C45C8A">blocked</text>
+        <Scribble x={228} y={200} w={90} />
+        <text x="232" y="250" fontFamily={ui} fontSize="15" fill="#4B5852">missing record ≠ nothing happened</text>
+      </Card>
+    </Scene>
   ),
   server: (
-    <>
-      <Box x={24} y={130} w={150} h={86} fill="#FFD2E7" text="browser" seed={43} />
-      <Arrow x1={178} y1={172} x2={236} y2={168} />
-      <Server x={250} y={110} />
-      <Box x={246} y={120} w={150} h={100} fill="#C8F0DC" text="server" seed={44} />
-      <Arrow x1={400} y1={150} x2={452} y2={100} bend={-8} />
-      <Arrow x1={400} y1={190} x2={452} y2={240} bend={8} />
-      <Box x={456} y={64} w={140} h={64} fill="#FFFFFF" text="GA4" seed={45} />
-      <Box x={456} y={214} w={140} h={64} fill="#E4D4F5" text="ads" seed={46} />
-    </>
+    <Scene steps={[["1", "Browser", "#C45C8A"], ["2", "Server", "#2F6B52"], ["3", "Platform", "#3D8FBF"]]}>
+      <Card x={210} y={80} w={150} h={90}><text x="250" y="132" fontFamily={ui} fontSize="16" fontWeight="700" fill={ink}>browser</text></Card>
+      <Card x={400} y={80} w={150} h={90}><text x="448" y="132" fontFamily={ui} fontSize="16" fontWeight="700" fill={ink}>server</text></Card>
+      <Card x={560} y={40} w={160} h={70}><text x="610" y="82" fontFamily={ui} fontSize="15" fill={ink}>GA4</text></Card>
+      <Card x={560} y={150} w={160} h={70}><text x="610" y="192" fontFamily={ui} fontSize="15" fill={ink}>ads</text></Card>
+      <path d="M360 125 q 20 -8 40 0" fill="none" stroke="#2F6B52" strokeWidth="2.4" />
+      <Ellipse cx={475} cy={125} rx={70} ry={40} />
+    </Scene>
   ),
   sgtm: (
-    <>
-      <Server x={520} y={40} />
-      <Box x={24} y={46} w={160} h={70} fill="#FFF3C4" text="request" seed={47} />
-      <Arrow x1={104} y1={120} x2={104} y2={160} bend={-12} />
-      <Box x={24} y={168} w={160} h={74} fill="#C8F0DC" text="client" seed={48} />
-      <Arrow x1={188} y1={204} x2={250} y2={204} />
-      <Box x={256} y={164} w={140} h={80} fill="#FFFFFF" text="tag" seed={49} />
-      <Arrow x1={400} y1={204} x2={458} y2={204} bend={12} />
-      <Box x={464} y={164} w={140} h={80} fill="#E0AEC5" text="platform" seed={50} />
-      <Note x={250} y={300}>your own domain</Note>
-    </>
+    <Scene steps={[["1", "Request", "#C9A227"], ["2", "Client", "#2F6B52"], ["3", "Tag", "#C45C8A"]]}>
+      <Card x={210} y={24} w={520} h={370}>
+        <text x="232" y="60" fontFamily={ui} fontSize="16" fontWeight="750" fill={ink}>Container</text>
+        <Scribble x={228} y={70} w={110} />
+        <rect x="240" y="90" width="200" height="54" rx="10" fill="#FFF3C4" />
+        <text x="340" y="123" textAnchor="middle" fontFamily={ui} fontSize="15" fill={ink}>request</text>
+        <rect x="240" y="170" width="200" height="54" rx="10" fill="#C8F0DC" />
+        <text x="340" y="203" textAnchor="middle" fontFamily={ui} fontSize="15" fill={ink}>client</text>
+        <rect x="240" y="250" width="200" height="54" rx="10" fill="#FFD2E7" />
+        <text x="340" y="283" textAnchor="middle" fontFamily={ui} fontSize="15" fill={ink}>tag</text>
+        <text x="460" y="200" fontFamily={ui} fontSize="14" fill="#4B5852">your domain</text>
+        <Ellipse cx={500} cy={194} rx={70} ry={18} />
+      </Card>
+    </Scene>
   ),
   "first-party": (
-    <>
-      <Heart x={70} y={70} />
-      <Box x={24} y={130} w={150} h={86} fill="#FFD2E7" text="person" seed={51} />
-      <Arrow x1={178} y1={172} x2={236} y2={170} />
-      <Box x={240} y={120} w={160} h={104} fill="#C8F0DC" text="your site" seed={52} />
-      <Arrow x1={404} y1={172} x2={456} y2={174} />
-      <Box x={460} y={130} w={150} h={86} fill="#FFF3C4" text="your record" seed={53} size={18} />
-    </>
+    <Scene steps={[["1", "Person", "#C45C8A"], ["2", "Your site", "#2F6B52"], ["3", "Your record", "#C9A227"]]}>
+      <Card x={210} y={50} w={500} h={280}>
+        <text x="240" y="120" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>person</text>
+        <text x="400" y="120" fontFamily={ui} fontSize="18" fontWeight="700" fill={ink}>your site</text>
+        <text x="240" y="220" fontFamily={ui} fontSize="16" fill="#4B5852">record kept with permission</text>
+        <Ellipse cx={470} cy={114} rx={70} ry={22} />
+      </Card>
+    </Scene>
   ),
   capi: (
-    <>
-      <Server x={40} y={40} />
-      <Box x={24} y={70} w={160} h={74} fill="#C8F0DC" text="server" seed={54} />
-      <Arrow x1={188} y1={106} x2={260} y2={100} />
-      <Box x={266} y={56} w={210} h={90} fill="#E0AEC5" text="Conversions API" seed={55} size={18} />
-      <Box x={24} y={210} w={160} h={74} fill="#FFD2E7" text="permitted" seed={56} />
-      <Arrow x1={188} y1={246} x2={260} y2={246} bend={10} />
-      <Box x={266} y={200} w={220} h={90} fill="#FFFFFF" text="Enhanced" seed={57} />
-      <Note x={300} y={180}>a match, with permission</Note>
-    </>
+    <Scene steps={[["1", "Server", "#2F6B52"], ["2", "API", "#C45C8A"], ["3", "Match", "#3D8FBF"]]}>
+      <Card x={210} y={30} w={510} h={120}>
+        <text x="232" y="80" fontFamily={ui} fontSize="16" fontWeight="700" fill={ink}>server event</text>
+        <text x="232" y="112" fontFamily={ui} fontSize="15" fill="#4B5852">Conversions API</text>
+      </Card>
+      <Card x={210} y={170} w={510} h={180}>
+        <text x="232" y="220" fontFamily={ui} fontSize="16" fontWeight="700" fill={ink}>permitted detail</text>
+        <text x="232" y="256" fontFamily={ui} fontSize="15" fill="#4B5852">Enhanced conversions · example match</text>
+        <Ellipse cx={400} cy={250} rx={150} ry={20} />
+      </Card>
+    </Scene>
   ),
   bigquery: (
-    <>
-      <Box x={24} y={130} w={130} h={80} fill="#FFD2E7" text="GA4" seed={58} />
-      <Arrow x1={158} y1={170} x2={220} y2={166} />
-      <Box x={228} y={64} w={340} h={220} fill="#FFFFFF" text="" seed={59} />
-      <Box x={252} y={92} w={290} h={36} fill="#98C3AF" text="" seed={60} />
-      <Box x={252} y={140} w={290} h={36} fill="#E7F6EF" text="" seed={61} />
-      <Box x={252} y={188} w={290} h={36} fill="#FFF3C4" text="" seed={62} />
-      <Note x={250} y={320}>the raw table</Note>
-    </>
+    <Scene steps={[["1", "Export", "#3D8FBF"], ["2", "Table", "#2F6B52"], ["3", "Query", "#C9A227"]]}>
+      <Card x={210} y={28} w={510} h={340}>
+        <text x="232" y="68" fontFamily={ui} fontSize="18" fontWeight="750" fill={ink}>Raw table</text>
+        <Scribble x={228} y={78} w={120} />
+        <text x="232" y="120" fontFamily={ui} fontSize="14" fill="#4B5852">event · example row</text>
+        <rect x="232" y="140" width="460" height="36" rx="6" fill="#C8F0DC" />
+        <rect x="232" y="184" width="460" height="36" rx="6" fill="#F3FFF8" />
+        <rect x="232" y="228" width="460" height="36" rx="6" fill="#FFF3C4" />
+        <text x="248" y="300" fontFamily={ui} fontSize="14" fill="#4B5852">detail under the report, not a replacement</text>
+      </Card>
+    </Scene>
   ),
   models: (
-    <>
-      <circle cx="80" cy="110" r="18" fill="#FFD2E7" stroke={ink} strokeWidth="2" />
-      <circle cx="160" cy="110" r="18" fill="#C8F0DC" stroke={ink} strokeWidth="2" />
-      <circle cx="240" cy="110" r="18" fill="#E0AEC5" stroke={ink} strokeWidth="2" />
-      <Star x={240} y={150} fill="#FFF3C4" />
-      <text x="80" y="160" textAnchor="middle" fontFamily={hand} fontSize="16" fill={ink}>touch</text>
-      <text x="240" y="188" textAnchor="middle" fontFamily={hand} fontSize="16" fill={ink}>last</text>
-      <Box x={320} y={60} w={250} h={70} fill="#FFFFFF" text="last click" seed={63} />
-      <Box x={320} y={170} w={250} h={70} fill="#C8F0DC" text="the whole path" seed={64} size={20} />
-      <Note x={40} y={230}>a rule, not a fact</Note>
-    </>
+    <Scene steps={[["1", "Touches", "#C45C8A"], ["2", "Rule", "#2F6B52"], ["3", "Credit", "#C9A227"]]}>
+      <Card x={210} y={36} w={510} h={140}>
+        <text x="240" y="100" fontFamily={ui} fontSize="16" fill={ink}>touch · touch · last</text>
+        <Ellipse cx={470} cy={94} rx={40} ry={18} color="#C9A227" />
+      </Card>
+      <Card x={210} y={196} w={245} h={160}><text x="232" y="270" fontFamily={ui} fontSize="16" fontWeight="700" fill={ink}>last click</text></Card>
+      <Card x={470} y={196} w={250} h={160}><text x="492" y="270" fontFamily={ui} fontSize="16" fontWeight="700" fill={ink}>whole path</text></Card>
+    </Scene>
   ),
   mmm: (
-    <>
-      <Box x={30} y={36} w={230} h={72} fill="#FFFFFF" text="total result" seed={65} size={20} />
-      <Arrow x1={140} y1={112} x2={90} y2={160} bend={-8} />
-      <Arrow x1={160} y1={112} x2={210} y2={160} bend={8} />
-      <Box x={24} y={168} w={120} h={64} fill="#FFD2E7" text="channel" seed={66} size={16} />
-      <Box x={160} y={168} w={120} h={64} fill="#C8F0DC" text="channel" seed={67} size={16} />
-      <Box x={360} y={70} w={210} h={64} fill="#E4D4F5" text="with it" seed={68} />
-      <Box x={360} y={170} w={210} h={64} fill="#FFFFFF" text="without it" seed={69} />
-      <Note x={360} y={270}>what changes?</Note>
-    </>
+    <Scene steps={[["1", "Total", "#3D8FBF"], ["2", "Channels", "#2F6B52"], ["3", "If absent", "#C45C8A"]]}>
+      <Card x={210} y={30} w={510} h={100}><text x="236" y="88" fontFamily={ui} fontSize="18" fontWeight="750" fill={ink}>total result</text></Card>
+      <Card x={210} y={150} w={245} h={120}><text x="236" y="216" fontFamily={ui} fontSize="16" fill={ink}>with the channel</text></Card>
+      <Card x={470} y={150} w={250} h={120}><text x="492" y="216" fontFamily={ui} fontSize="16" fill={ink}>without it</text></Card>
+      <text x="230" y="320" fontFamily={hand} fontSize="18" fill="#2F6B52">the question is the difference</text>
+    </Scene>
   ),
 };
 
 export default function GlossaryDiagram({ name }: { name: string }) {
-  return <Frame>{diagrams[name] ?? diagrams.record}</Frame>;
+  return <>{scenes[name] ?? scenes.record}</>;
 }

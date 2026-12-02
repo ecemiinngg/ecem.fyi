@@ -81,10 +81,6 @@ export const glossary: GlossaryEntry[] = [
     group: "Consent",
     minutes: 2,
     diagram: "cookie",
-    notes: [
-      { text: "your site", top: "14%", left: "8%", tone: "sage" },
-      { text: "other domain", top: "14%", left: "58%", tone: "peach" },
-    ],
     sentences: [
       "A cookie is a small record the browser stores.",
       "A first-party cookie belongs to the site the person is visiting.",
@@ -99,10 +95,6 @@ export const glossary: GlossaryEntry[] = [
     group: "Collect",
     minutes: 1,
     diagram: "tag",
-    notes: [
-      { text: "the page", top: "18%", left: "6%", tone: "blush" },
-      { text: "this is the tag!", top: "18%", left: "36%", tone: "sage" },
-    ],
     sentences: [
       "A tag is measurement code placed on a page.",
       "A pixel is usually an ad platform’s tag.",
@@ -117,7 +109,6 @@ export const glossary: GlossaryEntry[] = [
     group: "Collect",
     minutes: 1,
     diagram: "datalayer",
-    notes: [{ text: "the site says it", top: "16%", left: "6%", tone: "butter" }],
     sentences: [
       "The data layer is a list the page leaves for the measurement layer.",
       "The site writes what happened. The tag reads that list.",
@@ -133,10 +124,6 @@ export const glossary: GlossaryEntry[] = [
     minutes: 2,
     diagram: "gtm",
     relatedPost: { href: "/blog/google-tag-manager-october-2026-update", label: "GTM container update" },
-    notes: [
-      { text: "what", top: "26%", left: "68%", tone: "blush" },
-      { text: "when", top: "46%", left: "68%", tone: "sage" },
-    ],
     sentences: [
       "GTM is the container the tags live in.",
       "A tag says what to send. A trigger says when it runs.",
@@ -181,10 +168,6 @@ export const glossary: GlossaryEntry[] = [
     minutes: 2,
     diagram: "consent",
     relatedPost: { href: "/blog/consent-mode-v2-signal-loss", label: "What a decline changes" },
-    notes: [
-      { text: "choice first", top: "12%", left: "8%", tone: "blush" },
-      { text: "then the tag", top: "12%", left: "52%", tone: "sage" },
-    ],
     sentences: [
       "Consent is whether the person allows measurement.",
       "Consent Mode v2 limits what a tag may send when there is no permission.",
@@ -227,10 +210,6 @@ export const glossary: GlossaryEntry[] = [
     minutes: 2,
     diagram: "sgtm",
     relatedPost: { href: "/blog/optimized-gtm-without-gtag-js-server-side", label: "Server-side GTM" },
-    notes: [
-      { text: "client receives", top: "28%", left: "4%", tone: "sage" },
-      { text: "your domain", top: "70%", left: "34%", tone: "peach" },
-    ],
     sentences: [
       "In sGTM, a client receives the incoming request.",
       "A tag sends that request on to a platform.",

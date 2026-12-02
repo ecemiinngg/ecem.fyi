@@ -117,8 +117,15 @@
 }
 
 .cover {
+  overflow: hidden;
+  height: 11rem;
   padding: 0.55rem 0.55rem 0;
   background: #fff4f8;
+}
+.cover svg {
+  width: 128%;
+  max-width: none;
+  margin-left: -8%;
 }
 
 .cover[data-level="Intermediate"] {

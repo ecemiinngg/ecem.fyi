@@ -1,3 +1,4 @@
+import { blogCover } from "./covers";
 import { metaCustomAttributionPost } from "./meta-custom-attribution-post";
 import { googleCoreUpdatesPost } from "./google-core-updates-post";
 import { ga4DataManagerPost } from "./ga4-data-manager-post";
@@ -21,10 +22,11 @@ export interface BlogPost {
   content: string;
   language?: string;
   image?: string;
+  imageAlt?: string;
   tableOfContents?: boolean;
 }
 
-export const blogPosts: BlogPost[] = [
+const sourcePosts: BlogPost[] = [
   metaCustomAttributionPost,
   googleCoreUpdatesPost,
   ga4DataManagerPost,
@@ -1139,6 +1141,11 @@ visible gaps, not smoothed estimates.
 `,
   },
 ];
+
+export const blogPosts: BlogPost[] = sourcePosts.map((post) => {
+  const cover = blogCover(post.slug);
+  return cover ? { ...post, image: cover.src, imageAlt: cover.alt } : post;
+});
 
 export const blogCategories: BlogCategory[] = [
   "Analytics",

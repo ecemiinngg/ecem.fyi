@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2F6B52"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="630" fill="#F8F5F2"/>
+  <rect width="1200" height="16" fill="#FFD2E7"/>
+  <rect y="614" width="1200" height="16" fill="#98C3AF"/>
+  <text x="72" y="250" font-family="Inter, sans-serif" font-size="68" font-weight="600" fill="#191C1A">Meta</text>
+  <text x="72" y="332" font-family="Inter, sans-serif" font-size="68" font-weight="600" fill="#191C1A">attribution</text>
+  <text x="72" y="540" font-family="Inter, sans-serif" font-size="22" font-weight="600" letter-spacing="4" fill="#4B5852">ECEM.FYI</text>
+  <g transform="translate(640,80)">
+    <rect x="20" y="150" width="110" height="70" rx="18" fill="#FFD2E7" stroke="#191C1A" stroke-width="3"/>
+    <text x="36" y="192" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#191C1A" text-anchor="start">Click</text>
+    <rect x="20" y="250" width="110" height="70" rx="18" fill="#98C3AF" stroke="#191C1A" stroke-width="3"/>
+    <text x="36" y="292" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#191C1A" text-anchor="start">View</text>
+    <line x1="130" y1="185" x2="190" y2="210" stroke="#2F6B52" stroke-width="4" marker-end="url(#arrow)"/>
+    <line x1="130" y1="285" x2="190" y2="250" stroke="#2F6B52" stroke-width="4" marker-end="url(#arrow)"/>
+    <rect x="190" y="180" width="140" height="100" rx="18" fill="#FFFFFF" stroke="#191C1A" stroke-width="3"/>
+    <text x="214" y="228" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#191C1A" text-anchor="start">Model</text>
+    <line x1="330" y1="230" x2="370" y2="230" stroke="#2F6B52" stroke-width="4" marker-end="url(#arrow)"/>
+    <rect x="370" y="175" width="120" height="110" rx="18" fill="#E0AEC5" stroke="#191C1A" stroke-width="3"/>
+    <text x="400" y="238" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#191C1A" text-anchor="start">Meta</text>
+  </g>
+</svg>

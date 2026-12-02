@@ -1,0 +1,142 @@
+{
+  "blog": {
+    "meta-custom-attribution": {
+      "src": "/images/covers/blog-meta-custom-attribution.png",
+      "alt": "Illustration of several touchpoints feeding one attribution model, then a Meta ads box."
+    },
+    "google-core-updates-search-console-ga4": {
+      "src": "/images/covers/blog-google-core-updates-search-console-ga4.png",
+      "alt": "Illustration of a Search Console panel beside a GA4 panel, each with an unlabeled ranking chart."
+    },
+    "ga4-data-manager-setup-duplicate-conversions": {
+      "src": "/images/covers/blog-ga4-data-manager-setup-duplicate-conversions.png",
+      "alt": "Illustration of a GA4 Data Manager hub with two paths arriving at one destination."
+    },
+    "google-ads-api-v26-enhanced-conversions": {
+      "src": "/images/covers/blog-google-ads-api-v26-enhanced-conversions.png",
+      "alt": "Illustration of a hashed customer field sent onward to a Google Ads conversions box."
+    },
+    "optimized-gtm-without-gtag-js-server-side": {
+      "src": "/images/covers/blog-optimized-gtm-without-gtag-js-server-side.png",
+      "alt": "Illustration of an optimized GTM container sending events through a server container to GA4 and Ads."
+    },
+    "google-tag-manager-october-2026-update": {
+      "src": "/images/covers/blog-google-tag-manager-october-2026-update.png",
+      "alt": "Illustration of a Google Tag Manager container holding tag, trigger, and variable blocks."
+    },
+    "microsoft-advertising-utm-auto-tagging": {
+      "src": "/images/covers/blog-microsoft-advertising-utm-auto-tagging.png",
+      "alt": "Illustration of separate UTM templates for different campaign types."
+    },
+    "silent-sdk-death-appsflyer-bigquery": {
+      "src": "/images/covers/blog-silent-sdk-death-appsflyer-bigquery.png",
+      "alt": "Illustration of a mobile SDK sending events into a BigQuery table, with one path drawn as missing."
+    },
+    "ga4-campaign-data-import-currency": {
+      "src": "/images/covers/blog-ga4-campaign-data-import-currency.png",
+      "alt": "Illustration of a GA4 campaign import sheet with the currency field highlighted."
+    },
+    "google-ads-tcpa-troas-bidding-change": {
+      "src": "/images/covers/blog-google-ads-tcpa-troas-bidding-change.png",
+      "alt": "Illustration of two bidding cards labeled tCPA and tROAS."
+    },
+    "ga4-source-group-dimension": {
+      "src": "/images/covers/blog-ga4-source-group-dimension.png",
+      "alt": "Illustration of organic, social, and paid channels collected into one source group."
+    },
+    "google-ip-address-ad-measurement-europe": {
+      "src": "/images/covers/blog-google-ip-address-ad-measurement-europe.png",
+      "alt": "Illustration of a browser with an IP chip next to an ads measurement box."
+    },
+    "server-side-gtm-first-party-data": {
+      "src": "/images/covers/blog-server-side-gtm-first-party-data.png",
+      "alt": "Illustration of a browser sending hits to a first-party server, then on to analytics."
+    },
+    "ga4-ecommerce-datalayer-schema": {
+      "src": "/images/covers/blog-ga4-ecommerce-datalayer-schema.png",
+      "alt": "Illustration of stacked dataLayer events for a product view, an add to cart, and a purchase."
+    },
+    "tag-management-governance-at-scale": {
+      "src": "/images/covers/blog-tag-management-governance-at-scale.png",
+      "alt": "Illustration of several tag containers, with one marked as the governed container."
+    },
+    "bigquery-ga4-export-cost-control": {
+      "src": "/images/covers/blog-bigquery-ga4-export-cost-control.png",
+      "alt": "Illustration of a BigQuery table beside a shorter and a longer query scan bar, with no costs shown."
+    },
+    "consent-mode-v2-signal-loss": {
+      "src": "/images/covers/blog-consent-mode-v2-signal-loss.png",
+      "alt": "Illustration of a page with a consent banner and accept and reject choices."
+    }
+  },
+  "project": {
+    "server-side-tracking-migration": {
+      "src": "/images/covers/project-server-side-tracking-migration.png",
+      "alt": "Illustration of a web container passing through Cloud Run to GA4, Meta, and TikTok."
+    },
+    "ga4-bigquery-attribution-model": {
+      "src": "/images/covers/project-ga4-bigquery-attribution-model.png",
+      "alt": "Illustration of touchpoints leading into an attribution model on a BigQuery table."
+    },
+    "consent-mode-v2-rollout": {
+      "src": "/images/covers/project-consent-mode-v2-rollout.png",
+      "alt": "Illustration of a consent banner connected to a tag that receives the consent choice."
+    },
+    "pipeline-observability-dashboard": {
+      "src": "/images/covers/project-pipeline-observability-dashboard.png",
+      "alt": "Illustration of extract, transform, and load stages with status marks."
+    },
+    "rewrite-the-epic": {
+      "src": "/images/covers/project-rewrite-the-epic.png",
+      "alt": "Illustration of a choice splitting into two branches."
+    },
+    "attribution-tycoon": {
+      "src": "/images/covers/project-attribution-tycoon.png",
+      "alt": "Illustration of four stages labeled traffic, tracking, bidding, and market."
+    },
+    "olympos-social-network": {
+      "src": "/images/covers/project-olympos-social-network.png",
+      "alt": "Illustration of a small network of nodes with one path highlighted."
+    },
+    "battle-city-tank-game": {
+      "src": "/images/covers/project-battle-city-tank-game.png",
+      "alt": "Illustration of a geometric tank on a tiled canvas grid."
+    },
+    "fitai-virtual-try-on": {
+      "src": "/images/covers/project-fitai-virtual-try-on.png",
+      "alt": "Illustration of a garment outline beside a photo frame labeled try-on."
+    }
+  },
+  "caseStudy": {
+    "E-commerce measurement setups": {
+      "src": "/images/covers/case-e-commerce-measurement-setups.png",
+      "alt": "Illustration of a shop connected to GA4, GTM, and a BigQuery table."
+    },
+    "Third-party and app measurement": {
+      "src": "/images/covers/case-third-party-and-app-measurement.png",
+      "alt": "Illustration of a mobile app sending events to Adjust, Firebase, and AppsFlyer."
+    },
+    "SDK integrations across 120+ apps": {
+      "src": "/images/covers/case-sdk-integrations-across-120-apps.png",
+      "alt": "Illustration of a grid of app tiles sharing one SDK connection."
+    }
+  },
+  "external": {
+    "https://medium.com/@eceminngg/optimizing-your-ads-according-to-your-own-model-with-meta-custom-attribution-f2e065f342e7": {
+      "src": "/images/covers/external-2f414ced1d.png",
+      "alt": "Illustration of touchpoints feeding a custom attribution model and a Meta ads box."
+    },
+    "https://medium.com/@eceminngg/google-core-updates-how-to-measure-the-impact-in-search-console-and-ga4-38aae68057cf": {
+      "src": "/images/covers/external-e4d2cfb582.png",
+      "alt": "Illustration of Search Console and GA4 panels used to look at a core update."
+    },
+    "https://medium.com/@eceminngg/google-tag-manager-october-2026-update-what-changed-and-how-to-check-your-gtm-container-eb6d170988d8": {
+      "src": "/images/covers/external-894ac240e6.png",
+      "alt": "Illustration of a Google Tag Manager container with tag, trigger, and variable blocks."
+    },
+    "https://medium.com/@eceminngg/bigqueryde-yeni-ai-fonksiyonlar%C4%B1-96d22cf115a3": {
+      "src": "/images/covers/external-c463cde64b.png",
+      "alt": "Illustration of a BigQuery table with an AI function chip. No query results are shown."
+    }
+  }
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2F6B52"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="630" fill="#F8F5F2"/>
+  <rect width="1200" height="16" fill="#FFD2E7"/>
+  <rect y="614" width="1200" height="16" fill="#98C3AF"/>
+  <text x="72" y="250" font-family="Inter, sans-serif" font-size="68" font-weight="600" fill="#191C1A">Campaign</text>
+  <text x="72" y="332" font-family="Inter, sans-serif" font-size="68" font-weight="600" fill="#191C1A">currency</text>
+  <text x="72" y="540" font-family="Inter, sans-serif" font-size="22" font-weight="600" letter-spacing="4" fill="#4B5852">ECEM.FYI</text>
+  <g transform="translate(640,80)">
+    <rect x="30" y="40" width="440" height="370" rx="18" fill="#FFFFFF" stroke="#191C1A" stroke-width="3"/>
+    <text x="54" y="92" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#191C1A" text-anchor="start">Campaign import</text>
+    <rect x="54" y="120" width="392" height="48" rx="10" fill="#E7F6EF" stroke="#191C1A" stroke-width="3"/>
+    <text x="70" y="152" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#191C1A" text-anchor="start">campaign</text>
+    <rect x="54" y="184" width="392" height="48" rx="10" fill="#FFD2E7" stroke="#191C1A" stroke-width="3"/>
+    <text x="70" y="216" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#191C1A" text-anchor="start">currency</text>
+    <rect x="54" y="248" width="392" height="48" rx="10" fill="#E7F6EF" stroke="#191C1A" stroke-width="3"/>
+    <text x="70" y="280" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#191C1A" text-anchor="start">cost</text>
+  </g>
+</svg>

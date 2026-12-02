@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2F6B52"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="630" fill="#F8F5F2"/>
+  <rect width="1200" height="16" fill="#FFD2E7"/>
+  <rect y="614" width="1200" height="16" fill="#98C3AF"/>
+  <text x="72" y="250" font-family="Inter, sans-serif" font-size="68" font-weight="600" fill="#191C1A">BigQuery</text>
+  <text x="72" y="332" font-family="Inter, sans-serif" font-size="68" font-weight="600" fill="#191C1A">attribution</text>
+  <text x="72" y="540" font-family="Inter, sans-serif" font-size="22" font-weight="600" letter-spacing="4" fill="#4B5852">ECEM.FYI</text>
+  <g transform="translate(640,80)">
+    <circle cx="70" cy="90" r="28" fill="#FFD2E7" stroke="#191C1A" stroke-width="3"/>
+    <circle cx="70" cy="190" r="28" fill="#98C3AF" stroke="#191C1A" stroke-width="3"/>
+    <circle cx="70" cy="290" r="28" fill="#E0AEC5" stroke="#191C1A" stroke-width="3"/>
+    <line x1="98" y1="90" x2="180" y2="180" stroke="#2F6B52" stroke-width="4" marker-end="url(#arrow)"/>
+    <line x1="98" y1="190" x2="180" y2="190" stroke="#2F6B52" stroke-width="4" marker-end="url(#arrow)"/>
+    <line x1="98" y1="290" x2="180" y2="210" stroke="#2F6B52" stroke-width="4" marker-end="url(#arrow)"/>
+    <rect x="180" y="140" width="140" height="120" rx="18" fill="#FFFFFF" stroke="#191C1A" stroke-width="3"/>
+    <text x="204" y="208" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#191C1A" text-anchor="start">Model</text>
+    <line x1="320" y1="200" x2="360" y2="200" stroke="#2F6B52" stroke-width="4" marker-end="url(#arrow)"/>
+    <rect x="360" y="80" width="130" height="280" rx="18" fill="#E7F6EF" stroke="#191C1A" stroke-width="3"/>
+    <text x="380" y="140" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#191C1A" text-anchor="start">Table</text>
+    <rect x="380" y="160" width="90" height="28" rx="6" fill="#FFFFFF" stroke="#191C1A" stroke-width="3"/>
+    <rect x="380" y="200" width="90" height="28" rx="6" fill="#FFFFFF" stroke="#191C1A" stroke-width="3"/>
+    <rect x="380" y="240" width="90" height="28" rx="6" fill="#FFFFFF" stroke="#191C1A" stroke-width="3"/>
+  </g>
+</svg>

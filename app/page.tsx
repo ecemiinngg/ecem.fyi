@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Globe, Mail } from "lucide-react";
 import { siMedium } from "simple-icons";
-import ChartThumb from "@/components/chart-thumb";
 import ExternalWritingList from "@/components/external-writing-list";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import ToolChips from "@/components/tool-chips";
+import { caseStudyCover, externalFallbackCover, projectCover } from "@/data/covers";
 import { caseStudies } from "@/data/case-studies";
 import { certifications } from "@/data/certifications";
 import { earlierRoles, education, experience } from "@/data/experience";
@@ -28,6 +28,7 @@ type WorkCard = {
   tags: string[];
   kind: string;
   image?: string | null;
+  alt: string;
   external?: boolean;
   lang?: string;
 };
@@ -65,33 +66,49 @@ function writingTags(post: ExternalPost) {
 }
 
 const cards: WorkCard[] = [
-  ...caseStudies.map((study) => ({
-    key: study.title,
-    href: study.related?.href ?? "#experience",
-    title: study.title,
-    description: study.summary,
-    tags: tagsFrom(`${study.title} ${study.summary}`, study.org),
-    kind: "Case study",
-  })),
-  ...projects.map((project) => ({
-    key: project.slug,
-    href: `/projects/${project.slug}`,
-    title: project.title,
-    description: project.summary,
-    tags: project.stack.slice(0, 4),
-    kind: "Project",
-  })),
-  ...externalPosts.slice(0, 6).map((post) => ({
-    key: post.canonical_url,
-    href: post.canonical_url,
-    title: post.title,
-    description: post.excerpt,
-    tags: writingTags(post),
-    kind: post.source,
-    image: post.cover_image_url,
-    external: true,
-    lang: post.language === "tr" ? "tr" : undefined,
-  })),
+  ...caseStudies.map((study) => {
+    const cover = caseStudyCover(study.title);
+    return {
+      key: study.title,
+      href: study.related?.href ?? "#experience",
+      title: study.title,
+      description: study.summary,
+      tags: tagsFrom(`${study.title} ${study.summary}`, study.org),
+      kind: "Case study",
+      image: cover.src,
+      alt: cover.alt,
+    };
+  }),
+  ...projects.map((project) => {
+    const cover = projectCover(project.slug);
+    return {
+      key: project.slug,
+      href: `/projects/${project.slug}`,
+      title: project.title,
+      description: project.summary,
+      tags: project.stack.slice(0, 4),
+      kind: "Project",
+      image: cover.src,
+      alt: cover.alt,
+    };
+  }),
+  ...externalPosts.slice(0, 6).map((post) => {
+    const fallback = externalFallbackCover(post.canonical_url);
+    return {
+      key: post.canonical_url,
+      href: post.canonical_url,
+      title: post.title,
+      description: post.excerpt,
+      tags: writingTags(post),
+      kind: post.source,
+      image: post.cover_image_url ?? fallback?.src,
+      alt: post.cover_image_url
+        ? `Cover image for “${post.title}” on ${post.source}`
+        : fallback?.alt ?? post.title,
+      external: true,
+      lang: post.language === "tr" ? "tr" : undefined,
+    };
+  }),
 ];
 
 function ProfileIcon({ label }: { label: (typeof profiles)[number]["label"] }) {
@@ -108,18 +125,16 @@ function ProfileIcon({ label }: { label: (typeof profiles)[number]["label"] }) {
 }
 
 function CardCover({ card }: { card: WorkCard }) {
-  if (card.image) {
-    return (
-      <Image
-        src={card.image}
-        alt=""
-        width={640}
-        height={400}
-        className={styles.thumbImg}
-      />
-    );
-  }
-  return <ChartThumb seed={card.key} />;
+  if (!card.image) return null;
+  return (
+    <Image
+      src={card.image}
+      alt={card.alt}
+      width={1200}
+      height={630}
+      className={styles.thumbImg}
+    />
+  );
 }
 
 function CardBody({ card }: { card: WorkCard }) {

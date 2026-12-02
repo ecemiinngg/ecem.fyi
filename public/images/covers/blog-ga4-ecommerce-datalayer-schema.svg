@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2F6B52"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="630" fill="#F8F5F2"/>
+  <rect width="1200" height="16" fill="#FFD2E7"/>
+  <rect y="614" width="1200" height="16" fill="#98C3AF"/>
+  <text x="72" y="250" font-family="Inter, sans-serif" font-size="68" font-weight="600" fill="#191C1A">Ecommerce</text>
+  <text x="72" y="332" font-family="Inter, sans-serif" font-size="68" font-weight="600" fill="#191C1A">dataLayer</text>
+  <text x="72" y="540" font-family="Inter, sans-serif" font-size="22" font-weight="600" letter-spacing="4" fill="#4B5852">ECEM.FYI</text>
+  <g transform="translate(640,80)">
+    <rect x="40" y="30" width="420" height="100" rx="18" fill="#FFD2E7" stroke="#191C1A" stroke-width="3"/>
+    <text x="64" y="90" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#191C1A" text-anchor="start">view_item</text>
+    <rect x="40" y="150" width="420" height="100" rx="18" fill="#98C3AF" stroke="#191C1A" stroke-width="3"/>
+    <text x="64" y="210" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#191C1A" text-anchor="start">add_to_cart</text>
+    <rect x="40" y="270" width="420" height="100" rx="18" fill="#E0AEC5" stroke="#191C1A" stroke-width="3"/>
+    <text x="64" y="330" font-family="Inter, sans-serif" font-size="26" font-weight="600" fill="#191C1A" text-anchor="start">purchase</text>
+  </g>
+</svg>

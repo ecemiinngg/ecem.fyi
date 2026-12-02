@@ -240,7 +240,7 @@
 
 .thumb {
   display: block;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 1200 / 630;
   overflow: hidden;
   border-radius: 0.75rem;
   background: #e7f6ef;

@@ -33,7 +33,6 @@
   --font-display: var(--font-editorial), Georgia, "Times New Roman", serif;
   --font-serif: var(--font-fraunces-face), Georgia, serif;
   --font-condensed: var(--font-oswald), "Arial Narrow", sans-serif;
-  --font-cover: var(--font-masthead), "Arial Black", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --font-pixel: var(--font-press-start), ui-monospace, monospace;
 }

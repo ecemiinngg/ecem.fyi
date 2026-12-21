@@ -480,6 +480,12 @@ body {
 }
 .article-content img { max-width: 100%; height: auto; }
 .article-content pre { overflow-wrap: normal; }
+.article-content table,
+.article-content th,
+.article-content td {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
 
 .inline-code {
   border: 1px solid var(--color-line);

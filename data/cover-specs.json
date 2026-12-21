@@ -1,5 +1,10 @@
 {
   "blog": {
+    "benchmarking-ai-on-simo-ahavas-gtm-skill-test": {
+      "motif": "gtm",
+      "lines": ["GTM skill", "test"],
+      "alt": "Illustration of a Google Tag Manager container holding tag, trigger, and variable blocks."
+    },
     "meta-custom-attribution": {
       "motif": "meta-attribution",
       "lines": ["Meta", "attribution"],
@@ -92,6 +97,11 @@
     }
   },
   "project": {
+    "gtm-measurement-skill": {
+      "motif": "consent",
+      "lines": ["GTM", "Measurement"],
+      "alt": "Illustration of a page with a consent banner and accept and reject choices."
+    },
     "server-side-tracking-migration": {
       "motif": "cloud-run",
       "lines": ["Cloud Run", "tagging"],

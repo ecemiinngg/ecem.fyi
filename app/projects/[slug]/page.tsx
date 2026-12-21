@@ -62,7 +62,7 @@ export default async function ProjectDetailPage({
           ))}
         </div>
 
-        {(project.liveUrl || project.repoUrl) && (
+        {(project.liveUrl || project.repoUrl || project.writeupUrl) && (
           <div className="mt-5 flex flex-wrap gap-4">
             {project.liveUrl && (
               <Link
@@ -72,6 +72,14 @@ export default async function ProjectDetailPage({
                 className="inline-flex min-h-11 items-center gap-1.5 text-sm text-ink underline underline-offset-4"
               >
                 Live demo <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+            {project.writeupUrl && (
+              <Link
+                href={project.writeupUrl}
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm text-ink underline underline-offset-4"
+              >
+                Read the write-up <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             )}
             {project.repoUrl && (

@@ -100,7 +100,7 @@ function mdxComponents(guideSlabs: boolean) {
   // pushing the article into a horizontal scroll.
   table: (props: React.ComponentProps<"table">) => (
     <div className="mb-6 overflow-x-auto border border-line bg-surface">
-      <table className="w-full border-collapse text-left text-sm" {...props} />
+      <table className="w-full min-w-[36rem] border-collapse text-left text-sm" {...props} />
     </div>
   ),
   thead: (props: React.ComponentProps<"thead">) => (

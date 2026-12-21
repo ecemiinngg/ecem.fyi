@@ -6,6 +6,7 @@ import { ga4DataManagerPost } from "./ga4-data-manager-post";
 import { optimizedGtmPost } from "./optimized-gtm-post";
 import { enhancedConversionsPost } from "./enhanced-conversions-post";
 import { gaAnalyticsIpAdsPost } from "./ga-analytics-ip-ads-post";
+import { gtmSkillTestBenchmarkPost } from "./gtm-skill-test-benchmark-post";
 
 export type BlogCategory =
   | "Analytics"
@@ -31,6 +32,7 @@ export interface BlogPost {
 }
 
 const sourcePosts: BlogPost[] = [
+  gtmSkillTestBenchmarkPost,
   gaAnalyticsIpAdsPost,
   metaCustomAttributionPost,
   googleCoreUpdatesPost,

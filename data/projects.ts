@@ -9,10 +9,30 @@ export interface Project {
   highlights: string[];
   liveUrl?: string;
   repoUrl?: string;
+  writeupUrl?: string;
   featured?: boolean;
 }
 
 export const projects: Project[] = [
+  {
+    slug: "gtm-measurement-skill",
+    title: "GTM & Measurement Skill",
+    summary:
+      "An open-source skill that teaches an AI agent GTM mechanics and consent guardrails. On Simo Ahava's 99-question Skill Test, the score moved from 85/99 with zero context to 99/99.",
+    description:
+      "Built a GTM & Measurement skill from Google's documentation and public GTM articles, then used Simo Ahava's Google Tag Manager Skill Test as a controlled check. The skill covers dataLayer and data-model behaviour, triggers, custom templates, the container lifecycle, the GTM API, and GTM 360, plus consent and measurement guardrails: Consent Mode v2, zero personal data without consent, a stable session_id, and user recognition only after consent. The quiz questions and answers are not in the skill. The write-up of the benchmark is on this site.",
+    stack: ["Google Tag Manager", "Consent Mode v2", "dataLayer", "AI Skills"],
+    year: "2026",
+    role: "Author",
+    highlights: [
+      "Zero-context baseline: 85/99 (85.86%) on Simmer's 99-question GTM Skill Test",
+      "Skill-assisted runs: 98/99, then 99/99 after correcting one unverified rule in the skill",
+      "Published on GitHub under the MIT license, with no quiz questions and no answer key",
+    ],
+    repoUrl: "https://github.com/ecemiinngg/gtm-measurement-skill",
+    writeupUrl: "/blog/benchmarking-ai-on-simo-ahavas-gtm-skill-test",
+    featured: true,
+  },
   {
     slug: "server-side-tracking-migration",
     title: "Server-Side Tracking Migration",

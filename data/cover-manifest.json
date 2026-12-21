@@ -1,5 +1,9 @@
 {
   "blog": {
+    "benchmarking-ai-on-simo-ahavas-gtm-skill-test": {
+      "src": "/images/covers/blog-benchmarking-ai-on-simo-ahavas-gtm-skill-test.png",
+      "alt": "Illustration of a Google Tag Manager container holding tag, trigger, and variable blocks."
+    },
     "meta-custom-attribution": {
       "src": "/images/covers/blog-meta-custom-attribution.png",
       "alt": "Illustration of several touchpoints feeding one attribution model, then a Meta ads box."
@@ -74,6 +78,10 @@
     }
   },
   "project": {
+    "gtm-measurement-skill": {
+      "src": "/images/covers/project-gtm-measurement-skill.png",
+      "alt": "Illustration of a page with a consent banner and accept and reject choices."
+    },
     "server-side-tracking-migration": {
       "src": "/images/covers/project-server-side-tracking-migration.png",
       "alt": "Illustration of a web container passing through Cloud Run to GA4, Meta, and TikTok."

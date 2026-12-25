@@ -187,8 +187,8 @@ const scenes: Record<string, ReactNode> = {
     <Scene steps={[["1", "Page writes", "#C45C8A"], ["2", "List", "#2F6B52"], ["3", "Tag reads", "#3D8FBF"]]}>
       <Card x={210} y={28} w={510} h={360}>
         <text x="232" y="68" fontFamily={ui} fontSize="14" fill="#4B5852">dataLayer.push</text>
-        <text x="248" y="120" fontFamily="ui-monospace, monospace" fontSize="16" fill={ink}>event: "purchase"</text>
-        <text x="248" y="156" fontFamily="ui-monospace, monospace" fontSize="16" fill={ink}>item: "example"</text>
+        <text x="248" y="120" fontFamily="ui-monospace, monospace" fontSize="16" fill={ink}>event: &quot;purchase&quot;</text>
+        <text x="248" y="156" fontFamily="ui-monospace, monospace" fontSize="16" fill={ink}>item: &quot;example&quot;</text>
         <Ellipse cx={360} cy={116} rx={120} ry={20} />
         <text x="232" y="230" fontFamily={ui} fontSize="15" fill="#4B5852">The tag reads the same name.</text>
       </Card>

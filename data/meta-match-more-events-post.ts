@@ -70,6 +70,8 @@ A few availability rules sit next to that toggle.
 
 The useful case is a returning visitor whose later event would normally carry no contact details.
 
+<CeeCookieFlow />
+
 1. A visitor triggers an event that already passes customer information parameters, for example a \`Purchase\` or a \`Lead\` form submission.
 2. Meta hashes each available value with **SHA-256** and stores those hashes in a cookie named \`cee\` in that visitor's browser.
 3. The \`cee\` cookie expires **90 days after its last update**.

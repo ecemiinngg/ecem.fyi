@@ -54,18 +54,21 @@ const motifs = {
     ${label(72, 340, "Variable", 26)}
   `,
   "cee-cookie": () => `
-    ${rect(16, 40, 150, 80, blush)}
-    ${label(36, 88, "Purchase", 20)}
-    ${line(166, 80, 200, 80)}
-    ${rect(200, 28, 150, 104, sage)}
-    ${label(232, 88, "cee", 28)}
-    ${line(350, 80, 384, 80)}
-    ${rect(384, 40, 110, 80, rose)}
-    ${label(396, 88, "View", 22)}
-    ${rect(40, 200, 420, 70, white)}
-    ${label(64, 244, "SHA-256 hashes", 22)}
-    ${rect(40, 290, 420, 70, soft)}
-    ${label(64, 334, "90-day cookie", 22)}
+    ${rect(18, 8, 484, 86, blush, 16)}
+    ${label(40, 40, "1  Visit 1: Purchase/Lead", 20)}
+    ${label(40, 70, "event already has customer params", 16, "#4B5852")}
+    ${line(260, 94, 260, 122)}
+    ${rect(18, 122, 484, 86, sage, 16)}
+    ${label(40, 154, "2  SHA-256 → cee (90d)", 20)}
+    ${label(40, 184, "hashes stored in the browser cookie", 16, "#4B5852")}
+    ${line(260, 208, 260, 236)}
+    ${rect(18, 236, 484, 86, rose, 16)}
+    ${label(40, 268, "3  Visit 2: ViewContent/AddToCart", 20)}
+    ${label(40, 298, "same browser · stored cee appended", 16, "#4B5852")}
+    ${line(260, 322, 260, 350)}
+    ${rect(18, 350, 484, 86, soft, 16)}
+    ${label(40, 382, "4  CAPI Match / EMQ", 20)}
+    ${label(40, 412, "more matching input on later events", 16, "#4B5852")}
   `,
   "meta-attribution": () => `
     ${rect(20, 150, 110, 70, blush)}

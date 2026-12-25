@@ -7,6 +7,7 @@ import { optimizedGtmPost } from "./optimized-gtm-post";
 import { enhancedConversionsPost } from "./enhanced-conversions-post";
 import { gaAnalyticsIpAdsPost } from "./ga-analytics-ip-ads-post";
 import { gtmSkillTestBenchmarkPost } from "./gtm-skill-test-benchmark-post";
+import { metaMatchMoreEventsPost } from "./meta-match-more-events-post";
 
 export type BlogCategory =
   | "Analytics"
@@ -32,6 +33,7 @@ export interface BlogPost {
 }
 
 const sourcePosts: BlogPost[] = [
+  metaMatchMoreEventsPost,
   gtmSkillTestBenchmarkPost,
   gaAnalyticsIpAdsPost,
   metaCustomAttributionPost,

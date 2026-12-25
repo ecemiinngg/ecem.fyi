@@ -1,5 +1,10 @@
 {
   "blog": {
+    "meta-match-more-events-cee-cookie": {
+      "motif": "cee-cookie",
+      "lines": ["Match more", "events"],
+      "alt": "Illustration of a purchase event writing hashed fields into a cee cookie, then a later ViewContent event."
+    },
     "benchmarking-ai-on-simo-ahavas-gtm-skill-test": {
       "motif": "gtm",
       "lines": ["GTM skill", "test"],

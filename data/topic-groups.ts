@@ -31,6 +31,7 @@ export const postTopics: Record<string, TopicName[]> = {
   "google-ads-tcpa-troas-bidding-change": ["Ads"],
   "ga4-source-group-dimension": ["GA4", "Attribution"],
   "benchmarking-ai-on-simo-ahavas-gtm-skill-test": ["GTM", "Consent"],
+  "meta-match-more-events-cee-cookie": ["CAPI", "Ads", "Consent"],
   "google-analytics-ip-address-google-ads-eea-2027": ["GA4", "Ads", "Consent"],
   "google-ip-address-ad-measurement-europe": ["Consent", "Ads"],
   "server-side-gtm-first-party-data": ["sGTM"],

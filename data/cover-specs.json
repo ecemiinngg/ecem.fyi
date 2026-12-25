@@ -3,7 +3,7 @@
     "meta-match-more-events-cee-cookie": {
       "motif": "cee-cookie",
       "lines": ["Match more", "events"],
-      "alt": "Illustration of a purchase event writing hashed fields into a cee cookie, then a later ViewContent event."
+      "alt": "Four-step flow: Visit 1 Purchase or Lead, SHA-256 hash into a 90-day cee cookie, Visit 2 ViewContent or AddToCart, then Meta CAPI matching."
     },
     "benchmarking-ai-on-simo-ahavas-gtm-skill-test": {
       "motif": "gtm",

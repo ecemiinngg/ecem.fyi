@@ -53,6 +53,22 @@ const motifs = {
     ${rect(48, 292, 404, 78, rose)}
     ${label(72, 340, "Variable", 26)}
   `,
+  "ip-format": () => `
+    ${rect(16, 8, 468, 196, blush, 16)}
+    ${label(36, 40, "WRONG", 18)}
+    ${rect(36, 56, 428, 58, white, 12)}
+    ${label(52, 92, "hashed IP", 20)}
+    ${rect(36, 126, 428, 58, white, 12)}
+    ${label(52, 162, "192.0.2.1:8080", 20)}
+    ${rect(16, 220, 468, 214, soft, 16)}
+    ${label(36, 252, "RIGHT", 18)}
+    ${rect(36, 268, 200, 52, white, 12)}
+    ${label(56, 302, "192.0.2.1", 20)}
+    ${rect(248, 268, 216, 52, white, 12)}
+    ${label(264, 302, "2001:db8::1", 18)}
+    ${rect(36, 336, 428, 76, sage, 12)}
+    ${label(56, 382, "Unhashed · 1 per row", 20)}
+  `,
   "cee-cookie": () => `
     ${rect(18, 8, 484, 86, blush, 16)}
     ${label(40, 40, "1  Visit 1: Purchase/Lead", 20)}

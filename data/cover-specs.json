@@ -1,5 +1,10 @@
 {
   "blog": {
+    "google-ads-fix-ip-address-format": {
+      "motif": "ip-format",
+      "lines": ["Fix IP", "format"],
+      "alt": "Illustration contrasting hashed or ported IP values with a clean unhashed IPv4 and IPv6 address, one per row."
+    },
     "meta-match-more-events-cee-cookie": {
       "motif": "cee-cookie",
       "lines": ["Match more", "events"],

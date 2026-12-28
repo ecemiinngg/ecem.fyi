@@ -8,6 +8,7 @@ import { enhancedConversionsPost } from "./enhanced-conversions-post";
 import { gaAnalyticsIpAdsPost } from "./ga-analytics-ip-ads-post";
 import { gtmSkillTestBenchmarkPost } from "./gtm-skill-test-benchmark-post";
 import { metaMatchMoreEventsPost } from "./meta-match-more-events-post";
+import { googleAdsFixIpAddressFormatPost } from "./google-ads-fix-ip-address-format-post";
 
 export type BlogCategory =
   | "Analytics"
@@ -33,6 +34,7 @@ export interface BlogPost {
 }
 
 const sourcePosts: BlogPost[] = [
+  googleAdsFixIpAddressFormatPost,
   metaMatchMoreEventsPost,
   gtmSkillTestBenchmarkPost,
   gaAnalyticsIpAdsPost,

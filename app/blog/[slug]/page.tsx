@@ -11,6 +11,7 @@ import TaskCheckbox from "@/components/blog/task-checkbox";
 import { GtmArchitecture, GtmBenchmark } from "@/components/blog/gtm-visuals";
 import { GaIpBeforeAfter, GaIpChecks } from "@/components/blog/ga-ip-diagrams";
 import { CeeCookieFlow } from "@/components/blog/cee-cookie-flow";
+import { IpAddressFormatCompare } from "@/components/blog/ip-address-format-compare";
 import { blogPosts } from "@/data/blog-posts";
 
 /** A ```sql fence arrives as <pre><code class="language-sql">. Route those to
@@ -46,6 +47,7 @@ function mdxComponents(guideSlabs: boolean) {
   GaIpBeforeAfter,
   GaIpChecks,
   CeeCookieFlow,
+  IpAddressFormatCompare,
   h2: (props: React.ComponentProps<"h2">) => {
     const id = typeof props.children === "string" ? headingId(props.children) : undefined;
     if (!guideSlabs) {

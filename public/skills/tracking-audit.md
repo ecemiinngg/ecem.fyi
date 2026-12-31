@@ -54,7 +54,7 @@ Use the same check IDs as the outside scanner where the check overlaps, and add 
 3. Read GA4: data stream, Google tag settings, key events, unwanted referrals, and data retention.
 4. Read Google Ads: auto-tagging, conversion actions, enhanced conversions, and the linked GA4 property.
 5. Read Meta: pixel, event setup, and whether Conversions API events share an event ID with the pixel.
-6. Read consent: CMP, Consent Mode defaults, and whether tags wait for the choice.
+6. Read consent in two phases. First, with the banner untouched, record Consent Mode defaults, `gcs` / `gcd`, cookies, and any tag that fires before a choice. Then accept consent and record the update: `gcs` moving to `G111`, Conversion Linker, GA4, and the Meta pixel. A tag that fires before consent is a privacy fail. A tag that fires after Accept is a pass. A tag that never fires after Accept is missing or blocked. If the banner cannot be accepted, mark the post-consent checks `not-detectable` rather than failing them.
 7. Compare, for one recent period, backend orders with GA4 purchases and Ads conversions. Record the gap. Do not "fix" it by changing a tag during the audit.
 8. Write the scored list.
 
@@ -190,6 +190,29 @@ Use the same check IDs as the outside scanner where the check overlaps, and add 
 
 **cmp-present.** Is a consent platform on the page, and does it pass a choice to the tags?
 
+- Look for OneTrust, Cookiebot, Usercentrics, Didomi, iubenda, Complianz, CookieYes, Quantcast, TrustArc, Termly, Osano, and Google Funding Choices. Also look for a custom banner whose accept control says Accept all, Kabul et, Tümünü kabul et, or Onayla, including inside iframes and shadow DOM.
+- `pass` if the banner is found.
+- `warn` if no banner is found.
+
+**tags-before-consent.** With the banner untouched, did advertising or analytics tags fire, or were measurement cookies written?
+
+- Google tags may send cookieless pings while consent is denied. Those pings should carry `gcs=G100`, not `G111`.
+- `fail` if `_ga`, `_gcl_*`, `_fbp`, or `_fbc` is written, if a Meta hit fires, or if a Google hit reports consent as granted before the choice.
+- `pass` if none of those happen.
+- Meta and other tags with no built-in consent check need an additional consent check. Built-in checks on Google tags are not enough for them.
+
+**consent-update.** After Accept, does the consent state update?
+
+- `pass` if a Google hit after Accept reports `gcs=G111`.
+- `warn` if Accept happened and the granted state is missing or only partial.
+- `not-detectable` if no banner was found or Accept could not be clicked.
+
+**tags-after-consent.** After Accept, do GA4, Conversion Linker, and the Meta pixel fire?
+
+- `pass` if the tags this page uses fire after consent.
+- `warn` if a tag that the page names never fires after Accept. Call that missing or blocked.
+- `not-detectable` if Accept could not be clicked. Do not fail the tag for staying quiet before consent.
+
 **consent-defaults.** Are Consent Mode v2 defaults set before tags fire?
 
 - The four signals are `ad_storage`, `analytics_storage`, `ad_user_data`, and `ad_personalization`.
@@ -207,7 +230,7 @@ Use the same check IDs as the outside scanner where the check overlaps, and add 
 
 - `fail` if a CMP is present and those cookies are written before a choice.
 - `pass` if they are absent until consent is granted.
-- Then accept consent in Preview only if the account owner asked for that path, and confirm the cookies appear after the update. Do not leave a production change behind.
+- The outside scanner then clicks Accept when it can, and confirms the cookies appear after the update. This in-account skill stays read only: accept a banner only in Preview, and only when the account owner asked for that path.
 
 **consent-withdrawal.** In-account. After consent is withdrawn, do tags stop sending identifiers?
 

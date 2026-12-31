@@ -17,18 +17,36 @@ function check(
   };
 }
 
+function allHits(facts: ScanFacts) {
+  const before = facts.consent?.before.hits ?? [];
+  const after = facts.consent?.after?.hits ?? [];
+  return [...facts.hits, ...before, ...after];
+}
+
+function beforeHits(facts: ScanFacts) {
+  return facts.consent?.before.hits ?? facts.hits;
+}
+
+function beforeCookies(facts: ScanFacts) {
+  return facts.consent?.before.cookies ?? facts.cookies;
+}
+
+function consentHeld(facts: ScanFacts): boolean {
+  return Boolean(facts.consent?.bannerFound && !facts.consent.acceptClicked);
+}
+
 function allIds(facts: ScanFacts) {
   const ga4Ids = unique([
     ...facts.html.ga4Ids,
     ...facts.containers.flatMap((container) => container.ga4Ids),
-    ...facts.hits
+    ...allHits(facts)
       .filter((hit) => hit.vendor === "ga4" && hit.measurementId?.startsWith("G-"))
       .map((hit) => hit.measurementId ?? ""),
   ]);
   const adsIds = unique([
     ...facts.html.adsIds,
     ...facts.containers.flatMap((container) => container.adsIds),
-    ...facts.hits
+    ...allHits(facts)
       .filter((hit) => hit.vendor === "google-ads")
       .map((hit) => hit.measurementId ?? "")
       .filter((id) => id.startsWith("AW-")),
@@ -36,7 +54,7 @@ function allIds(facts: ScanFacts) {
   const pixelIds = unique([
     ...facts.html.pixelInitIds,
     ...facts.containers.flatMap((container) => container.pixelIds),
-    ...facts.hits
+    ...allHits(facts)
       .filter((hit) => hit.vendor === "meta" && hit.measurementId)
       .map((hit) => hit.measurementId ?? ""),
   ]);
@@ -104,9 +122,6 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
   const ga4Hits = facts.hits.filter((hit) => hit.vendor === "ga4");
   const adsHits = facts.hits.filter((hit) => hit.vendor === "google-ads");
   const metaHits = facts.hits.filter((hit) => hit.vendor === "meta");
-  const googleHits = facts.hits.filter(
-    (hit) => hit.vendor === "ga4" || hit.vendor === "google-ads",
-  );
   const loaderHosts = unique([
     ...facts.html.gtmScriptHosts,
     ...facts.html.gtagScriptHosts,
@@ -221,12 +236,14 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
         id: "ga4-endpoint",
         group: "First-party",
         title: "GA4 hit endpoint",
-        status: browser ? "warn" : "not-detectable",
-        evidence: browser ? "observed" : "inferred",
-        detail: browser
-          ? `A GA4 ID was present (${list(ids.ga4Ids)}) but no GA4 collect hit was observed.`
-          : `A GA4 ID was found (${list(ids.ga4Ids)}). This source scan cannot see where the hit was sent.`,
-        fix: "In the browser network panel, filter for /g/collect and confirm the host. A missing hit on the landing page often means the tag never fired.",
+        status: browser && !consentHeld(facts) ? "warn" : "not-detectable",
+        evidence: browser && !consentHeld(facts) ? "observed" : browser ? "not-detectable" : "inferred",
+        detail: consentHeld(facts)
+          ? `A GA4 ID was present (${list(ids.ga4Ids)}). Accept could not be clicked, so a missing hit on the first view is not scored as a failure.`
+          : browser
+            ? `A GA4 ID was present (${list(ids.ga4Ids)}) but no GA4 collect hit was observed${facts.consent?.acceptClicked ? " after consent" : ""}. The tag may be missing or blocked.`
+            : `A GA4 ID was found (${list(ids.ga4Ids)}). This source scan cannot see where the hit was sent.`,
+        fix: "In the browser network panel, filter for /g/collect and confirm the host. A missing hit after consent often means the tag never fired or is blocked.",
       });
     }
     return check({
@@ -470,17 +487,27 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
       });
     }
     if (ids.adsIds.length > 0 || adsHits.length > 0) {
-      const consentHeldCookies = Boolean(facts.html.cmp) && measurementCookies.length === 0;
+      if (consentHeld(facts)) {
+        return check({
+          id: "conversion-linker",
+          group: "Google Ads",
+          title: "Conversion Linker",
+          status: "not-detectable",
+          evidence: "not-detectable",
+          detail: "A consent banner was found and Accept could not be clicked, so Conversion Linker was not checked after consent.",
+          fix: "Accept consent, then confirm the test gclid is stored in _gcl_aw.",
+        });
+      }
       return check({
         id: "conversion-linker",
         group: "Google Ads",
         title: "Conversion Linker",
-        status: consentHeldCookies ? "warn" : "fail",
+        status: "fail",
         evidence: "observed",
-        detail: consentHeldCookies
-          ? "A Google Ads tag was present, and no measurement cookie was written on the first view. Consent may be holding Conversion Linker until a choice is made."
+        detail: facts.consent?.acceptClicked
+          ? "A Google Ads tag was present, but the test gclid did not become an _gcl_aw cookie after consent. The linker may be missing or blocked."
           : "A Google Ads tag was present, but the test gclid did not become an _gcl_aw cookie.",
-        fix: "Add the Conversion Linker tag in GTM, fire it on all pages, and confirm whether consent is supposed to block _gcl_aw before a choice.",
+        fix: "Add the Conversion Linker tag in GTM, fire it on all pages, and confirm _gcl_aw is written after consent.",
       });
     }
     return check({
@@ -544,18 +571,38 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
   })();
 
   const metaPixel: AuditCheck = (() => {
-    if (ids.pixelIds.length > 0 || metaHits.length > 0 || /fbevents\.js/i.test(facts.finalUrl)) {
-      const present = ids.pixelIds.length > 0 || metaHits.length > 0;
-      if (present) {
+    if (metaHits.length > 0) {
+      return check({
+        id: "meta-pixel",
+        group: "Meta",
+        title: "Meta Pixel",
+        status: "pass",
+        evidence: "observed",
+        detail: `Meta Pixel activity found${ids.pixelIds.length ? ` for ${list(ids.pixelIds)}` : ""}${facts.consent?.acceptClicked ? " after consent" : ""}.`,
+      });
+    }
+    if (ids.pixelIds.length > 0 || /fbevents\.js/i.test(facts.finalUrl)) {
+      if (consentHeld(facts) || !browser) {
         return check({
           id: "meta-pixel",
           group: "Meta",
           title: "Meta Pixel",
-          status: "pass",
-          evidence: metaHits.length > 0 ? "observed" : "inferred",
-          detail: `Meta Pixel activity found${ids.pixelIds.length ? ` for ${list(ids.pixelIds)}` : ""}.`,
+          status: browser ? "not-detectable" : "pass",
+          evidence: browser ? "not-detectable" : "inferred",
+          detail: browser
+            ? `A pixel ID was found (${list(ids.pixelIds)}), but Accept could not be clicked, so the hit after consent was not observed.`
+            : `A pixel ID was found (${list(ids.pixelIds)}). This source scan cannot see the fired hit.`,
         });
       }
+      return check({
+        id: "meta-pixel",
+        group: "Meta",
+        title: "Meta Pixel",
+        status: "warn",
+        evidence: "observed",
+        detail: `A pixel ID was found (${list(ids.pixelIds, "in the page")}), but no facebook.com/tr hit was observed${facts.consent?.acceptClicked ? " after consent" : ""}. The pixel may be missing or blocked.`,
+        fix: "Confirm the Meta pixel fires after consent, once, with an event ID.",
+      });
     }
     const pixelScript = facts.html.pixelInitIds.length > 0;
     if (pixelScript) {
@@ -642,6 +689,17 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
       });
     }
     if (metaHits.length === 0) {
+      if (consentHeld(facts)) {
+        return check({
+          id: "meta-event-id",
+          group: "Meta",
+          title: "eventID for CAPI deduplication",
+          status: "not-detectable",
+          evidence: "not-detectable",
+          detail: "Accept could not be clicked, so the Meta hit after consent was not observed.",
+          fix: "Accept consent and confirm the facebook.com/tr hit carries an event ID.",
+        });
+      }
       return check({
         id: "meta-event-id",
         group: "Meta",
@@ -649,7 +707,7 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
         status: ids.pixelIds.length > 0 ? "warn" : "not-detectable",
         evidence: ids.pixelIds.length > 0 ? "observed" : "not-detectable",
         detail: ids.pixelIds.length > 0
-          ? "A pixel ID was present, but no facebook.com/tr hit was observed on this load."
+          ? "A pixel ID was present, but no facebook.com/tr hit was observed after the consent step. The pixel may be missing or blocked."
           : "No Meta hit was observed, so eventID could not be checked.",
         fix: "Confirm the pixel fires, then add a shared event ID on the browser event and the matching Conversions API event.",
       });
@@ -716,6 +774,20 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
         status: "pass",
         evidence: "observed",
         detail: "Each GA4 measurement ID sent one page_view on this load.",
+      });
+    }
+    const unreadCollect = ga4Hits.filter(
+      (hit) => hit.path.includes("/collect") && !hit.path.includes("/g/s/collect") && !hit.eventName,
+    );
+    if (unreadCollect.length > 0) {
+      return check({
+        id: "duplicate-page-view",
+        group: "Double firing",
+        title: "Duplicate page_view hits",
+        status: "not-detectable",
+        evidence: "observed",
+        detail: "A GA4 collect hit was observed, but the event name was not readable on the request, so duplicate page_view could not be counted.",
+        fix: "In the network panel, open the GA4 collect request and confirm it sends one page_view per measurement ID.",
       });
     }
     return check({
@@ -852,14 +924,19 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
   })();
 
   const cmpPresent: AuditCheck = (() => {
-    if (facts.html.cmp) {
+    if (facts.consent?.bannerFound || facts.html.cmp) {
+      const name = facts.consent?.cmp ?? facts.html.cmp ?? "A consent banner";
       return check({
         id: "cmp-present",
         group: "Consent",
         title: "Consent platform",
         status: "pass",
-        evidence: "inferred",
-        detail: `${facts.html.cmp} was detected on the page.`,
+        evidence: facts.consent?.bannerFound ? "observed" : "inferred",
+        detail: facts.consent?.acceptClicked
+          ? `${name} was detected, and Accept was clicked.`
+          : facts.consent?.bannerFound
+            ? `${name} was detected, and Accept could not be clicked.`
+            : `${name} was detected on the page.`,
       });
     }
     return check({
@@ -867,22 +944,28 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
       group: "Consent",
       title: "Consent platform",
       status: "warn",
-      evidence: "inferred",
-      detail: "No common consent platform signature was found in the page source.",
+      evidence: browser ? "observed" : "inferred",
+      detail: "No consent banner or common consent platform was found.",
       fix: "If this site has visitors in the EEA, UK, or Switzerland, a CMP should collect the choice and pass it to Consent Mode before tags fire.",
     });
   })();
 
   const consentDefaults: AuditCheck = (() => {
     const defaults = facts.html.consentDefault;
-    if (facts.observedConsentDenied === true) {
+    const deniedPing = beforeHits(facts).some((hit) => hit.gcs === "G100");
+    const grantedPing = beforeHits(facts).some(
+      (hit) => hit.gcs === "G111" || hit.gcs === "G110" || hit.gcs === "G101",
+    );
+    if (facts.observedConsentDenied === true || (deniedPing && !grantedPing)) {
       return check({
         id: "consent-defaults",
         group: "Consent",
         title: "Consent Mode defaults",
         status: "pass",
         evidence: "observed",
-        detail: "The dataLayer recorded a consent default with storage denied before a choice.",
+        detail: deniedPing
+          ? "Before a choice, a Google hit reported consent as denied (gcs=G100)."
+          : "The dataLayer recorded a consent default with storage denied before a choice.",
       });
     }
     if (defaults && consentSignalsComplete(defaults) && defaults.beforeGtm && defaultsDenied(defaults)) {
@@ -962,20 +1045,23 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
         fix: "Open a collect hit and confirm gcs and gcd are present.",
       });
     }
-    if (googleHits.length === 0) {
+    const firstGoogleHits = beforeHits(facts).filter(
+      (hit) => hit.vendor === "ga4" || hit.vendor === "google-ads",
+    );
+    if (firstGoogleHits.length === 0) {
       return check({
         id: "consent-hit-signals",
         group: "Consent",
         title: "gcs and gcd on Google hits",
         status: ids.ga4Ids.length > 0 || ids.adsIds.length > 0 ? "warn" : "not-detectable",
         evidence: "observed",
-        detail: "No Google hit was observed, so gcs and gcd could not be checked.",
+        detail: "No Google hit was observed before a consent choice, so gcs and gcd could not be checked.",
         fix: "If a Google tag should fire, confirm the hit and read gcs and gcd on it.",
       });
     }
-    const withBoth = googleHits.filter((hit) => hit.gcs && hit.gcd);
-    const granted = googleHits.filter((hit) => hit.gcs === "G111" || hit.gcs === "G110" || hit.gcs === "G101");
-    if (granted.length > 0 && facts.html.cmp) {
+    const withBoth = firstGoogleHits.filter((hit) => hit.gcs && hit.gcd);
+    const granted = firstGoogleHits.filter((hit) => hit.gcs === "G111" || hit.gcs === "G110" || hit.gcs === "G101");
+    if (granted.length > 0 && (facts.html.cmp || facts.consent?.bannerFound)) {
       return check({
         id: "consent-hit-signals",
         group: "Consent",
@@ -986,14 +1072,14 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
         fix: "Default consent to denied. A first visit should not send gcs=G111 before the visitor accepts.",
       });
     }
-    if (withBoth.length === googleHits.length) {
+    if (withBoth.length === firstGoogleHits.length) {
       return check({
         id: "consent-hit-signals",
         group: "Consent",
         title: "gcs and gcd on Google hits",
         status: "pass",
         evidence: "observed",
-        detail: `Google hits carried gcs and gcd. Example gcs: ${googleHits[0]?.gcs} (${gcsMeaning(googleHits[0]?.gcs ?? "")}).`,
+        detail: `Google hits before consent carried gcs and gcd. Example gcs: ${firstGoogleHits[0]?.gcs} (${gcsMeaning(firstGoogleHits[0]?.gcs ?? "")}).`,
       });
     }
     return check({
@@ -1002,7 +1088,7 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
       title: "gcs and gcd on Google hits",
       status: "warn",
       evidence: "observed",
-      detail: `${googleHits.length - withBoth.length} of ${googleHits.length} Google hits were missing gcs or gcd.`,
+      detail: `${firstGoogleHits.length - withBoth.length} of ${firstGoogleHits.length} Google hits before consent were missing gcs or gcd.`,
       fix: "Turn on Consent Mode so Google tags send gcs and gcd. Without those parameters, the hit is not declaring a consent state.",
     });
   })();
@@ -1019,25 +1105,26 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
         fix: "Load the page fresh, do not click the banner, and check _ga, _fbp, and _gcl cookies.",
       });
     }
-    if (measurementCookies.length === 0) {
+    const firstCookies = beforeCookies(facts);
+    if (firstCookies.length === 0) {
       return check({
         id: "cookies-before-consent",
         group: "Consent",
         title: "Cookies written before consent",
         status: "pass",
         evidence: "observed",
-        detail: "No measurement cookie was written on the first view.",
+        detail: "No measurement cookie was written before a consent choice.",
       });
     }
-    const names = list(unique(measurementCookies.map((cookie) => cookie.name)));
-    if (facts.html.cmp) {
+    const names = list(unique(firstCookies.map((cookie) => cookie.name)));
+    if (facts.html.cmp || facts.consent?.bannerFound) {
       return check({
         id: "cookies-before-consent",
         group: "Consent",
         title: "Cookies written before consent",
         status: "fail",
         evidence: "observed",
-        detail: `${facts.html.cmp} was present, and measurement cookies were still written before any choice: ${names}.`,
+        detail: `${facts.consent?.cmp ?? facts.html.cmp ?? "A consent banner"} was present, and measurement cookies were still written before any choice: ${names}.`,
         fix: "Block measurement cookies until consent is granted. Google tags should wait for Consent Mode, and the Meta pixel needs an additional consent check.",
       });
     }
@@ -1052,9 +1139,163 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
     });
   })();
 
+  const tagsBeforeConsent: AuditCheck = (() => {
+    if (!browser || !facts.consent) {
+      return check({
+        id: "tags-before-consent",
+        group: "Consent",
+        title: "Tags firing before consent",
+        status: "not-detectable",
+        evidence: "not-detectable",
+        detail: "The before-consent view needs a browser scan.",
+        fix: "Load the page fresh, leave the banner untouched, and record hits and cookies.",
+      });
+    }
+    if (!facts.consent.bannerFound) {
+      return check({
+        id: "tags-before-consent",
+        group: "Consent",
+        title: "Tags firing before consent",
+        status: "not-detectable",
+        evidence: "observed",
+        detail: "No consent banner was found, so there was no before-consent phase to score.",
+        fix: "If this market requires consent, add a banner and keep advertising tags from firing before the choice.",
+      });
+    }
+    const earlyHits = beforeHits(facts);
+    const earlyCookies = beforeCookies(facts);
+    const metaEarly = earlyHits.filter((hit) => hit.vendor === "meta");
+    const granted = earlyHits.filter((hit) => hit.gcs === "G111" || hit.gcs === "G110" || hit.gcs === "G101");
+    const problems = [
+      metaEarly.length > 0 ? `Meta sent ${metaEarly.length} hit${metaEarly.length === 1 ? "" : "s"}` : "",
+      earlyCookies.length > 0 ? `measurement cookies were written (${list(unique(earlyCookies.map((cookie) => cookie.name)))})` : "",
+      granted.length > 0 ? `a Google hit reported consent as granted (${granted[0]?.gcs})` : "",
+    ].filter(Boolean);
+    if (problems.length > 0) {
+      return check({
+        id: "tags-before-consent",
+        group: "Consent",
+        title: "Tags firing before consent",
+        status: "fail",
+        evidence: "observed",
+        detail: `Before any choice, ${problems.join("; ")}.`,
+        fix: "Keep Meta and other tags with no built-in consent check from firing until Accept. Google tags may send cookieless pings with consent denied, but they should not write measurement cookies or report consent as granted.",
+      });
+    }
+    const googlePings = earlyHits.filter((hit) => hit.vendor === "ga4" || hit.vendor === "google-ads");
+    return check({
+      id: "tags-before-consent",
+      group: "Consent",
+      title: "Tags firing before consent",
+      status: "pass",
+      evidence: "observed",
+      detail: googlePings.length > 0
+        ? "No measurement cookie or Meta hit was written before consent. Google cookieless pings, if present, did not report consent as granted."
+        : "No advertising or analytics hit, and no measurement cookie, was seen before consent.",
+    });
+  })();
+
+  const consentUpdate: AuditCheck = (() => {
+    if (!browser || !facts.consent?.bannerFound) {
+      return check({
+        id: "consent-update",
+        group: "Consent",
+        title: "Consent update after Accept",
+        status: "not-detectable",
+        evidence: "not-detectable",
+        detail: facts.consent?.bannerFound
+          ? "Accept could not be clicked, so the consent update was not observed."
+          : "No consent banner was found, so there was no Accept step.",
+        fix: "After Accept, Google hits should move to a granted consent state such as gcs=G111.",
+      });
+    }
+    if (!facts.consent.acceptClicked || !facts.consent.after) {
+      return check({
+        id: "consent-update",
+        group: "Consent",
+        title: "Consent update after Accept",
+        status: "not-detectable",
+        evidence: "not-detectable",
+        detail: `${facts.consent.cmp ?? "A consent banner"} was found, but Accept could not be clicked.`,
+        fix: "Check the banner manually and confirm the consent update after Accept.",
+      });
+    }
+    const afterGoogle = facts.consent.after.hits.filter((hit) => hit.vendor === "ga4" || hit.vendor === "google-ads");
+    const granted = afterGoogle.find((hit) => hit.gcs === "G111" || hit.gcs === "G110" || hit.gcs === "G101");
+    if (granted) {
+      return check({
+        id: "consent-update",
+        group: "Consent",
+        title: "Consent update after Accept",
+        status: granted.gcs === "G111" ? "pass" : "warn",
+        evidence: "observed",
+        detail: `After Accept, a Google hit reported gcs=${granted.gcs} (${gcsMeaning(granted.gcs ?? "")}).`,
+        fix: granted.gcs === "G111"
+          ? "No change needed from this scan."
+          : "Accept all should grant both ad and analytics storage, which shows up as gcs=G111.",
+      });
+    }
+    return check({
+      id: "consent-update",
+      group: "Consent",
+      title: "Consent update after Accept",
+      status: afterGoogle.length > 0 ? "warn" : "not-detectable",
+      evidence: afterGoogle.length > 0 ? "observed" : "not-detectable",
+      detail: afterGoogle.length > 0
+        ? "Accept was clicked, but no Google hit after consent reported a granted gcs value."
+        : "Accept was clicked, and no Google hit was observed afterwards, so the consent update could not be read.",
+      fix: "After Accept, the CMP should send a consent update and Google hits should carry gcs=G111.",
+    });
+  })();
+
+  const tagsAfterConsent: AuditCheck = (() => {
+    if (!browser || !facts.consent?.acceptClicked || !facts.consent.after) {
+      return check({
+        id: "tags-after-consent",
+        group: "Consent",
+        title: "Tags firing after consent",
+        status: "not-detectable",
+        evidence: "not-detectable",
+        detail: facts.consent?.bannerFound
+          ? "Accept could not be clicked, so tags after consent were not checked."
+          : "No consent banner was found, so tags were scored on the single page view.",
+        fix: "After Accept, reload and confirm GA4, Conversion Linker, and the Meta pixel fire.",
+      });
+    }
+    const after = facts.consent.after;
+    const missingTags = [
+      ids.ga4Ids.length > 0 && !after.hits.some((hit) => hit.vendor === "ga4") ? "GA4" : "",
+      ids.adsIds.length > 0 &&
+      !after.cookies.some((cookie) => cookie.name.startsWith("_gcl_")) &&
+      !after.hits.some((hit) => hit.vendor === "google-ads")
+        ? "Google Ads"
+        : "",
+      ids.pixelIds.length > 0 && !after.hits.some((hit) => hit.vendor === "meta") ? "Meta" : "",
+    ].filter(Boolean);
+    if (missingTags.length > 0) {
+      return check({
+        id: "tags-after-consent",
+        group: "Consent",
+        title: "Tags firing after consent",
+        status: "warn",
+        evidence: "observed",
+        detail: `After Accept, ${missingTags.join(", ")} did not fire. The tag may be missing or blocked.`,
+        fix: "After consent, confirm each expected tag fires once and writes its cookies.",
+      });
+    }
+    return check({
+      id: "tags-after-consent",
+      group: "Consent",
+      title: "Tags firing after consent",
+      status: "pass",
+      evidence: "observed",
+      detail: "After Accept, the expected GA4, Google Ads, and Meta signals that this page uses were observed.",
+    });
+  })();
+
   const piiUrls: AuditCheck = (() => {
     const pagePii = facts.html.piiInPageUrl;
-    const hitPii = unique(facts.hits.flatMap((hit) => hit.piiKinds));
+    const hitPii = unique(allHits(facts).flatMap((hit) => hit.piiKinds));
     if (pagePii.length > 0 || hitPii.length > 0) {
       return check({
         id: "pii-in-urls",
@@ -1096,8 +1337,42 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
     consentDefaults,
     consentHitSignals,
     cookiesBeforeConsent,
+    tagsBeforeConsent,
+    consentUpdate,
+    tagsAfterConsent,
     piiUrls,
   ];
+}
+
+function phaseLines(hits: ScanFacts["hits"], cookies: ScanFacts["cookies"]): { label: string; value: string }[] {
+  const ga4 = unique(hits.filter((hit) => hit.vendor === "ga4").map((hit) => hit.measurementId ?? hit.host));
+  const ads = unique(hits.filter((hit) => hit.vendor === "google-ads").map((hit) => hit.measurementId ?? hit.host));
+  const meta = unique(hits.filter((hit) => hit.vendor === "meta").map((hit) => hit.measurementId ?? "hit"));
+  return [
+    { label: "GA4 hits", value: ga4.length ? shortList(ga4) : "none" },
+    { label: "Ads hits", value: ads.length ? shortList(ads) : "none" },
+    { label: "Meta", value: meta.length ? shortList(meta) : "none" },
+    { label: "Cookies", value: shortList(unique(cookies.map((cookie) => cookie.name)), "none") },
+    { label: "gcs", value: hits.find((hit) => hit.gcs)?.gcs ?? "not seen" },
+    {
+      label: "eventID",
+      value: hits.some((hit) => hit.vendor === "meta" && hit.eventId) ? "present" : "not seen",
+    },
+  ];
+}
+
+function buildConsentComparison(facts: ScanFacts): AuditReport["consentComparison"] {
+  if (!facts.consent) return null;
+  return {
+    banner: facts.consent.cmp ?? (facts.consent.bannerFound ? "Consent banner" : "No banner found"),
+    accept: facts.consent.acceptClicked
+      ? `Clicked ${facts.consent.acceptLabel ?? "Accept"}`
+      : facts.consent.note,
+    before: phaseLines(facts.consent.before.hits, facts.consent.before.cookies),
+    after: facts.consent.after
+      ? phaseLines(facts.consent.after.hits, facts.consent.after.cookies)
+      : [{ label: "After consent", value: "Not recorded" }],
+  };
 }
 
 function panelStatus(checks: AuditCheck[], ids: string[]): CheckStatus {
@@ -1173,18 +1448,32 @@ function buildPanels(facts: ScanFacts, checks: AuditCheck[]): AuditReport["panel
     },
     consent: {
       title: "Consent",
-      status: panelStatus(checks, ["cmp-present", "consent-defaults", "consent-hit-signals", "cookies-before-consent"]),
+      status: panelStatus(checks, [
+        "cmp-present",
+        "consent-defaults",
+        "consent-hit-signals",
+        "cookies-before-consent",
+        "tags-before-consent",
+        "consent-update",
+        "tags-after-consent",
+      ]),
       lines: [
-        { label: "CMP", value: facts.html.cmp ?? "not detected" },
+        { label: "CMP", value: facts.consent?.cmp ?? facts.html.cmp ?? "not detected" },
         {
-          label: "Defaults",
-          value: facts.html.consentDefault
-            ? `${facts.html.consentDefault.ad_storage ?? "?"} / ${facts.html.consentDefault.analytics_storage ?? "?"}`
-            : "not found",
+          label: "Accept",
+          value: facts.consent?.acceptClicked
+            ? facts.consent.acceptLabel ?? "clicked"
+            : facts.consent?.bannerFound
+              ? "not clicked"
+              : "no banner",
         },
         {
-          label: "gcs",
-          value: facts.hits.find((hit) => hit.gcs)?.gcs ?? "not seen",
+          label: "gcs before",
+          value: beforeHits(facts).find((hit) => hit.gcs)?.gcs ?? "not seen",
+        },
+        {
+          label: "gcs after",
+          value: facts.consent?.after?.hits.find((hit) => hit.gcs)?.gcs ?? "not seen",
         },
       ],
     },
@@ -1241,6 +1530,7 @@ export function buildReport(facts: ScanFacts): AuditReport {
     },
     checks,
     panels: buildPanels(facts, checks),
+    consentComparison: buildConsentComparison(facts),
     cookies: facts.cookies,
     signals: {
       gtmIds: facts.html.gtmIds,

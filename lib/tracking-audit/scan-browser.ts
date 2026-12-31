@@ -1,8 +1,16 @@
+import { clickConsentAccept, waitForConsentUi } from "./consent";
 import { toCookieRecord, type RawCookie } from "./cookies";
 import { inspectContainers } from "./gtm-container";
 import { classifyHit, extractHtmlSignals } from "./parse";
 import { assertPublicRequestUrl } from "./ssrf";
-import type { CookieSource, FirstPartyShape, HitRecord, ScanFacts } from "./types";
+import type {
+  ConsentObservation,
+  CookieRecord,
+  CookieSource,
+  FirstPartyShape,
+  HitRecord,
+  ScanFacts,
+} from "./types";
 import { TEST_GCLID } from "./types";
 
 const UNKNOWN_SHAPE: FirstPartyShape = {
@@ -31,6 +39,106 @@ async function readPostData(request: {
   } catch {
     return undefined;
   }
+}
+
+function consentNote(bannerFound: boolean, cmp: string | null, acceptLabel: string | null): string {
+  if (!bannerFound) {
+    return "No consent banner was found, so the scan recorded one page view and did not click Accept.";
+  }
+  if (!acceptLabel) {
+    return `${cmp ?? "A consent banner"} was found, but Accept could not be clicked. Post-consent checks are not detectable.`;
+  }
+  return `${cmp ?? "A consent banner"} was found. The scan recorded the page before consent, clicked "${acceptLabel}", and recorded the page again.`;
+}
+
+async function settle(page: { waitForNetworkIdle(options: { idleTime: number; timeout: number }): Promise<void> }) {
+  try {
+    await page.waitForNetworkIdle({ idleTime: 800, timeout: 5_000 });
+  } catch {
+    // Some sites keep a connection open. The checks still run on what loaded.
+  }
+}
+
+async function waitForMeasurementHit(
+  hits: HitRecord[],
+  since: number,
+  timeoutMs: number,
+) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const seen = hits.slice(since).some((hit) => hit.vendor === "ga4" || hit.vendor === "google-ads" || hit.vendor === "meta");
+    if (seen) return;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+}
+
+async function readConsentDefault(page: {
+  evaluate<T>(fn: () => T): Promise<T>;
+}): Promise<boolean | null> {
+  return page.evaluate(() => {
+    const dataLayer = (window as unknown as { dataLayer?: unknown }).dataLayer;
+    if (!Array.isArray(dataLayer)) return null;
+    for (const entry of dataLayer) {
+      const values = Array.isArray(entry)
+        ? entry
+        : entry && typeof entry === "object"
+          ? Object.values(entry as Record<string, unknown>)
+          : [];
+      const text = JSON.stringify(entry);
+      if (
+        (values[0] === "consent" && values[1] === "default") ||
+        text.includes('"consent","default"') ||
+        text.includes("consent default")
+      ) {
+        if (/denied/.test(text) && !/granted/.test(text)) return true;
+        if (/granted/.test(text)) return false;
+      }
+    }
+    return null;
+  });
+}
+
+async function snapshotCookies(
+  page: { evaluate<T>(fn: () => T): Promise<T> },
+  browser: { cookies(): Promise<Array<{
+    name: string;
+    value: string;
+    domain: string;
+    path?: string;
+    httpOnly?: boolean;
+    secure?: boolean;
+    sameSite?: string;
+    expires?: number;
+  }>> },
+  setCookieNames: Set<string>,
+): Promise<CookieRecord[]> {
+  const documentCookie = await page.evaluate(() => document.cookie);
+  const browserCookies = await browser.cookies();
+  const jsNames = new Set(
+    documentCookie
+      .split(";")
+      .map((part) => part.split("=")[0]?.trim())
+      .filter(Boolean),
+  );
+  const rawCookies: RawCookie[] = browserCookies.map((cookie) => {
+    let source: CookieSource = "unknown";
+    if (cookie.httpOnly || setCookieNames.has(cookie.name)) source = "set-cookie";
+    else if (jsNames.has(cookie.name)) source = "document.cookie";
+    return {
+      name: cookie.name,
+      value: cookie.value,
+      domain: cookie.domain,
+      path: cookie.path || "/",
+      httpOnly: Boolean(cookie.httpOnly),
+      secure: Boolean(cookie.secure),
+      sameSite: cookie.sameSite ?? null,
+      expires: cookie.expires ?? null,
+      source,
+    };
+  });
+  return rawCookies
+    .map((cookie) => toCookieRecord(cookie, UNKNOWN_SHAPE))
+    .filter((cookie) => cookie !== null);
 }
 
 function withTestGclid(url: URL): URL {
@@ -141,66 +249,48 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
     const target = withTestGclid(url);
     const navigation = await page.goto(target.toString(), {
       waitUntil: "domcontentloaded",
-      timeout: 15_000,
+      timeout: 12_000,
     });
     const rawHtml = navigation ? await navigation.text().catch(() => "") : "";
-    try {
-      await page.waitForNetworkIdle({ idleTime: 700, timeout: 6_000 });
-    } catch {
-      // Some sites keep a connection open. The checks still run on what loaded.
+    await settle(page);
+
+    const htmlBefore = await page.content();
+    const consentUi = await waitForConsentUi(page, htmlBefore, 4_000);
+    const beforeHits = hits.slice();
+    const beforeCookies = await snapshotCookies(page, browser, setCookieNames);
+    let acceptLabel: string | null = null;
+    if (consentUi.bannerFound) {
+      acceptLabel = await clickConsentAccept(page);
+      if (acceptLabel) {
+        await settle(page);
+        await waitForMeasurementHit(hits, beforeHits.length, 2_500);
+        try {
+          await page.reload({ waitUntil: "domcontentloaded", timeout: 12_000 });
+        } catch {
+          // A reload can fail after consent. The hits already collected still count.
+        }
+        await settle(page);
+        await waitForMeasurementHit(hits, beforeHits.length, 3_000);
+      }
     }
 
     const finalUrl = page.url();
     await assertPublicRequestUrl(finalUrl);
     const htmlSource = await page.content();
     const title = await page.title();
-    const documentCookie = await page.evaluate(() => document.cookie);
-    const observedConsentDenied = await page.evaluate(() => {
-      const dataLayer = (window as unknown as { dataLayer?: unknown }).dataLayer;
-      if (!Array.isArray(dataLayer)) return null;
-      for (const entry of dataLayer) {
-        const values = Array.isArray(entry)
-          ? entry
-          : entry && typeof entry === "object"
-            ? Object.values(entry as Record<string, unknown>)
-            : [];
-        const text = JSON.stringify(entry);
-        if (
-          (values[0] === "consent" && values[1] === "default") ||
-          text.includes('"consent","default"') ||
-          text.includes("consent default")
-        ) {
-          if (/denied/.test(text) && !/granted/.test(text)) return true;
-          if (/granted/.test(text)) return false;
-        }
-      }
-      return null;
-    });
-
-    const browserCookies = await browser.cookies();
-    const jsNames = new Set(
-      documentCookie
-        .split(";")
-        .map((part) => part.split("=")[0]?.trim())
-        .filter(Boolean),
-    );
-
-    const rawCookies: RawCookie[] = browserCookies.map((cookie) => {
-      let source: CookieSource = "unknown";
-      if (cookie.httpOnly || setCookieNames.has(cookie.name)) source = "set-cookie";
-      else if (jsNames.has(cookie.name)) source = "document.cookie";
-      return {
-        name: cookie.name,
-        value: cookie.value,
-        domain: cookie.domain,
-        path: cookie.path || "/",
-        httpOnly: Boolean(cookie.httpOnly),
-        secure: Boolean(cookie.secure),
-        sameSite: cookie.sameSite ?? null,
-        expires: cookie.expires ?? null,
-        source,
-      };
-    });
+    const observedConsentDenied = await readConsentDefault(page);
+    const afterCookies = acceptLabel
+      ? await snapshotCookies(page, browser, setCookieNames)
+      : beforeCookies;
+    const consent: ConsentObservation = {
+      bannerFound: consentUi.bannerFound,
+      cmp: consentUi.cmp,
+      acceptClicked: Boolean(acceptLabel),
+      acceptLabel,
+      note: consentNote(consentUi.bannerFound, consentUi.cmp, acceptLabel),
+      before: { hits: beforeHits, cookies: beforeCookies },
+      after: acceptLabel ? { hits: hits.slice(beforeHits.length), cookies: afterCookies } : null,
+    };
 
     const sourceHtml = extractHtmlSignals(rawHtml || htmlSource, finalUrl);
     const renderedHtml = extractHtmlSignals(htmlSource, finalUrl);
@@ -222,7 +312,7 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
         Object.keys(renderedHtml.pixelInitCounts).length > 0
           ? renderedHtml.pixelInitCounts
           : sourceHtml.pixelInitCounts,
-      cmp: sourceHtml.cmp ?? renderedHtml.cmp,
+      cmp: consent.cmp ?? sourceHtml.cmp ?? renderedHtml.cmp,
       consentDefault: sourceHtml.consentDefault ?? renderedHtml.consentDefault,
       ga4Ids: [...new Set([...sourceHtml.ga4Ids, ...renderedHtml.ga4Ids])],
       adsIds: [...new Set([...sourceHtml.adsIds, ...renderedHtml.adsIds])],
@@ -237,9 +327,7 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
     };
     const containers = await inspectContainers(html.gtmIds);
     const hostname = new URL(finalUrl).hostname;
-    const cookies = rawCookies
-      .map((cookie) => toCookieRecord(cookie, UNKNOWN_SHAPE))
-      .filter((cookie) => cookie !== null);
+    const cookies = acceptLabel ? afterCookies : beforeCookies;
 
     let gclidSurvived = false;
     try {
@@ -249,7 +337,8 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
     }
 
     const notes = [
-      "The page was loaded in a browser with a test gclid. The consent banner was not clicked.",
+      "The page was loaded in a browser with a test gclid.",
+      consent.note,
     ];
     if (httpStatus && httpStatus >= 400) {
       notes.push(`The page responded with HTTP ${httpStatus}.`);
@@ -267,9 +356,10 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
       html,
       containers,
       cookies,
-      hits,
+      hits: consent.after ? consent.after.hits : beforeHits,
       firstParty: UNKNOWN_SHAPE,
       observedConsentDenied,
+      consent,
       notes,
       degradedReason: null,
       durationMs: Date.now() - started,

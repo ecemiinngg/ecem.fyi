@@ -26,6 +26,7 @@ const CMP_SIGNATURES: { name: string; pattern: RegExp }[] = [
   { name: "Axeptio", pattern: /axept\.io|axeptio/i },
   { name: "CookieScript", pattern: /cookie-script\.com/i },
   { name: "Complianz", pattern: /complianz/i },
+  { name: "Google Funding Choices", pattern: /fundingchoicesmessages\.google\.com|googlefc|fc-consent-root/i },
   { name: "Shopify customer privacy", pattern: /Shopify\.customerPrivacy|privacy-banner|consent-tracking-api/i },
 ];
 

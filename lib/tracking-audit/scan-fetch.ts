@@ -46,6 +46,7 @@ export async function scanSource(url: URL, degradedReason: string | null): Promi
     hits: [],
     firstParty: UNKNOWN_SHAPE,
     observedConsentDenied: null,
+    consent: null,
     notes,
     degradedReason,
     durationMs: Date.now() - started,

@@ -148,6 +148,7 @@ const facts: ScanFacts = {
     note: "Google tags used a Google host.",
   },
   observedConsentDenied: null,
+  consent: null,
   notes: [],
   degradedReason: null,
   durationMs: 1200,

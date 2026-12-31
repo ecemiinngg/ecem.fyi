@@ -21,6 +21,20 @@ export function reportToMarkdown(report: AuditReport): string {
     lines.push(`> ${report.degradedReason}`, "");
   }
 
+  if (report.consentComparison) {
+    lines.push("## Before and after consent", "");
+    lines.push(`- Banner: ${report.consentComparison.banner}`);
+    lines.push(`- Accept: ${report.consentComparison.accept}`);
+    lines.push("");
+    lines.push("| Signal | Before consent | After consent |");
+    lines.push("| --- | --- | --- |");
+    const afterByLabel = new Map(report.consentComparison.after.map((line) => [line.label, line.value]));
+    for (const line of report.consentComparison.before) {
+      lines.push(`| ${line.label} | ${line.value} | ${afterByLabel.get(line.label) ?? "not recorded"} |`);
+    }
+    lines.push("");
+  }
+
   lines.push("## Checks", "");
   for (const item of report.checks) {
     lines.push(`### ${item.title}`);

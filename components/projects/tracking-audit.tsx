@@ -118,9 +118,10 @@ export default function TrackingAudit() {
           </Button>
         </div>
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          The scan loads the public page from the outside. It does not log in,
-          click the consent banner, or store the URL you enter. A browser scan
-          can take up to half a minute.
+          The scan loads the public page from the outside. It records the page
+          before consent, clicks Accept when it can find the banner, and records
+          the page again. It does not log in or store the URL you enter. A
+          browser scan can take up to a minute.
         </p>
         <noscript>
           <p className="mt-3 text-sm text-muted">
@@ -155,7 +156,8 @@ export default function TrackingAudit() {
 
       {loading && (
         <p className="text-sm text-muted" aria-live="polite">
-          Loading the page, watching tags and cookies, then scoring the checks.
+          Loading the page, recording tags before consent, accepting the banner
+          when it can, then scoring both views.
         </p>
       )}
 
@@ -211,6 +213,40 @@ export default function TrackingAudit() {
               </p>
             )}
           </header>
+
+          {report.consentComparison && (
+            <div className="border-b border-line px-5 py-6 sm:px-8">
+              <h3 className="mb-2 font-serif text-2xl italic text-ink">
+                Before and after consent
+              </h3>
+              <p className="mb-4 text-sm leading-relaxed text-muted">
+                {report.consentComparison.banner}. {report.consentComparison.accept}
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full table-fixed text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-line text-xs uppercase tracking-[0.08em] text-muted">
+                      <th className="w-[22%] py-2 pr-3 font-semibold">Signal</th>
+                      <th className="py-2 pr-3 font-semibold">Before consent</th>
+                      <th className="py-2 font-semibold">After consent</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.consentComparison.before.map((line) => (
+                      <tr key={line.label} className="border-b border-line align-top">
+                        <td className="py-2 pr-3 text-muted">{line.label}</td>
+                        <td className="py-2 pr-3 break-words text-ink">{line.value}</td>
+                        <td className="py-2 break-words text-ink">
+                          {report.consentComparison?.after.find((item) => item.label === line.label)
+                            ?.value ?? "not recorded"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
           <div className="grid gap-3 p-5 sm:grid-cols-2 sm:p-8 xl:grid-cols-3">
             {Object.values(report.panels).map((panel) => (

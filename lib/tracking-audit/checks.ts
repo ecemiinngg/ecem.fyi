@@ -606,13 +606,16 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
       });
     }
     if (ids.pixelIds.length === 1 || metaHits.length > 0) {
+      const pixelLabel = ids.pixelIds[0];
       return check({
         id: "meta-duplicate-pixel",
         group: "Meta",
         title: "Duplicate or multiple pixels",
         status: "pass",
         evidence: browser && metaHits.length > 0 ? "observed" : "inferred",
-        detail: "One pixel ID was found, and it was not initialised twice in the page source.",
+        detail: pixelLabel
+          ? `Pixel ${pixelLabel} was found, and it was not initialised twice in the page source.`
+          : "A Meta hit was observed, and no pixel ID was initialised twice in the page source.",
       });
     }
     return check({
@@ -1157,7 +1160,7 @@ function buildPanels(facts: ScanFacts, checks: AuditCheck[]): AuditReport["panel
       title: "Meta",
       status: panelStatus(checks, ["meta-pixel", "meta-duplicate-pixel", "meta-event-id"]),
       lines: [
-        { label: "Pixel IDs", value: list(ids.pixelIds) },
+        { label: "Pixel IDs", value: shortList(ids.pixelIds) },
         {
           label: "Hits",
           value: String(facts.hits.filter((hit) => hit.vendor === "meta").length),

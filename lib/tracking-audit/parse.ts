@@ -291,12 +291,17 @@ export function classifyHit(rawUrl: string, postData?: string | null): HitRecord
   if (vendor === "other") return null;
 
   const params = paramsOf(url);
+  const metaPixelId = params.get("id");
   const measurementId =
-    params.get("tid") ||
-    params.get("id") ||
-    params.get("aw") ||
-    url.pathname.match(/AW-\d+/)?.[0] ||
-    null;
+    vendor === "meta"
+      ? metaPixelId && /^\d{5,20}$/.test(metaPixelId)
+        ? metaPixelId
+        : null
+      : params.get("tid") ||
+        params.get("id") ||
+        params.get("aw") ||
+        url.pathname.match(/AW-\d+/)?.[0] ||
+        null;
   const eventName =
     params.get("en") ||
     params.get("ev") ||

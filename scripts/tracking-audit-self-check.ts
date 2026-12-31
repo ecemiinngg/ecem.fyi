@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { buildReport } from "../lib/tracking-audit/checks";
 import { reportToMarkdown } from "../lib/tracking-audit/format";
-import { extractHtmlSignals, parseGtmContainer } from "../lib/tracking-audit/parse";
+import { classifyHit, extractHtmlSignals, parseGtmContainer } from "../lib/tracking-audit/parse";
 import { normalizeInputUrl, resolvePublicUrl } from "../lib/tracking-audit/ssrf";
 import type { ScanFacts } from "../lib/tracking-audit/types";
 
@@ -51,6 +51,15 @@ assert.deepEqual(container.transportUrls, ["https://metrics.shop.example"]);
 assert.ok(container.ga4Ids.includes("G-TEST1234"));
 assert.ok(container.adsIds.includes("AW-123456789"));
 assert.equal(container.mentionsConversionLinker, true);
+
+const postedPixel = classifyHit(
+  "https://www.facebook.com/tr/",
+  "id=1689016458013442&ev=PageView&dl=https%3A%2F%2Fwww.allbirds.com%2F",
+);
+assert.equal(postedPixel?.vendor, "meta");
+assert.equal(postedPixel?.measurementId, "1689016458013442");
+assert.equal(postedPixel?.eventName, "PageView");
+assert.equal(classifyHit("https://www.facebook.com/tr/")?.measurementId, null);
 
 assert.throws(() => normalizeInputUrl("file:///etc/passwd"));
 assert.throws(() => normalizeInputUrl("https://user:pass@example.com"));
@@ -159,6 +168,40 @@ assert.equal(byId["cookie-writers"].evidence, "observed");
 assert.ok(report.score.failed >= 5);
 assert.match(reportToMarkdown(report), /Tracking audit: shop.example/);
 assert.doesNotMatch(reportToMarkdown(report), /buyer@example.com/);
+
+const hitOnlyFacts: ScanFacts = {
+  ...facts,
+  html: {
+    ...facts.html,
+    pixelInitIds: [],
+    pixelInitCounts: {},
+  },
+  hits: [
+    {
+      host: "www.facebook.com",
+      path: "/tr/",
+      vendor: "meta",
+      eventName: "PageView",
+      measurementId: "1689016458013442",
+      gcs: null,
+      gcd: null,
+      eventId: null,
+      hasEnhancedSignal: false,
+      piiKinds: [],
+      redactedUrl: "https://www.facebook.com/tr/",
+    },
+  ],
+};
+const hitOnlyReport = buildReport(hitOnlyFacts);
+assert.deepEqual(hitOnlyReport.signals.pixelIds, ["1689016458013442"]);
+assert.equal(
+  hitOnlyReport.panels.meta.lines.find((line) => line.label === "Pixel IDs")?.value,
+  "1689016458013442",
+);
+assert.match(
+  hitOnlyReport.checks.find((check) => check.id === "meta-pixel")?.detail ?? "",
+  /1689016458013442/,
+);
 
   console.log("tracking-audit self-check passed", report.score);
 }

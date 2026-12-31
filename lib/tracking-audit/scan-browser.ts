@@ -18,6 +18,21 @@ export function isBrowserBusy(): boolean {
   return browserBusy;
 }
 
+async function readPostData(request: {
+  postData(): string | undefined;
+  hasPostData(): boolean;
+  fetchPostData(): Promise<string | undefined>;
+}): Promise<string | undefined> {
+  const immediate = request.postData();
+  if (immediate) return immediate;
+  if (!request.hasPostData()) return undefined;
+  try {
+    return await request.fetchPostData();
+  } catch {
+    return undefined;
+  }
+}
+
 function withTestGclid(url: URL): URL {
   const next = new URL(url.toString());
   next.searchParams.set("gclid", TEST_GCLID);
@@ -96,7 +111,7 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
             return;
           }
           await assertPublicRequestUrl(requestUrl);
-          const hit = classifyHit(requestUrl, request.postData());
+          const hit = classifyHit(requestUrl, await readPostData(request));
           if (hit) hits.push(hit);
           await request.continue();
         } catch {

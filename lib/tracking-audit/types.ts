@@ -90,6 +90,21 @@ export type FirstPartyShape = {
   note: string;
 };
 
+export type ConsentPhaseSnapshot = {
+  hits: HitRecord[];
+  cookies: CookieRecord[];
+};
+
+export type ConsentObservation = {
+  bannerFound: boolean;
+  cmp: string | null;
+  acceptClicked: boolean;
+  acceptLabel: string | null;
+  note: string;
+  before: ConsentPhaseSnapshot;
+  after: ConsentPhaseSnapshot | null;
+};
+
 export type ScanFacts = {
   mode: ScanMode;
   requestedUrl: string;
@@ -105,6 +120,7 @@ export type ScanFacts = {
   hits: HitRecord[];
   firstParty: FirstPartyShape;
   observedConsentDenied: boolean | null;
+  consent: ConsentObservation | null;
   notes: string[];
   degradedReason: string | null;
   durationMs: number;
@@ -156,6 +172,12 @@ export type AuditReport = {
     consent: AuditPanel;
     privacy: AuditPanel;
   };
+  consentComparison: {
+    banner: string;
+    accept: string;
+    before: { label: string; value: string }[];
+    after: { label: string; value: string }[];
+  } | null;
   cookies: CookieRecord[];
   signals: {
     gtmIds: string[];
@@ -175,7 +197,7 @@ export const BLIND_SPOTS = [
   "The gap between GA4, Google Ads, and the order backend. That comparison needs the accounts and the order export.",
   "Enhanced conversions or hashed user data that only fire on a thank-you page.",
   "Whether a tag is paused in a workspace, or a published version differs from what Preview shows.",
-  "Consent choices after a visitor clicks Accept or Reject. This scan stays on the first view and does not click the banner.",
+  "The reject path and consent withdrawal. This scan records the first view, then clicks Accept when it can. It does not click Reject or withdraw consent.",
 ] as const;
 
 export const TEST_GCLID = "EAIaIQobChMItrackingAuditTest01";

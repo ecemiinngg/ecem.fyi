@@ -7,9 +7,8 @@ import { resolvePublicUrl } from "./ssrf";
 import type { AuditReport, ScanFacts } from "./types";
 
 function refreshSafariNotes(facts: ScanFacts): ScanFacts {
-  return {
-    ...facts,
-    cookies: facts.cookies.map((cookie) => {
+  const refresh = (cookies: ScanFacts["cookies"]) =>
+    cookies.map((cookie) => {
       const safari = safariEstimate(
         cookie.source,
         cookie.httpOnly,
@@ -17,7 +16,19 @@ function refreshSafariNotes(facts: ScanFacts): ScanFacts {
         facts.firstParty,
       );
       return { ...cookie, safariCapDays: safari.days, safariNote: safari.note };
-    }),
+    });
+  return {
+    ...facts,
+    cookies: refresh(facts.cookies),
+    consent: facts.consent
+      ? {
+          ...facts.consent,
+          before: { ...facts.consent.before, cookies: refresh(facts.consent.before.cookies) },
+          after: facts.consent.after
+            ? { ...facts.consent.after, cookies: refresh(facts.consent.after.cookies) }
+            : null,
+        }
+      : null,
   };
 }
 
@@ -49,7 +60,7 @@ export async function runAudit(rawUrl: string): Promise<AuditReport> {
     try {
       const browserScan = scanBrowser(url);
       browserScan.catch(() => undefined);
-      facts = await withTimeout(browserScan, 32_000);
+      facts = await withTimeout(browserScan, 52_000);
     } catch {
       facts = await scanSource(
         url,

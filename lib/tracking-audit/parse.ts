@@ -26,6 +26,7 @@ const CMP_SIGNATURES: { name: string; pattern: RegExp }[] = [
   { name: "Axeptio", pattern: /axept\.io|axeptio/i },
   { name: "CookieScript", pattern: /cookie-script\.com/i },
   { name: "Complianz", pattern: /complianz/i },
+  { name: "Google Funding Choices", pattern: /fundingchoicesmessages\.google\.com|googlefc|fc-consent-root/i },
   { name: "Shopify customer privacy", pattern: /Shopify\.customerPrivacy|privacy-banner|consent-tracking-api/i },
 ];
 
@@ -291,12 +292,17 @@ export function classifyHit(rawUrl: string, postData?: string | null): HitRecord
   if (vendor === "other") return null;
 
   const params = paramsOf(url);
+  const metaPixelId = params.get("id");
   const measurementId =
-    params.get("tid") ||
-    params.get("id") ||
-    params.get("aw") ||
-    url.pathname.match(/AW-\d+/)?.[0] ||
-    null;
+    vendor === "meta"
+      ? metaPixelId && /^\d{5,20}$/.test(metaPixelId)
+        ? metaPixelId
+        : null
+      : params.get("tid") ||
+        params.get("id") ||
+        params.get("aw") ||
+        url.pathname.match(/AW-\d+/)?.[0] ||
+        null;
   const eventName =
     params.get("en") ||
     params.get("ev") ||

@@ -107,6 +107,11 @@
     }
   },
   "project": {
+    "tracking-audit": {
+      "motif": "audit",
+      "lines": ["Tracking", "audit"],
+      "alt": "Illustration of a short checklist with pass, warn, and fail marks."
+    },
     "gtm-measurement-skill": {
       "motif": "consent",
       "lines": ["GTM", "Measurement"],

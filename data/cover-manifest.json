@@ -86,6 +86,10 @@
     }
   },
   "project": {
+    "tracking-audit": {
+      "src": "/images/covers/project-tracking-audit.png",
+      "alt": "Illustration of a short checklist with pass, warn, and fail marks."
+    },
     "gtm-measurement-skill": {
       "src": "/images/covers/project-gtm-measurement-skill.png",
       "alt": "Illustration of a page with a consent banner and accept and reject choices."

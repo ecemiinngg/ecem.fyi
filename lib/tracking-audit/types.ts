@@ -124,6 +124,7 @@ export type ScanFacts = {
   notes: string[];
   degradedReason: string | null;
   pageBlocked: boolean;
+  visitorScan: boolean;
   durationMs: number;
 };
 
@@ -154,6 +155,8 @@ export type AuditReport = {
   mode: ScanMode;
   modeLabel: string;
   degradedReason: string | null;
+  pageBlocked: boolean;
+  visitorScan: boolean;
   durationMs: number;
   score: {
     percent: number;

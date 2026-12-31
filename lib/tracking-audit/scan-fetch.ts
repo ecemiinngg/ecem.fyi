@@ -59,6 +59,7 @@ export async function scanSource(url: URL, degradedReason: string | null): Promi
     notes,
     degradedReason: blockedReason ?? degradedReason,
     pageBlocked: Boolean(blockedReason),
+    visitorScan: false,
     durationMs: Date.now() - started,
   };
 }

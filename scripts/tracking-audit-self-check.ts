@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { buildReport } from "../lib/tracking-audit/checks";
 import { reportToMarkdown } from "../lib/tracking-audit/format";
 import { blockedPageReason } from "../lib/tracking-audit/blocked";
+import { parseBrowserScan } from "../lib/tracking-audit/browser-scan";
 import { classifyHit, extractHtmlSignals, parseGtmContainer } from "../lib/tracking-audit/parse";
 import { normalizeInputUrl, resolvePublicUrl } from "../lib/tracking-audit/ssrf";
 import type { ScanFacts } from "../lib/tracking-audit/types";
@@ -183,6 +184,7 @@ const facts: ScanFacts = {
   notes: [],
   degradedReason: null,
   pageBlocked: false,
+  visitorScan: false,
   durationMs: 1200,
 };
 
@@ -276,6 +278,64 @@ assert.equal(blockedReport.consentComparison?.banner, "Not detectable");
 assert.doesNotMatch(blockedReport.consentComparison?.banner ?? "", /No banner found/);
 assert.match(reportToMarkdown(blockedReport), /bot-protection challenge/);
 assert.match(reportToMarkdown(blockedReport), /Score: not scored/);
+assert.equal(blockedReport.pageBlocked, true);
+
+const browserPayload = parseBrowserScan({
+  tool: "tracking-audit-browser",
+  version: 1,
+  pageUrl: "https://shop.example/",
+  before: {
+    capturedAt: "2026-12-31T00:00:00.000Z",
+    url: "https://shop.example/",
+    title: "Fixture shop",
+    resources: [
+      "https://www.googletagmanager.com/gtm.js?id=GTM-AAAA111",
+      "https://www.google-analytics.com/g/collect?v=2&tid=G-TEST1234&en=page_view&gcs=G100",
+    ],
+    cookieNames: ["_ga"],
+    gtmIds: ["GTM-AAAA111"],
+    pixelIds: ["123456789012345"],
+    cmp: "OneTrust",
+    consentState: "default: ads denied, analytics denied",
+    consentDefault: {
+      command: "default",
+      ad_storage: "denied",
+      analytics_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    },
+    bannerVisible: true,
+  },
+  after: {
+    capturedAt: "2026-12-31T00:00:05.000Z",
+    url: "https://shop.example/",
+    title: "Fixture shop",
+    resources: [
+      "https://www.google-analytics.com/g/collect?v=2&tid=G-TEST1234&en=page_view&gcs=G111",
+      "https://www.facebook.com/tr/?id=123456789012345&ev=PageView",
+    ],
+    cookieNames: ["_ga", "_fbp"],
+    gtmIds: ["GTM-AAAA111"],
+    pixelIds: ["123456789012345"],
+    cmp: "OneTrust",
+    consentState: "update: ads granted, analytics granted",
+    consentDefault: {
+      command: "update",
+      ad_storage: "granted",
+      analytics_storage: "granted",
+    },
+    bannerVisible: false,
+  },
+});
+assert.equal(browserPayload.before.cookieNames[0], "_ga");
+assert.throws(() =>
+  parseBrowserScan({
+    tool: "tracking-audit-browser",
+    version: 1,
+    pageUrl: "https://shop.example/",
+    before: { cookieNames: ["_ga=secret"], resources: [] },
+  }),
+);
 
   console.log("tracking-audit self-check passed", report.score);
 }

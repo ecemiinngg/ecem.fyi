@@ -1,18 +1,28 @@
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_HITS = 6;
+const MAX_BROWSER_SCORES = 20;
 
 const hits = new Map<string, number[]>();
+const browserScores = new Map<string, number[]>();
 
-export function allowScan(ip: string): boolean {
+function allow(store: Map<string, number[]>, ip: string, max: number): boolean {
   const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((time) => now - time < WINDOW_MS);
-  if (recent.length >= MAX_HITS) {
-    hits.set(ip, recent);
+  const recent = (store.get(ip) ?? []).filter((time) => now - time < WINDOW_MS);
+  if (recent.length >= max) {
+    store.set(ip, recent);
     return false;
   }
   recent.push(now);
-  hits.set(ip, recent);
+  store.set(ip, recent);
   return true;
+}
+
+export function allowScan(ip: string): boolean {
+  return allow(hits, ip, MAX_HITS);
+}
+
+export function allowBrowserScore(ip: string): boolean {
+  return allow(browserScores, ip, MAX_BROWSER_SCORES);
 }
 
 export function clientIp(request: Request): string {

@@ -148,6 +148,94 @@ function withTestGclid(url: URL): URL {
   return next;
 }
 
+function chromeMajor(version: string): string {
+  return version.match(/(\d+)\./)?.[1] ?? "131";
+}
+
+function platformFromUserAgent(userAgent: string): {
+  platform: string;
+  platformVersion: string;
+  navigatorPlatform: string;
+} {
+  if (/Windows/i.test(userAgent)) {
+    return { platform: "Windows", platformVersion: "15.0.0", navigatorPlatform: "Win32" };
+  }
+  if (/Mac OS X|Macintosh/i.test(userAgent)) {
+    return { platform: "macOS", platformVersion: "14.0.0", navigatorPlatform: "MacIntel" };
+  }
+  return { platform: "Linux", platformVersion: "6.5.0", navigatorPlatform: "Linux x86_64" };
+}
+
+async function applyBrowserProfile(
+  page: {
+    setUserAgent(options: {
+      userAgent: string;
+      platform?: string;
+      userAgentMetadata?: {
+        brands: { brand: string; version: string }[];
+        fullVersionList?: { brand: string; version: string }[];
+        fullVersion: string;
+        platform: string;
+        platformVersion: string;
+        architecture: string;
+        model: string;
+        mobile: boolean;
+      };
+    }): Promise<void>;
+    setExtraHTTPHeaders(headers: Record<string, string>): Promise<void>;
+    emulateTimezone(timezone: string): Promise<void>;
+    evaluateOnNewDocument(fn: () => void): Promise<unknown>;
+    createCDPSession(): Promise<{ send(method: string, params?: Record<string, string>): Promise<unknown> }>;
+  },
+  browser: { version(): Promise<string>; userAgent(): Promise<string> },
+) {
+  const version = await browser.version();
+  const major = chromeMajor(version);
+  const fullVersion = version.match(/\d+\.\d+\.\d+\.\d+/)?.[0] ?? `${major}.0.0.0`;
+  const rawUserAgent = (await browser.userAgent()).replace(/HeadlessChrome\//g, "Chrome/");
+  const platform = platformFromUserAgent(rawUserAgent);
+  const brands = [
+    { brand: "Google Chrome", version: major },
+    { brand: "Chromium", version: major },
+    { brand: "Not_A Brand", version: "24" },
+  ];
+  await page.setUserAgent({
+    userAgent: rawUserAgent,
+    platform: platform.navigatorPlatform,
+    userAgentMetadata: {
+      brands,
+      fullVersionList: [
+        { brand: "Google Chrome", version: fullVersion },
+        { brand: "Chromium", version: fullVersion },
+        { brand: "Not_A Brand", version: "10.0.0.0" },
+      ],
+      fullVersion,
+      platform: platform.platform,
+      platformVersion: platform.platformVersion,
+      architecture: "x86",
+      model: "",
+      mobile: false,
+    },
+  });
+  await page.setExtraHTTPHeaders({
+    "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+  });
+  await page.emulateTimezone("Europe/Istanbul");
+  try {
+    const session = await page.createCDPSession();
+    await session.send("Emulation.setLocaleOverride", { locale: "tr-TR" });
+  } catch {
+    // Locale override is best-effort. Accept-Language and navigator.language still apply.
+  }
+  await page.evaluateOnNewDocument(() => {
+    Object.defineProperty(navigator, "language", { get: () => "tr-TR" });
+    Object.defineProperty(navigator, "languages", { get: () => ["tr-TR", "tr", "en-US", "en"] });
+    Object.defineProperty(Navigator.prototype, "webdriver", { get: () => undefined });
+    const chromeWindow = window as unknown as { chrome?: { runtime?: unknown } };
+    if (!chromeWindow.chrome) chromeWindow.chrome = { runtime: {} };
+  });
+}
+
 async function launchBrowser() {
   const puppeteer = await import("puppeteer-core");
   const onServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
@@ -157,12 +245,16 @@ async function launchBrowser() {
     chromium.setGraphicsMode = false;
     return puppeteer.default.launch({
       args: await puppeteer.default.defaultArgs({
-        args: chromium.args,
+        args: [
+          ...chromium.args,
+          "--lang=tr-TR",
+          "--disable-blink-features=AutomationControlled",
+        ],
         headless: "shell",
       }),
       defaultViewport: {
-        width: 1280,
-        height: 800,
+        width: 1366,
+        height: 768,
         deviceScaleFactor: 1,
         hasTouch: false,
         isLandscape: true,
@@ -182,8 +274,11 @@ async function launchBrowser() {
       "--disable-setuid-sandbox",
       "--disable-dev-shm-usage",
       "--disable-gpu",
+      "--lang=tr-TR",
+      "--window-size=1366,768",
+      "--disable-blink-features=AutomationControlled",
     ],
-    defaultViewport: { width: 1280, height: 800 },
+    defaultViewport: { width: 1366, height: 768 },
   });
 }
 
@@ -198,12 +293,7 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
   try {
     browser = await launchBrowser();
     const page = await browser.newPage();
-    await page.setUserAgent(
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    );
-    await page.setExtraHTTPHeaders({
-      "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
-    });
+    await applyBrowserProfile(page, browser);
     await page.setRequestInterception(true);
 
     const hits: HitRecord[] = [];
@@ -271,7 +361,7 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
 
     let blockedReason = await readBlock();
     if (blockedReason) {
-      const deadline = Date.now() + 8_000;
+      const deadline = Date.now() + 18_000;
       while (blockedReason && Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 500));
         blockedReason = await readBlock();
@@ -317,6 +407,7 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
         ],
         degradedReason: blockedReason,
         pageBlocked: true,
+        visitorScan: false,
         durationMs: Date.now() - started,
       };
     }
@@ -430,6 +521,7 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
       notes,
       degradedReason: null,
       pageBlocked: false,
+      visitorScan: false,
       durationMs: Date.now() - started,
     };
   } finally {

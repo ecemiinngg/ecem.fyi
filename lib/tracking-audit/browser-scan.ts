@@ -194,7 +194,7 @@ export async function factsFromBrowserScan(payload: BrowserScanPayload): Promise
     bannerFound,
     cmp: payload.before.cmp ?? payload.after?.cmp ?? null,
     acceptClicked,
-    acceptLabel: acceptClicked ? "Accepted in your browser" : null,
+    acceptLabel: acceptClicked ? "Accept" : null,
     note: acceptClicked
       ? "This report was built from two snapshots in your own browser, before and after consent."
       : bannerFound

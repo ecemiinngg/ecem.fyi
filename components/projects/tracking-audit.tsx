@@ -93,7 +93,9 @@ function BrowserScanPanel({
         The snippet collects measurement request URLs, Consent Mode commands, GTM
         and Meta IDs, the consent platform, and cookie names. It does not collect
         cookie values, request bodies, or personal data. Performance entries can
-        miss a POST body, so a Google hit may appear without a gcs value.
+        miss a POST body, so a Google hit may appear without a gcs value. If a
+        site blocks injected scripts, paste the console snippet instead of the
+        bookmarklet.
       </p>
       <div className="mb-4 flex flex-wrap gap-3">
         <Button
@@ -104,12 +106,13 @@ function BrowserScanPanel({
         >
           {copied === "snippet" ? "Snippet copied" : "Copy console snippet"}
         </Button>
-        <a
-          href={bookmarklet}
-          className="inline-flex min-h-11 items-center text-sm text-ink underline decoration-highlight underline-offset-4"
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => copy("bookmarklet", bookmarklet)}
         >
-          Drag this bookmarklet: Scan this shop
-        </a>
+          {copied === "bookmarklet" ? "Bookmarklet copied" : "Copy bookmarklet"}
+        </Button>
       </div>
       {snippet && (
         <textarea

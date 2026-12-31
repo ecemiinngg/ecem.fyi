@@ -3,7 +3,7 @@
   var EMAIL = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
   var PHONE = /\+\d{8,15}\b/g;
   var MEASUREMENT =
-    /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|googleadservices\.com|googleads\.g\.doubleclick\.net|doubleclick\.net|facebook\.com\/tr|facebook\.net|\/g\/collect|\/j\/collect|\/ccm\/collect|\/gtm\.js|\/gtag\/js|\/pagead\//i;
+    /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|googleadservices\.com|googleads\.g\.doubleclick\.net|doubleclick\.net|facebook\.com\/tr|facebook\.net|\/g\/collect|\/g\/s\/collect|\/j\/collect|\/ccm\/collect|\/ccm\/s\/collect|\/gtm\.js|\/gtag\/js|\/pagead\//i;
 
   function redact(value) {
     return String(value || "")

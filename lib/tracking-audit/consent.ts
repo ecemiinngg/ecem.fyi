@@ -22,6 +22,8 @@ const ACCEPT_SELECTORS = [
   ".fc-cta-consent",
   "#tarteaucitronPersonalize2",
   "[data-tid='banner-accept']",
+  "#cookieseal-banner-accept",
+  "#cookieseal-banner-accept-all",
 ];
 
 const CMP_FROM_PAGE = `
@@ -40,6 +42,8 @@ const CMP_FROM_PAGE = `
     ["iubenda", /iubenda/i],
     ["Complianz", /complianz/i],
     ["Google Funding Choices", /fundingchoicesmessages\\.google\\.com|googlefc|fc-consent-root/i],
+    ["Efilli", /efilli|efilli-layout/i],
+    ["CookieSeal", /cookieseal|cookie-seal|assets\\.cookieseal\\.com/i],
   ];
   for (const [name, pattern] of signatures) {
     if (pattern.test(html) || pattern.test(location.href)) return name;
@@ -59,6 +63,7 @@ function consentUiScript(): string {
     const acceptSelectors = ${JSON.stringify(ACCEPT_SELECTORS)};
     const reject = /reject|decline|deny|manage|settings|preferences|customize|customise|necessary only|only necessary|reddet|ayar|tercih|yönet|yonet|sadece gerekli/i;
     const accept = /accept all|allow all|accept cookies|accept and close|i agree|agree and|kabul et|tümünü kabul|tumunu kabul|hepsini kabul|çerezleri kabul|cerezleri kabul|onayla|kabul ediyorum|^accept$|^agree$|^allow$/i;
+    const preferAll = /accept all|allow all|tümünü kabul|tumunu kabul|hepsini kabul|çerezleri kabul|cerezleri kabul/i;
 
     const visible = (element) => {
       const style = window.getComputedStyle(element);
@@ -76,6 +81,17 @@ function consentUiScript(): string {
     };
     walk(document);
 
+    const labelOf = (element) => (element.innerText || element.value || element.getAttribute("aria-label") || element.textContent || "").replace(/\\s+/g, " ").trim();
+    const innermost = (element, label) => {
+      const children = element.querySelectorAll ? element.querySelectorAll("button, a, [role='button'], div, span") : [];
+      for (const child of children) {
+        if (child === element) continue;
+        const childLabel = labelOf(child);
+        if (childLabel && childLabel.length <= 48 && childLabel === label) return false;
+      }
+      return true;
+    };
+
     let bannerFound = false;
     let acceptLabel = null;
     for (const root of roots) {
@@ -83,19 +99,19 @@ function consentUiScript(): string {
         const button = root.querySelector(selector);
         if (button && visible(button)) {
           bannerFound = true;
-          acceptLabel = (button.innerText || button.textContent || selector).trim().slice(0, 80);
+          acceptLabel = labelOf(button).slice(0, 80) || selector;
           return { bannerFound, acceptLabel };
         }
       }
-      const candidates = root.querySelectorAll("button, a, [role='button'], input[type='button'], input[type='submit']");
+      const candidates = root.querySelectorAll("button, a, [role='button'], input[type='button'], input[type='submit'], div, span");
       for (const candidate of candidates) {
-        const label = (candidate.innerText || candidate.value || candidate.getAttribute("aria-label") || "").replace(/\\s+/g, " ").trim();
-        if (!label || label.length > 48 || reject.test(label) || !accept.test(label) || !visible(candidate)) continue;
+        const label = labelOf(candidate);
+        if (!label || label.length > 48 || reject.test(label) || !accept.test(label) || !visible(candidate) || !innermost(candidate, label)) continue;
         bannerFound = true;
-        if (!acceptLabel) acceptLabel = label;
+        if (!acceptLabel || (preferAll.test(label) && !preferAll.test(acceptLabel))) acceptLabel = label;
       }
-      const banner = root.querySelector("[id*='cookie' i], [class*='cookie' i], [id*='consent' i], [class*='consent' i], [aria-label*='cookie' i], [aria-label*='consent' i]");
-      if (banner && visible(banner)) bannerFound = true;
+      const banner = root.querySelector("[id*='cookie' i], [class*='cookie' i], [id*='consent' i], [class*='consent' i], [aria-label*='cookie' i], [aria-label*='consent' i], efilli-layout-dynamic, #cookieseal-banner, #onetrust-banner-sdk");
+      if (banner && (visible(banner) || (banner.shadowRoot && banner.shadowRoot.textContent && banner.shadowRoot.textContent.trim()))) bannerFound = true;
     }
     return { bannerFound, acceptLabel };
   })()`;
@@ -120,9 +136,20 @@ function clickScript(): string {
       }
     };
     walk(document);
+    const preferAll = /accept all|allow all|tümünü kabul|tumunu kabul|hepsini kabul|çerezleri kabul|cerezleri kabul/i;
+    const labelOf = (element) => (element.innerText || element.value || element.getAttribute("aria-label") || element.textContent || "").replace(/\\s+/g, " ").trim();
+    const innermost = (element, label) => {
+      const children = element.querySelectorAll ? element.querySelectorAll("button, a, [role='button'], div, span") : [];
+      for (const child of children) {
+        if (child === element) continue;
+        const childLabel = labelOf(child);
+        if (childLabel && childLabel.length <= 48 && childLabel === label) return false;
+      }
+      return true;
+    };
     const click = (element) => {
       element.click();
-      return (element.innerText || element.textContent || element.value || "Accept").replace(/\\s+/g, " ").trim().slice(0, 80);
+      return labelOf(element).slice(0, 80) || "Accept";
     };
     for (const root of roots) {
       for (const selector of acceptSelectors) {
@@ -130,15 +157,20 @@ function clickScript(): string {
         if (button && visible(button)) return click(button);
       }
     }
+    let chosen = null;
+    let chosenLabel = null;
     for (const root of roots) {
-      const candidates = root.querySelectorAll("button, a, [role='button'], input[type='button'], input[type='submit']");
+      const candidates = root.querySelectorAll("button, a, [role='button'], input[type='button'], input[type='submit'], div, span");
       for (const candidate of candidates) {
-        const label = (candidate.innerText || candidate.value || candidate.getAttribute("aria-label") || "").replace(/\\s+/g, " ").trim();
-        if (!label || label.length > 48 || reject.test(label) || !accept.test(label) || !visible(candidate)) continue;
-        return click(candidate);
+        const label = labelOf(candidate);
+        if (!label || label.length > 48 || reject.test(label) || !accept.test(label) || !visible(candidate) || !innermost(candidate, label)) continue;
+        if (!chosen || (preferAll.test(label) && !preferAll.test(chosenLabel || ""))) {
+          chosen = candidate;
+          chosenLabel = label;
+        }
       }
     }
-    return null;
+    return chosen ? click(chosen) : null;
   })()`;
 }
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { buildReport } from "../lib/tracking-audit/checks";
 import { reportToMarkdown } from "../lib/tracking-audit/format";
+import { blockedPageReason } from "../lib/tracking-audit/blocked";
 import { classifyHit, extractHtmlSignals, parseGtmContainer } from "../lib/tracking-audit/parse";
 import { normalizeInputUrl, resolvePublicUrl } from "../lib/tracking-audit/ssrf";
 import type { ScanFacts } from "../lib/tracking-audit/types";
@@ -37,6 +38,36 @@ assert.deepEqual(signals.gtmIds, ["GTM-AAAA111"]);
 assert.equal(signals.gtagConfigCounts["G-TEST1234"], 2);
 assert.equal(signals.pixelInitCounts["123456789012345"], 2);
 assert.equal(signals.cmp, "OneTrust");
+assert.equal(extractHtmlSignals("<efilli-layout-dynamic></efilli-layout-dynamic>", "https://shop.example/").cmp, "Efilli");
+assert.equal(extractHtmlSignals("<script src=\"https://assets.cookieseal.com/cookie-seal.js\"></script>", "https://shop.example/").cmp, "CookieSeal");
+assert.match(
+  blockedPageReason({
+    title: "Bir dakika lütfen...",
+    html: "<html><title>Bir dakika lütfen...</title><body>Güvenlik doğrulaması yapılıyor</body></html>",
+    url: "https://www.boyner.com.tr/",
+    status: 403,
+    mitigated: "challenge",
+  }) ?? "",
+  /bot-protection challenge/,
+);
+assert.match(
+  blockedPageReason({
+    title: "Attention Required! | Cloudflare",
+    html: "<html><body>Sorry, you have been blocked</body></html>",
+    url: "https://www.lcwaikiki.com/",
+    status: 403,
+  }) ?? "",
+  /bot-protection page/,
+);
+assert.equal(
+  blockedPageReason({
+    title: "Fixture shop",
+    html: "<html><body>Welcome to the shop</body></html>",
+    url: "https://shop.example/",
+    status: 200,
+  }),
+  null,
+);
 assert.equal(signals.consentDefault?.ad_user_data, "denied");
 assert.equal(signals.consentDefault?.beforeGtm, true);
 assert.deepEqual(signals.piiInPageUrl, ["email"]);
@@ -151,6 +182,7 @@ const facts: ScanFacts = {
   consent: null,
   notes: [],
   degradedReason: null,
+  pageBlocked: false,
   durationMs: 1200,
 };
 
@@ -203,6 +235,47 @@ assert.match(
   hitOnlyReport.checks.find((check) => check.id === "meta-pixel")?.detail ?? "",
   /1689016458013442/,
 );
+
+const blockedFacts: ScanFacts = {
+  ...facts,
+  title: "Bir dakika lütfen...",
+  httpStatus: 403,
+  html: {
+    ...facts.html,
+    gtmIds: [],
+    ga4Ids: [],
+    adsIds: [],
+    pixelInitIds: [],
+    pixelInitCounts: {},
+    gtmLoader: false,
+    hardcodedGtag: false,
+    cmp: null,
+  },
+  containers: [],
+  cookies: [],
+  hits: [],
+  consent: {
+    bannerFound: false,
+    cmp: null,
+    acceptClicked: false,
+    acceptLabel: null,
+    note: "The site returned a bot-protection challenge, so the shop never loaded. Tag and consent results are not detectable.",
+    before: { hits: [], cookies: [] },
+    after: null,
+  },
+  degradedReason:
+    "The site returned a bot-protection challenge, so the shop never loaded. Tag and consent results are not detectable.",
+  pageBlocked: true,
+};
+const blockedReport = buildReport(blockedFacts);
+assert.equal(blockedReport.modeLabel, "Blocked before the shop page loaded");
+assert.equal(blockedReport.score.scored, 0);
+assert.equal(blockedReport.score.blind, blockedReport.checks.length);
+assert.ok(blockedReport.checks.every((check) => check.status === "not-detectable"));
+assert.equal(blockedReport.consentComparison?.banner, "Not detectable");
+assert.doesNotMatch(blockedReport.consentComparison?.banner ?? "", /No banner found/);
+assert.match(reportToMarkdown(blockedReport), /bot-protection challenge/);
+assert.match(reportToMarkdown(blockedReport), /Score: not scored/);
 
   console.log("tracking-audit self-check passed", report.score);
 }

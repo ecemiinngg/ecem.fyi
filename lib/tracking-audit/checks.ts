@@ -117,6 +117,48 @@ function gcsMeaning(gcs: string): string {
 }
 
 export function buildChecks(facts: ScanFacts): AuditCheck[] {
+  if (facts.pageBlocked) {
+    const reason =
+      facts.degradedReason ??
+      "The shop page did not load, so this check is not detectable.";
+    const blockedChecks: Array<[string, string, string]> = [
+      ["tag-host", "First-party", "GTM and gtag host"],
+      ["ga4-endpoint", "First-party", "GA4 hit endpoint"],
+      ["first-party-shape", "First-party", "First-party host shape"],
+      ["cookie-writers", "Cookies", "Cookie writer and flags"],
+      ["safari-lifetime", "Cookies", "Safari cookie lifetime"],
+      ["ads-ids", "Google Ads", "Ads tag and conversion IDs"],
+      ["conversion-linker", "Google Ads", "Conversion Linker"],
+      ["enhanced-conversions", "Google Ads", "Enhanced conversion signals"],
+      ["meta-pixel", "Meta", "Meta Pixel"],
+      ["meta-duplicate-pixel", "Meta", "Duplicate or multiple pixels"],
+      ["meta-event-id", "Meta", "eventID for CAPI deduplication"],
+      ["duplicate-page-view", "Double firing", "Duplicate page_view hits"],
+      ["duplicate-config", "Double firing", "Duplicate gtag config"],
+      ["gtag-beside-gtm", "Double firing", "Hardcoded gtag beside GTM"],
+      ["multiple-containers", "Double firing", "Multiple GTM containers"],
+      ["cmp-present", "Consent", "Consent platform"],
+      ["consent-defaults", "Consent", "Consent Mode defaults"],
+      ["consent-hit-signals", "Consent", "gcs and gcd on Google hits"],
+      ["cookies-before-consent", "Consent", "Cookies written before consent"],
+      ["tags-before-consent", "Consent", "Tags firing before consent"],
+      ["consent-update", "Consent", "Consent update after Accept"],
+      ["tags-after-consent", "Consent", "Tags firing after consent"],
+      ["pii-in-urls", "Privacy", "Personal data in URLs or hits"],
+    ];
+    return blockedChecks.map(([id, group, title]) =>
+      check({
+        id,
+        group,
+        title,
+        status: "not-detectable",
+        evidence: "not-detectable",
+        detail: reason,
+        fix: "Open the URL in a normal browser. If the shop loads there, the scan was stopped by a bot challenge or an empty response.",
+      }),
+    );
+  }
+
   const ids = allIds(facts);
   const browser = facts.mode === "browser";
   const ga4Hits = facts.hits.filter((hit) => hit.vendor === "ga4");
@@ -1362,6 +1404,22 @@ function phaseLines(hits: ScanFacts["hits"], cookies: ScanFacts["cookies"]): { l
 }
 
 function buildConsentComparison(facts: ScanFacts): AuditReport["consentComparison"] {
+  if (facts.pageBlocked) {
+    const blocked = [
+      { label: "GA4 hits", value: "not detectable" },
+      { label: "Ads hits", value: "not detectable" },
+      { label: "Meta", value: "not detectable" },
+      { label: "Cookies", value: "not detectable" },
+      { label: "gcs", value: "not detectable" },
+      { label: "eventID", value: "not detectable" },
+    ];
+    return {
+      banner: "Not detectable",
+      accept: facts.degradedReason ?? "The shop page did not load.",
+      before: blocked,
+      after: blocked.map((line) => ({ ...line, value: "not recorded" })),
+    };
+  }
   if (!facts.consent) return null;
   return {
     banner: facts.consent.cmp ?? (facts.consent.bannerFound ? "Consent banner" : "No banner found"),
@@ -1427,7 +1485,13 @@ function buildPanels(facts: ScanFacts, checks: AuditCheck[]): AuditReport["panel
         },
         {
           label: "gclid test",
-          value: facts.gclidTested ? (facts.gclidSurvived ? "gclid kept on the URL" : "gclid dropped") : "not run",
+          value: facts.pageBlocked
+            ? "not detectable"
+            : facts.gclidTested
+              ? facts.gclidSurvived
+                ? "gclid kept on the URL"
+                : "gclid dropped"
+              : "not run",
         },
       ],
     },
@@ -1458,14 +1522,16 @@ function buildPanels(facts: ScanFacts, checks: AuditCheck[]): AuditReport["panel
         "tags-after-consent",
       ]),
       lines: [
-        { label: "CMP", value: facts.consent?.cmp ?? facts.html.cmp ?? "not detected" },
+        { label: "CMP", value: facts.pageBlocked ? "not detectable" : facts.consent?.cmp ?? facts.html.cmp ?? "not detected" },
         {
           label: "Accept",
-          value: facts.consent?.acceptClicked
-            ? facts.consent.acceptLabel ?? "clicked"
-            : facts.consent?.bannerFound
-              ? "not clicked"
-              : "no banner",
+          value: facts.pageBlocked
+            ? "not detectable"
+            : facts.consent?.acceptClicked
+              ? facts.consent.acceptLabel ?? "clicked"
+              : facts.consent?.bannerFound
+                ? "not clicked"
+                : "no banner",
         },
         {
           label: "gcs before",
@@ -1513,8 +1579,9 @@ export function buildReport(facts: ScanFacts): AuditReport {
     hostname: facts.hostname,
     title: facts.title,
     mode: facts.mode,
-    modeLabel:
-      facts.mode === "browser"
+    modeLabel: facts.pageBlocked
+      ? "Blocked before the shop page loaded"
+      : facts.mode === "browser"
         ? "Observed in a browser"
         : "Inferred from page source",
     degradedReason: facts.degradedReason,

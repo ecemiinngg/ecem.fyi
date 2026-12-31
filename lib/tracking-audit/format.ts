@@ -12,7 +12,9 @@ export function reportToMarkdown(report: AuditReport): string {
     `- URL: ${report.finalUrl}`,
     `- Scanned: ${report.scannedAt}`,
     `- Method: ${report.modeLabel}`,
-    `- Score: ${report.score.percent} / 100 (${report.score.points} of ${report.score.scored} scored checks)`,
+    report.score.scored === 0
+      ? `- Score: not scored (${report.score.blind} checks not detectable)`
+      : `- Score: ${report.score.percent} / 100 (${report.score.points} of ${report.score.scored} scored checks)`,
     `- Pass ${report.score.passed} · Warn ${report.score.warned} · Fail ${report.score.failed} · Not detectable ${report.score.blind}`,
     "",
   ];

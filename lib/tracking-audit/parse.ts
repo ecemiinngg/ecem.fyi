@@ -28,6 +28,8 @@ const CMP_SIGNATURES: { name: string; pattern: RegExp }[] = [
   { name: "Complianz", pattern: /complianz/i },
   { name: "Google Funding Choices", pattern: /fundingchoicesmessages\.google\.com|googlefc|fc-consent-root/i },
   { name: "Shopify customer privacy", pattern: /Shopify\.customerPrivacy|privacy-banner|consent-tracking-api/i },
+  { name: "Efilli", pattern: /efilli|efilli-layout/i },
+  { name: "CookieSeal", pattern: /cookieseal|cookie-seal|assets\.cookieseal\.com/i },
 ];
 
 export function redactPii(value: string): string {

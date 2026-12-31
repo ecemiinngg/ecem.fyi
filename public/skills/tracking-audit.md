@@ -54,7 +54,7 @@ Use the same check IDs as the outside scanner where the check overlaps, and add 
 3. Read GA4: data stream, Google tag settings, key events, unwanted referrals, and data retention.
 4. Read Google Ads: auto-tagging, conversion actions, enhanced conversions, and the linked GA4 property.
 5. Read Meta: pixel, event setup, and whether Conversions API events share an event ID with the pixel.
-6. Read consent in two phases. First, with the banner untouched, record Consent Mode defaults, `gcs` / `gcd`, cookies, and any tag that fires before a choice. Then accept consent and record the update: `gcs` moving to `G111`, Conversion Linker, GA4, and the Meta pixel. A tag that fires before consent is a privacy fail. A tag that fires after Accept is a pass. A tag that never fires after Accept is missing or blocked. If the banner cannot be accepted, mark the post-consent checks `not-detectable` rather than failing them.
+6. Read consent in two phases. First, with the banner untouched, record Consent Mode defaults, `gcs` / `gcd`, cookies, and any tag that fires before a choice. Then accept consent and record the update: `gcs` moving to `G111`, Conversion Linker, GA4, and the Meta pixel. A tag that fires before consent is a privacy fail. A tag that fires after Accept is a pass. A tag that never fires after Accept is missing or blocked. If the banner cannot be accepted, mark the post-consent checks `not-detectable` rather than failing them. If the scan is served a bot-protection challenge or an empty page, mark the shop checks `not-detectable`. Do not treat that interstitial as proof that tags or the banner are missing.
 7. Compare, for one recent period, backend orders with GA4 purchases and Ads conversions. Record the gap. Do not "fix" it by changing a tag during the audit.
 8. Write the scored list.
 
@@ -190,9 +190,10 @@ Use the same check IDs as the outside scanner where the check overlaps, and add 
 
 **cmp-present.** Is a consent platform on the page, and does it pass a choice to the tags?
 
-- Look for OneTrust, Cookiebot, Usercentrics, Didomi, iubenda, Complianz, CookieYes, Quantcast, TrustArc, Termly, Osano, and Google Funding Choices. Also look for a custom banner whose accept control says Accept all, Kabul et, Tümünü kabul et, or Onayla, including inside iframes and shadow DOM.
+- Look for OneTrust, Cookiebot, Usercentrics, Didomi, iubenda, Complianz, CookieYes, Quantcast, TrustArc, Termly, Osano, Google Funding Choices, Efilli, and CookieSeal. Also look for a custom banner whose accept control says Accept all, Kabul et, Tümünü kabul et, or Onayla, including inside iframes and shadow DOM. Some Turkish banners put that label on a `div` or `span` rather than a button.
 - `pass` if the banner is found.
 - `warn` if no banner is found.
+- `not-detectable` if the scan never reached the shop page because of a bot challenge or an empty response.
 
 **tags-before-consent.** With the banner untouched, did advertising or analytics tags fire, or were measurement cookies written?
 

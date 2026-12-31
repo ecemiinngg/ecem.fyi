@@ -1,3 +1,4 @@
+import { blockedPageReason } from "./blocked";
 import { clickConsentAccept, waitForConsentUi } from "./consent";
 import { toCookieRecord, type RawCookie } from "./cookies";
 import { inspectContainers } from "./gtm-container";
@@ -200,11 +201,15 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
     await page.setUserAgent(
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     );
+    await page.setExtraHTTPHeaders({
+      "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+    });
     await page.setRequestInterception(true);
 
     const hits: HitRecord[] = [];
     const setCookieNames = new Set<string>();
     let httpStatus: number | null = null;
+    let challengeHeader: string | null = null;
 
     page.on("request", (request) => {
       void (async () => {
@@ -243,6 +248,7 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
       }
       if (response.request().isNavigationRequest() && response.frame() === page.mainFrame()) {
         httpStatus = response.status();
+        challengeHeader = headers["cf-mitigated"] ?? null;
       }
     });
 
@@ -254,8 +260,69 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
     const rawHtml = navigation ? await navigation.text().catch(() => "") : "";
     await settle(page);
 
+    const readBlock = async () =>
+      blockedPageReason({
+        title: await page.title().catch(() => null),
+        html: await page.content().catch(() => rawHtml),
+        url: page.url(),
+        status: httpStatus,
+        mitigated: challengeHeader,
+      });
+
+    let blockedReason = await readBlock();
+    if (blockedReason) {
+      const deadline = Date.now() + 8_000;
+      while (blockedReason && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        blockedReason = await readBlock();
+      }
+    }
+
+    if (blockedReason) {
+      const finalUrl = page.url();
+      await assertPublicRequestUrl(finalUrl);
+      const htmlSource = await page.content().catch(() => rawHtml);
+      const title = await page.title().catch(() => null);
+      const hostname = new URL(finalUrl).hostname;
+      const cookies = await snapshotCookies(page, browser, setCookieNames);
+      const html = extractHtmlSignals(htmlSource || rawHtml, finalUrl);
+      const consent: ConsentObservation = {
+        bannerFound: false,
+        cmp: null,
+        acceptClicked: false,
+        acceptLabel: null,
+        note: blockedReason,
+        before: { hits: hits.slice(), cookies },
+        after: null,
+      };
+      return {
+        mode: "browser",
+        requestedUrl: url.toString(),
+        finalUrl,
+        hostname,
+        title: title || null,
+        httpStatus,
+        gclidTested: true,
+        gclidSurvived: false,
+        html,
+        containers: [],
+        cookies,
+        hits: hits.slice(),
+        firstParty: UNKNOWN_SHAPE,
+        observedConsentDenied: null,
+        consent,
+        notes: [
+          "The page was loaded in a browser with a test gclid.",
+          blockedReason,
+        ],
+        degradedReason: blockedReason,
+        pageBlocked: true,
+        durationMs: Date.now() - started,
+      };
+    }
+
     const htmlBefore = await page.content();
-    const consentUi = await waitForConsentUi(page, htmlBefore, 4_000);
+    const consentUi = await waitForConsentUi(page, htmlBefore, 6_000);
     const beforeHits = hits.slice();
     const beforeCookies = await snapshotCookies(page, browser, setCookieNames);
     let acceptLabel: string | null = null;
@@ -362,6 +429,7 @@ export async function scanBrowser(url: URL): Promise<ScanFacts> {
       consent,
       notes,
       degradedReason: null,
+      pageBlocked: false,
       durationMs: Date.now() - started,
     };
   } finally {

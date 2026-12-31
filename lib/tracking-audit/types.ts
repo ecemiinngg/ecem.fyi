@@ -123,6 +123,7 @@ export type ScanFacts = {
   consent: ConsentObservation | null;
   notes: string[];
   degradedReason: string | null;
+  pageBlocked: boolean;
   durationMs: number;
 };
 

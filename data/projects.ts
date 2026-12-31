@@ -26,6 +26,7 @@ export const projects: Project[] = [
     role: "Author",
     highlights: [
       "Records the page before consent, clicks Accept when the banner can be found, and scores tags that fire too early or stay missing afterwards",
+      "If a bot challenge or an empty page is all the scan can see, the report marks the shop checks as not detectable",
       "Labels each check as observed or inferred, and leaves checkout, Conversions API, and order-gap checks marked as not visible from outside",
       "Blocks private addresses, non-http URLs, and repeat scans from the same network, and does not store the URL that was entered",
       "Pairs the outside report with a downloadable tracking-audit skill that runs the same checklist inside the accounts and publishes nothing",

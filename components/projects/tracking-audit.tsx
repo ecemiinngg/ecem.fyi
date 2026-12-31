@@ -120,8 +120,9 @@ export default function TrackingAudit() {
         <p className="mt-3 text-sm leading-relaxed text-muted">
           The scan loads the public page from the outside. It records the page
           before consent, clicks Accept when it can find the banner, and records
-          the page again. It does not log in or store the URL you enter. A
-          browser scan can take up to a minute.
+          the page again. If the site answers with a bot challenge or an empty
+          page, the report says the shop was not reached. It does not log in or
+          store the URL you enter. A browser scan can take up to a minute.
         </p>
         <noscript>
           <p className="mt-3 text-sm text-muted">
@@ -191,10 +192,10 @@ export default function TrackingAudit() {
               </div>
               <div className="min-w-40 border border-line bg-surface px-5 py-4 text-center">
                 <p className="font-serif text-5xl italic leading-none text-ink">
-                  {report.score.percent}
+                  {report.score.scored === 0 ? "—" : report.score.percent}
                 </p>
                 <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-                  Score
+                  {report.score.scored === 0 ? "Not scored" : "Score"}
                 </p>
                 <p className="mt-2 text-xs text-muted">
                   {report.score.points} / {report.score.scored} scored

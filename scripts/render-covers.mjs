@@ -156,6 +156,17 @@ const motifs = {
     ${rect(260, 352, 220, 70, white)}
     ${label(286, 394, "Shopping", 22)}
   `,
+  audit: () => `
+    ${rect(20, 28, 460, 100, white, 16)}
+    ${label(44, 88, "Pass", 26)}
+    ${rect(360, 52, 92, 48, sage, 10)}
+    ${rect(20, 148, 460, 100, white, 16)}
+    ${label(44, 208, "Warn", 26)}
+    ${rect(360, 172, 92, 48, blush, 10)}
+    ${rect(20, 268, 460, 100, white, 16)}
+    ${label(44, 328, "Fail", 26)}
+    ${rect(360, 292, 92, 48, rose, 10)}
+  `,
   "sdk-gap": () => `
     ${rect(24, 70, 120, 220, white, 24)}
     ${rect(40, 90, 88, 16, blush, 6)}

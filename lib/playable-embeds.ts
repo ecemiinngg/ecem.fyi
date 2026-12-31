@@ -1,4 +1,5 @@
 export const PLAYABLE_EMBED_SLUGS = new Set([
+  "tracking-audit",
   "attribution-tycoon",
   "battle-city-tank-game",
   "fitai-virtual-try-on",

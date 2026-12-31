@@ -31,9 +31,10 @@ export default async function ProjectDetailPage({
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
+  const wideTool = project.slug === "tracking-audit";
 
   return (
-    <article className="site-detail route-page">
+    <article className={wideTool ? "site-shell route-page" : "site-detail route-page"}>
       <Link
         href="/projects"
         className="mb-5 inline-flex min-h-11 items-center gap-1.5 text-sm text-ink underline decoration-highlight underline-offset-4"
@@ -96,7 +97,7 @@ export default async function ProjectDetailPage({
         )}
       </header>
 
-      <div className="detail-content">
+      <div className={wideTool ? "mx-auto w-full max-w-5xl" : "detail-content"}>
         <div className="pixel-panel mb-10 p-6 sm:p-8">
           <p className="leading-relaxed text-foreground/90">
             {project.description}
@@ -105,7 +106,9 @@ export default async function ProjectDetailPage({
 
         {hasPlayableEmbed(project.slug) && (
           <div className="mb-10">
-            <h2 className="mb-4 font-serif text-3xl italic text-ink">Try it</h2>
+            <h2 className="mb-4 font-serif text-3xl italic text-ink">
+              {wideTool ? "Run a scan" : "Try it"}
+            </h2>
             <PlayableEmbed slug={project.slug} />
           </div>
         )}

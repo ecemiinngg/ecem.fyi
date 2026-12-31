@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
+  serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
+  outputFileTracingIncludes: {
+    "/api/tracking-audit": ["./node_modules/@sparticuz/chromium/**/*"],
+  },
   async redirects() {
     return [
       { source: "/sozluk", destination: "/glossary", permanent: true },

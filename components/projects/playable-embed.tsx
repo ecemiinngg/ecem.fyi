@@ -19,8 +19,10 @@ const AttributionTycoon = dynamic(() => import("./attribution-tycoon-game"), {
 const RewriteTheEpic = dynamic(() => import("./rewrite-the-epic-game"), {
   ssr: false,
 });
+const TrackingAudit = dynamic(() => import("./tracking-audit"));
 
 const PLAYABLE_EMBEDS: Record<string, () => React.ReactNode> = {
+  "tracking-audit": () => <TrackingAudit />,
   "attribution-tycoon": () => <AttributionTycoon />,
   "battle-city-tank-game": () => <BattleCityGame />,
   "olympos-social-network": () => <OlymposGame />,

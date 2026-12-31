@@ -154,7 +154,7 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
         status: "not-detectable",
         evidence: "not-detectable",
         detail: reason,
-        fix: "Open the URL in a normal browser. If the shop loads there, the scan was stopped by a bot challenge or an empty response.",
+        fix: "Use Scan in your own browser on this page. Open the shop in your browser, run the snippet, accept the banner, run it again, and paste the JSON back here.",
       }),
     );
   }
@@ -367,6 +367,21 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
         fix: "Run the scan again when the browser path is available, or inspect Application cookies after a fresh load.",
       });
     }
+    if (facts.visitorScan) {
+      const names = measurementCookies.map((cookie) => cookie.name);
+      return check({
+        id: "cookie-writers",
+        group: "Cookies",
+        title: "Cookie writer and flags",
+        status: names.length === 0 ? (facts.html.cmp ? "pass" : "warn") : "warn",
+        evidence: "observed",
+        detail:
+          names.length === 0
+            ? "No measurement cookie name was readable in your browser on this snapshot."
+            : `Cookie names from your browser: ${names.join(", ")}. Lifetimes, HttpOnly flags, and cookie values were not collected.`,
+        fix: "Script-written cookies are capped by Safari. Confirm the writer in Application cookies if you need HttpOnly or lifetime detail.",
+      });
+    }
     if (measurementCookies.length === 0) {
       return check({
         id: "cookie-writers",
@@ -477,6 +492,29 @@ export function buildChecks(facts: ScanFacts): AuditCheck[] {
   })();
 
   const conversionLinker: AuditCheck = (() => {
+    if (facts.visitorScan) {
+      const linkerCookie = facts.cookies.some((cookie) => cookie.name === "_gcl_aw" || cookie.name === "_gcl_au");
+      if (linkerCookie) {
+        return check({
+          id: "conversion-linker",
+          group: "Google Ads",
+          title: "Conversion Linker",
+          status: "warn",
+          evidence: "observed",
+          detail: "A Conversion Linker cookie name was present. This snapshot did not include cookie values, so a test gclid was not confirmed.",
+          fix: "Open the landing page with a test gclid and confirm _gcl_aw stores that click ID.",
+        });
+      }
+      return check({
+        id: "conversion-linker",
+        group: "Google Ads",
+        title: "Conversion Linker",
+        status: "not-detectable",
+        evidence: "not-detectable",
+        detail: "Scan in your own browser does not add a test gclid unless the page URL already has one, and cookie values are not collected.",
+        fix: "Open the landing page with ?gclid=test and check for _gcl_aw and _gcl_au.",
+      });
+    }
     if (!browser || !facts.gclidTested) {
       const linkerInContainer = facts.containers.some((container) => container.mentionsConversionLinker);
       if (linkerInContainer) {
@@ -1581,10 +1619,14 @@ export function buildReport(facts: ScanFacts): AuditReport {
     mode: facts.mode,
     modeLabel: facts.pageBlocked
       ? "Blocked before the shop page loaded"
-      : facts.mode === "browser"
-        ? "Observed in a browser"
-        : "Inferred from page source",
+      : facts.visitorScan
+        ? "Observed in your browser"
+        : facts.mode === "browser"
+          ? "Observed in a browser"
+          : "Inferred from page source",
     degradedReason: facts.degradedReason,
+    pageBlocked: facts.pageBlocked,
+    visitorScan: facts.visitorScan,
     durationMs: facts.durationMs,
     score: {
       percent: scored ? Math.round((points / scored) * 100) : 0,

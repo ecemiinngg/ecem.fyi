@@ -42,8 +42,8 @@ export function blockedPageReason(input: BlockedPageInput): string | null {
   }
 
   if (HARD_BLOCK.test(haystack) || /attention required/i.test(title)) {
-    return "The site blocked this scan with a bot-protection page, so the shop never loaded. Tag and consent results are not detectable.";
+    return "The site blocked this scan with a bot-protection page, so the shop never loaded. Tag and consent results are not detectable. Use Scan in your own browser on this page to measure the shop from your own session.";
   }
 
-  return "The site returned a bot-protection challenge, so the shop never loaded. Tag and consent results are not detectable.";
+  return "The site returned a bot-protection challenge, so the shop never loaded. Tag and consent results are not detectable. Use Scan in your own browser on this page to measure the shop from your own session.";
 }

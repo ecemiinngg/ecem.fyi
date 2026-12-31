@@ -1,3 +1,4 @@
+import { factsFromBrowserScan, parseBrowserScan } from "./browser-scan";
 import { buildReport } from "./checks";
 import { safariEstimate } from "./cookies";
 import { classifyFirstParty } from "./first-party";
@@ -72,5 +73,13 @@ export async function runAudit(rawUrl: string): Promise<AuditReport> {
   facts.firstParty = await classifyFirstParty(facts);
   facts = refreshSafariNotes(facts);
   facts.durationMs = Date.now() - started;
+  return buildReport(facts);
+}
+
+export async function scoreBrowserScan(raw: unknown): Promise<AuditReport> {
+  const payload = parseBrowserScan(raw);
+  let facts = await factsFromBrowserScan(payload);
+  facts.firstParty = await classifyFirstParty(facts);
+  facts = refreshSafariNotes(facts);
   return buildReport(facts);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { reportToJson, reportToMarkdown } from "@/lib/tracking-audit/format";
@@ -30,6 +30,119 @@ function downloadFile(filename: string, contents: string, type: string) {
   URL.revokeObjectURL(href);
 }
 
+function BrowserScanPanel({
+  prominent,
+  paste,
+  setPaste,
+  onScore,
+  scoring,
+}: {
+  prominent: boolean;
+  paste: string;
+  setPaste: (value: string) => void;
+  onScore: () => void;
+  scoring: boolean;
+}) {
+  const [snippet, setSnippet] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
+  const origin = typeof window === "undefined" ? "https://ecem.fyi" : window.location.origin;
+  const bookmarklet = `javascript:${encodeURIComponent(
+    `(function(){var s=document.createElement("script");s.src=${JSON.stringify(`${origin}/tracking-audit-browser.js`)};document.documentElement.appendChild(s);})();`,
+  )}`;
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/tracking-audit-browser.js")
+      .then((response) => response.text())
+      .then((text) => {
+        if (!cancelled) setSnippet(text);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function copy(label: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
+    } catch {
+      setCopied(null);
+    }
+  }
+
+  return (
+    <div
+      id="scan-in-your-browser"
+      className={`pixel-panel p-5 sm:p-6 ${prominent ? "border-highlight" : ""}`}
+    >
+      <p className="section-label">Scan in your own browser</p>
+      <h2 className="mb-3 font-serif text-2xl italic text-ink">
+        {prominent
+          ? "The server scan was stopped. Measure the shop from your own browser."
+          : "Use this when a shop sits behind a bot challenge."}
+      </h2>
+      <ol className="mb-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted">
+        <li>Open the shop in your own browser, with the consent banner still visible.</li>
+        <li>Paste the console snippet, or use the bookmarklet if the site allows it.</li>
+        <li>Accept the banner, then run the snippet again. The second run copies the before-and-after JSON.</li>
+        <li>Paste that JSON below. The same score and before/after table are built here. Nothing is stored.</li>
+      </ol>
+      <p className="mb-4 text-sm leading-relaxed text-muted">
+        The snippet collects measurement request URLs, Consent Mode commands, GTM
+        and Meta IDs, the consent platform, and cookie names. It does not collect
+        cookie values, request bodies, or personal data. Performance entries can
+        miss a POST body, so a Google hit may appear without a gcs value.
+      </p>
+      <div className="mb-4 flex flex-wrap gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!snippet}
+          onClick={() => copy("snippet", snippet)}
+        >
+          {copied === "snippet" ? "Snippet copied" : "Copy console snippet"}
+        </Button>
+        <a
+          href={bookmarklet}
+          className="inline-flex min-h-11 items-center text-sm text-ink underline decoration-highlight underline-offset-4"
+        >
+          Drag this bookmarklet: Scan this shop
+        </a>
+      </div>
+      {snippet && (
+        <textarea
+          readOnly
+          value={snippet}
+          className="retro-input mb-4 min-h-28 w-full px-3 py-2 font-mono text-xs"
+          aria-label="Console snippet"
+        />
+      )}
+      <label htmlFor="tracking-audit-browser-json" className="section-label">
+        Paste the browser scan JSON
+      </label>
+      <textarea
+        id="tracking-audit-browser-json"
+        value={paste}
+        onChange={(event) => setPaste(event.target.value)}
+        placeholder='{"tool":"tracking-audit-browser","version":1,...}'
+        className="retro-input mb-3 min-h-32 w-full px-3 py-2 font-mono text-xs"
+      />
+      <Button type="button" disabled={scoring || !paste.trim()} onClick={onScore}>
+        {scoring ? (
+          <>
+            <LoaderCircle className="h-4 w-4 animate-spin" />
+            Scoring
+          </>
+        ) : (
+          "Score browser scan"
+        )}
+      </Button>
+    </div>
+  );
+}
+
 function StatusPill({ status }: { status: CheckStatus }) {
   return (
     <span
@@ -43,6 +156,8 @@ function StatusPill({ status }: { status: CheckStatus }) {
 export default function TrackingAudit() {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
+  const [scoring, setScoring] = useState(false);
+  const [paste, setPaste] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<AuditReport | null>(null);
 
@@ -80,6 +195,29 @@ export default function TrackingAudit() {
       setError("The scan could not be completed. Try again in a moment.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function onScoreBrowserScan() {
+    setScoring(true);
+    setError(null);
+    try {
+      const browserScan = JSON.parse(paste) as unknown;
+      const response = await fetch("/api/tracking-audit", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ browserScan }),
+      });
+      const payload = (await response.json()) as AuditReport & { error?: string };
+      if (!response.ok) {
+        setError(payload.error || "The browser scan could not be scored.");
+        return;
+      }
+      setReport(payload);
+    } catch {
+      setError("Paste the JSON copied by the browser snippet.");
+    } finally {
+      setScoring(false);
     }
   }
 
@@ -121,8 +259,9 @@ export default function TrackingAudit() {
           The scan loads the public page from the outside. It records the page
           before consent, clicks Accept when it can find the banner, and records
           the page again. If the site answers with a bot challenge or an empty
-          page, the report says the shop was not reached. It does not log in or
-          store the URL you enter. A browser scan can take up to a minute.
+          page, the report says the shop was not reached and offers Scan in your
+          own browser. It does not log in or store the URL you enter. A browser
+          scan can take up to a minute.
         </p>
         <noscript>
           <p className="mt-3 text-sm text-muted">
@@ -130,6 +269,14 @@ export default function TrackingAudit() {
           </p>
         </noscript>
       </form>
+
+      <BrowserScanPanel
+        prominent={Boolean(report?.pageBlocked)}
+        paste={paste}
+        setPaste={setPaste}
+        onScore={onScoreBrowserScan}
+        scoring={scoring}
+      />
 
       <div className="pixel-panel p-5 sm:p-6">
         <p className="section-label">Deep audit</p>
@@ -211,6 +358,15 @@ export default function TrackingAudit() {
             {report.degradedReason && (
               <p className="mt-3 bg-blush px-3 py-2 text-sm leading-relaxed text-ink">
                 {report.degradedReason}
+              </p>
+            )}
+            {report.pageBlocked && (
+              <p className="mt-3 text-sm leading-relaxed text-ink">
+                <a href="#scan-in-your-browser" className="underline decoration-highlight underline-offset-4">
+                  Use Scan in your own browser
+                </a>
+                . Open the shop yourself, run the snippet before and after
+                consent, and paste the JSON to score the same checklist.
               </p>
             )}
           </header>
